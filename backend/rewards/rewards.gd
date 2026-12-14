@@ -1,10 +1,5 @@
 class_name Rewards
 
-## Loads every reward from rewards.json and picks which ones to offer.
-##
-## Each entry has a "type". To add a new kind of reward, write a Reward
-## subclass and add a case for its type in _parse_reward().
-##
 ## - "swap": lose "remove_types", gain "add_types"
 ## - "gamble": a list of "possibilities", each with "remove_types",
 ##   "add_types" and a "weight"; one is picked at random
@@ -32,8 +27,6 @@ static func load_rewards() -> void:
 		if reward != null:
 			rewards.append(reward)
 
-## Picks up to `count` different rewards that apply to the game setup. Returns
-## fewer if not enough apply.
 static func pick(game_setup: GameSetup, count: int) -> Array[Reward]:
 	var applicable: Array[Reward] = []
 	for reward in rewards:
