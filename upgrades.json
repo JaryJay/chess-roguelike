@@ -245,36 +245,6 @@
 		]
 	},
 	{
-		"type": "gamble",
-		"display_name": "Pawn reform",
-		"description": "Lose 2 pawns to gain 2 to 3 berolinas.",
-		"possibilities": [
-			{
-				"remove_types": [
-					"pawn",
-					"pawn"
-				],
-				"add_types": [
-					"berolina",
-					"berolina"
-				],
-				"weight": 1
-			},
-			{
-				"remove_types": [
-					"pawn",
-					"pawn"
-				],
-				"add_types": [
-					"berolina",
-					"berolina",
-					"berolina"
-				],
-				"weight": 1
-			}
-		]
-	},
-	{
 		"type": "swap",
 		"display_name": "Bloodlust",
 		"description": "Lose 1 rook to gain 1 berserker.",

@@ -285,22 +285,15 @@ func test_new_upgrades() -> void:
 		var got := [_count(setup.piece_types, BO), _count(setup.piece_types, BZ), _count(setup.piece_types, P)]
 		_check(got == cases[upgrade_name], "upgrade '%s' result" % upgrade_name, str(got))
 
-	# Gambles: check every outcome is one of the allowed ones
+	# Gamble: check every outcome is one of the allowed ones
 	for i in 20:
 		var setup := GameSetup.new()
-		setup.piece_types = army.duplicate()
-		_find_upgrade("Pawn reform").apply(setup)
-		var n := _count(setup.piece_types, BO)
-		if not (n in [2, 3] and _count(setup.piece_types, P) == 0):
-			_check(false, "upgrade 'Pawn reform' outcome", str(setup.piece_types))
-			return
-		setup = GameSetup.new()
 		setup.piece_types = army.duplicate()
 		_find_upgrade("Unleash the beast").apply(setup)
 		if not (_count(setup.piece_types, Piece.Type.KNIGHT) == 0 and _count(setup.piece_types, BZ) in [0, 1]):
 			_check(false, "upgrade 'Unleash the beast' outcome", str(setup.piece_types))
 			return
-	_check(true, "gamble upgrades only produce allowed outcomes (20 trials each)")
+	_check(true, "'Unleash the beast' only produces allowed outcomes (20 trials)")
 
 	# Upgrades that need a missing piece must not be offered
 	var no_rook := GameSetup.new()
