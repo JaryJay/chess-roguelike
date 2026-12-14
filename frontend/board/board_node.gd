@@ -785,15 +785,35 @@ func _reset_board_state() -> void:
 		tile_nodes.clear_premove_highlight()
 
 func _create_board_ui() -> void:
-	# Create UI elements
 	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles())
 	var pieces := b.piece_map.get_all_pieces()
 	for piece in pieces:
 		var piece_node := piece_nodes.spawn_piece(piece, true)
 		assert(b.piece_map.has_piece(piece_node.piece().pos))
 		assert(b.piece_map.get_piece(piece_node.piece().pos) == piece_node.piece())
-	
 	assert(piece_nodes.get_all_piece_nodes().size() == pieces.size(), "Did not spawn all pieces")
+	_fit_camera_to_board()
+
+func _fit_camera_to_board() -> void:
+	var cam := GameCamera.get_instance()
+	if cam == null:
+		return
+	const TILE_PX := 16.0
+	const PADDING := 48.0
+	var half := Config.max_board_size * 0.5
+	var min_world := Vector2(INF, INF)
+	var max_world := Vector2(-INF, -INF)
+	for tile in b.tile_map.get_all_tiles():
+		var wp := (Vector2(tile) - Vector2(half, half)) * TILE_PX
+		min_world = min_world.min(wp)
+		max_world = max_world.max(wp + Vector2(TILE_PX, TILE_PX))
+	var board_size := max_world - min_world
+	var viewport_size := get_viewport_rect().size
+	var zoom_fit := minf(
+		viewport_size.x / (board_size.x + PADDING * 2.0),
+		viewport_size.y / (board_size.y + PADDING * 2.0)
+	)
+	cam.zoom = Vector2(zoom_fit, zoom_fit)
 
 func _trigger_ai_move() -> void:
 	if b.team_to_move == Team.PLAYER:
