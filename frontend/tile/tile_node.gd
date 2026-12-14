@@ -2,6 +2,9 @@ class_name TileNode extends Node2D
 
 signal selected
 
+const LIGHT_COLOR := Color("c7c5c3")
+const DARK_COLOR := Color("2f3350")
+
 var _pos: Vector2i
 var _base_square_color: Color
 var _is_drag_hovered: bool = false
@@ -18,9 +21,9 @@ var is_selected: bool = false
 func init(new_pos: Vector2i) -> void:
 	_pos = new_pos
 	if (_pos.x + _pos.y) % 2 == 0:
-		_base_square_color = Color("c7c5c3")
+		_base_square_color = LIGHT_COLOR
 	else:
-		_base_square_color = Color("2f3350")
+		_base_square_color = DARK_COLOR
 	square.color = _base_square_color
 	name = "Tile_%v" % _pos
 	$Label.text = "%s,%s" % [_pos.x, _pos.y]

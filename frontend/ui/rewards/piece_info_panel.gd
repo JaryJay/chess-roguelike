@@ -65,9 +65,12 @@ func _build_legend(pattern: MovePattern) -> void:
 func _make_legend_row(flags: int, text: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
-	var swatch := Control.new()
-	swatch.custom_minimum_size = Vector2(28, 28)
-	swatch.draw.connect(func() -> void: MoveDiagram.draw_marker(swatch, swatch.size / 2.0, 10.0, flags))
+	var swatch := TextureRect.new()
+	swatch.texture = MoveDiagram.marker_texture(flags)
+	swatch.custom_minimum_size = Vector2(22, 22)
+	swatch.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	swatch.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	swatch.modulate = MoveDiagram.marker_color(flags)
 	row.add_child(swatch)
 	var label := Label.new()
 	label.text = text
