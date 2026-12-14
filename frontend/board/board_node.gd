@@ -375,38 +375,37 @@ func _on_game_over(game_result: Match.Result) -> void:
 		GameCamera.get_instance().shake(0.3, 2)
 
 func _play_boss_checkmate_animation(defeated_king_node: PieceNode) -> void:
-	# Ripple flash from king outward
-	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
-		var distance := tile_node.pos().distance_to(defeated_king_node.piece().pos)
-		tile_node.animate_flash(1.3, 0.5, distance * 0.08)
+	var cam := GameCamera.get_instance()
+	var original_zoom := cam.zoom
+	var original_offset := cam.offset
+	var king_world_pos := defeated_king_node.global_position
 
+	# Zoom into the king over 0.6s
+	var zoom_tw := cam.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	zoom_tw.tween_property(cam, "zoom", original_zoom * 2.5, 0.6)
+	zoom_tw.parallel().tween_property(cam, "offset", king_world_pos - get_viewport_rect().size / 2.0, 0.6)
+
+	# After zoom settles: topple the king then shake, then zoom back out
 	var tw := create_tween()
+	tw.tween_interval(0.7)
+	tw.tween_callback(func():
+		# Topple: rotate the visual pivot 90° with a slight bounce
+		var topple := defeated_king_node.visual_pivot.create_tween()
+		topple.tween_property(defeated_king_node.visual_pivot, "rotation_degrees", 90.0, 0.4) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		topple.parallel().tween_property(defeated_king_node.visual_pivot, "modulate:a", 0.0, 0.5) \
+			.set_delay(0.2)
+	)
+	tw.tween_interval(0.5)
+	tw.tween_callback(func(): cam.shake(0.6, 6))
+	# Zoom back out
 	tw.tween_interval(0.3)
 	tw.tween_callback(func():
-		# White screen flash via a temporary CanvasLayer
-		var flash_layer := CanvasLayer.new()
-		flash_layer.layer = 10
-		var flash_rect := ColorRect.new()
-		flash_rect.color = Color(1, 1, 1, 0.0)
-		flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		flash_layer.add_child(flash_rect)
-		get_tree().root.add_child(flash_layer)
-		var flash_tw := create_tween()
-		flash_tw.tween_property(flash_rect, "color:a", 0.85, 0.15)
-		flash_tw.tween_property(flash_rect, "color:a", 0.0, 0.5)
-		flash_tw.tween_callback(flash_layer.queue_free)
+		var zoom_back := cam.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		zoom_back.tween_property(cam, "zoom", original_zoom, 0.5)
+		zoom_back.parallel().tween_property(cam, "offset", original_offset, 0.5)
 	)
-	tw.tween_callback(func(): GameCamera.get_instance().shake(1.0, 5))
-	# Three burst particles around the defeated king
-	for i in 3:
-		tw.tween_interval(0.12)
-		tw.tween_callback(func():
-			var particles: OneShotParticles = load("res://frontend/vfx/capture_particles.tscn").instantiate()
-			var offset := Vector2(randf_range(-40, 40), randf_range(-40, 40))
-			particles.position = defeated_king_node.position + offset
-			get_tree().root.add_child(particles)
-		)
-	tw.tween_interval(0.4)
+	tw.tween_interval(0.6)
 	tw.tween_callback(boss_checkmate_complete.emit)
 
 

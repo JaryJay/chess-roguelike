@@ -28,14 +28,14 @@ script = ExtResource("1_bfn")
 
 [node name="FaceContainer" type="Control" parent="."]
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -210.0
-offset_right = 180.0
-offset_bottom = -20.0
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -180.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 210.0
 
 [node name="FaceRect" type="ColorRect" parent="FaceContainer"]
 anchors_preset = 15
@@ -62,21 +62,25 @@ horizontal_alignment = 1
 [node name="BubblePanel" type="Panel" parent="."]
 visible = false
 anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -360.0
-offset_right = 420.0
-offset_bottom = -220.0
-grow_vertical = 0
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -420.0
+offset_top = 20.0
+offset_right = -180.0
+offset_bottom = 160.0
+grow_horizontal = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
 
 [node name="BubbleLabel" type="RichTextLabel" parent="BubblePanel"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 bbcode_enabled = true
