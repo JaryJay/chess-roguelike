@@ -1,6 +1,6 @@
 [gd_scene load_steps=11 format=3 uid="uid://cpxuxoqe4o0t7"]
 
-[ext_resource type="Texture2D" uid="uid://c0acfhkxqh76w" path="res://assets/pieces_sprite_sheet.png" id="1_5rmms"]
+[ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="1_5rmms"]
 [ext_resource type="Script" uid="uid://d0g2hrn68fqrd" path="res://frontend/vfx/one_shot_particles.gd" id="2_bxqd2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_37vmm"]
