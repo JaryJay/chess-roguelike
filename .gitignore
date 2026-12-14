@@ -49,6 +49,4 @@ __pycache__/
 /ios/chess-roguelike-ios.xcarchive
 /ios
 
-# Fennara local AI guidance
-.fennara/
 android/.build_version
