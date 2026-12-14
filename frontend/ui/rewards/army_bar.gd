@@ -76,6 +76,10 @@ func animate_to(piece_types: Array[Piece.Type]) -> void:
 		piece.scale = Vector2.ZERO
 		piece.modulate = Color(0.6, 1.0, 0.6)
 		new_pieces.append(piece)
+	# A tween with nothing to animate never emits `finished`, so don't wait on
+	# one when the army ended up empty. Otherwise every piece gets a tweener below.
+	if _pieces.is_empty():
+		return
 	var targets := _layout_positions()
 	var tw := create_tween().set_parallel()
 	for i in _pieces.size():
