@@ -6,7 +6,7 @@ const CARD_SCENE: PackedScene = preload("res://frontend/ui/rewards/reward_card.t
 const CARD_SPACING := 450.0
 const CARDS_SIZE := Vector2(1350, 680)
 const MAX_CARDS_SCALE := 1.3
-const RESULT_HOLD_TIME := 1.2
+const RESULT_HOLD_TIME := 0.5
 
 @onready var _root: Control = $Root
 @onready var _title_label: Label = %TitleLabel
