@@ -125,14 +125,14 @@
 				"This is the final test. There is no after."
 			],
 			"game_win": [
-				"The run is complete. You have earned it.",
-				"Well played. The board recognizes your mastery.",
-				"I yield. It has been an honor."
-			],
-			"game_lose": [
 				"Your journey ends here.",
 				"You were close. That much I'll grant you.",
 				"Return when you are ready."
+			],
+			"game_lose": [
+				"The run is complete. You have earned it.",
+				"Well played. The board recognizes your mastery.",
+				"I yield. It has been an honor."
 			],
 			"game_draw": [
 				"A draw against me is no small thing.",

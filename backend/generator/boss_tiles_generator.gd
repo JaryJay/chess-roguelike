@@ -16,7 +16,7 @@ static func generate_boss_board(retries: int = 10) -> Board:
 			board.tile_map.set_tiles(normalized)
 			return board
 
-		print("BossTilesGenerator: only %d tiles, retrying" % pruned.size())
+		print("BossTilesGenerator: only %d tiles, retrying" % normalized.size())
 
 	push_error("BossTilesGenerator: failed after %d retries" % retries)
 	return Board.new()
@@ -37,7 +37,7 @@ static func _generate_quadrant(half: int) -> Array[Vector2i]:
 			# Bias toward the outer edge of the quadrant (away from center of full board)
 			var dist := Vector2(x, y).distance_to(Vector2(half, half))
 			var normalized_dist := dist / (half * sqrt(2.0))
-			val = val * (1.0 - normalized_dist * 0.4)
+			val = val * (1.0 + normalized_dist * 0.4)
 			if val > threshold:
 				positions.append(Vector2i(x, y))
 

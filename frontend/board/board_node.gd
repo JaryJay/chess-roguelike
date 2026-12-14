@@ -750,7 +750,8 @@ func perform_move_action(move_action: MoveAction) -> void:
 	if not _is_premove_still_valid():
 		_clear_premove()
 
-	move_performed.emit(prev_team_to_move, Move.new(piece_node.piece().pos, move_action.to, move_action.info, move_action.promo_info), b)
+	var emitted_info := move_action.info | (Move.CAPTURE if captured_piece_node != null else 0)
+	move_performed.emit(prev_team_to_move, Move.new(piece_node.piece().pos, move_action.to, emitted_info, move_action.promo_info), b)
 
 func start_ai_vs_ai() -> void:
 	ai_vs_ai_mode = true

@@ -43,6 +43,8 @@ func _setup_boss_controller_if_needed() -> void:
 		boss_fight_controller.setup(boss_data, board, board.ai_thread2, boss_face_node)
 		if game_setup.boss_index == NUM_BOSSES - 1:
 			board.boss_checkmate_complete.connect(_on_final_boss_defeated)
+		else:
+			board.boss_checkmate_complete.connect(_show_game_over_ui)
 	else:
 		boss_face_node.hide()
 
@@ -58,13 +60,13 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 	saved_game_result = game_result
 	if game_result == Match.Result.WIN:
 		wins_this_run += 1
-		# Final boss: delay all UI until after the boss checkmate animation
-		if game_setup.is_boss_fight and game_setup.boss_index == NUM_BOSSES - 1:
-			return
 		if wins_this_run == 1:
 			game_over_label.text = "You win!\n1 win this run"
 		else:
 			game_over_label.text = "You win!\n%s wins this run" % wins_this_run
+		# Delay all boss fight UI until after the checkmate animation completes
+		if game_setup.is_boss_fight:
+			return
 	elif game_result == Match.Result.LOSE:
 		game_over_label.text = "You lose!"
 	elif game_result == Match.Result.DRAW_STALEMATE:
