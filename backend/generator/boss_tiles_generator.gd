@@ -9,14 +9,13 @@ static func generate_boss_board(retries: int = 10) -> Board:
 		var quadrant := _generate_quadrant(half)
 		var full := _reflect_quadrant(quadrant, size)
 		var pruned := TilesGenerator.prune_positions(full)
-		var normalized := TilesGenerator.normalize_positions(pruned)
 
-		if normalized.size() >= min_tiles:
+		if pruned.size() >= min_tiles:
 			var board := Board.new()
-			board.tile_map.set_tiles(normalized)
+			board.tile_map.set_tiles(pruned)
 			return board
 
-		print("BossTilesGenerator: only %d tiles, retrying" % normalized.size())
+		print("BossTilesGenerator: only %d tiles, retrying" % pruned.size())
 
 	push_error("BossTilesGenerator: failed after %d retries" % retries)
 	return Board.new()

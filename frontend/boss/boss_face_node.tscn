@@ -46,6 +46,32 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.3, 0.2, 0.4, 1)
 
+[node name="Brow" type="ColorRect" parent="FaceContainer"]
+offset_right = 160.0
+offset_bottom = 58.0
+color = Color(0.12, 0.12, 0.17, 1)
+
+[node name="EyeLeft" type="ColorRect" parent="FaceContainer"]
+offset_left = 22.0
+offset_top = 32.0
+offset_right = 64.0
+offset_bottom = 44.0
+color = Color(0.95, 0.65, 0.2, 1)
+
+[node name="EyeRight" type="ColorRect" parent="FaceContainer"]
+offset_left = 96.0
+offset_top = 32.0
+offset_right = 138.0
+offset_bottom = 44.0
+color = Color(0.95, 0.65, 0.2, 1)
+
+[node name="Mouth" type="ColorRect" parent="FaceContainer"]
+offset_left = 44.0
+offset_top = 108.0
+offset_right = 116.0
+offset_bottom = 115.0
+color = Color(0.08, 0.04, 0.04, 1)
+
 [node name="NameLabel" type="Label" parent="FaceContainer"]
 anchors_preset = 7
 anchor_left = 0.0
