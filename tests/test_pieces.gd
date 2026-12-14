@@ -24,6 +24,9 @@ func _ready() -> void:
 	test_berserker_attacks()
 	test_symmetric_pieces_unchanged()
 	test_new_upgrades()
+	test_reward_outcomes()
+	test_reward_pick()
+	test_move_patterns()
 
 	print("TestPieces: %d passed, %d failed" % [_passed, _failed])
 	_grid_helper.free()
@@ -254,14 +257,14 @@ func test_symmetric_pieces_unchanged() -> void:
 func _count(types: Array[Piece.Type], t: Piece.Type) -> int:
 	return types.count(t)
 
-func _find_upgrade(display_name: String) -> Upgrade:
-	for u in Upgrades.upgrades:
+func _find_upgrade(display_name: String) -> Reward:
+	for u in Rewards.rewards:
 		if u.display_name == display_name:
 			return u
 	return null
 
 func test_new_upgrades() -> void:
-	Upgrades.load_upgrades()
+	Rewards.load_rewards()
 	var P := Piece.Type.PAWN
 	var BO := Piece.Type.BEROLINA
 	var BZ := Piece.Type.BERSERKER
@@ -299,3 +302,76 @@ func test_new_upgrades() -> void:
 	var no_rook := GameSetup.new()
 	no_rook.piece_types = [P, P] as Array[Piece.Type]
 	_check(not _find_upgrade("Bloodlust").is_applicable(no_rook), "'Bloodlust' not offered without a rook")
+
+func test_reward_outcomes() -> void:
+	# A gamble applies exactly the outcome it is given
+	var gamble := _find_upgrade("Pawn lottery") as ArmyReward
+	_check(gamble != null and gamble.get_outcome_count() == 2, "'Pawn lottery' has 2 outcomes")
+	if gamble == null: return
+	_check(is_equal_approx(gamble.get_outcome_chance(0), 0.5), "'Pawn lottery' outcome chance is 50%")
+	for outcome in 2:
+		var setup := GameSetup.new()
+		gamble.apply(setup, outcome)
+		var expected := gamble.outcomes[outcome].add_types.size()
+		_check(setup.piece_types.size() == expected, "'Pawn lottery' outcome %d applies as given" % outcome, str(setup.piece_types))
+
+	var swap := _find_upgrade("Horseplay")
+	var expected_types: Array[Piece.Type] = [Piece.Type.PAWN, Piece.Type.KNIGHT]
+	_check(swap.get_piece_types() == expected_types, "'Horseplay' lists pawn and knight", str(swap.get_piece_types()))
+
+func test_reward_pick() -> void:
+	# Only one reward ("Find a friend"-style gains) may apply to an empty army;
+	# pick must never repeat a reward or crash when few apply
+	var empty := GameSetup.new()
+	var picked := Rewards.pick(empty, 50)
+	var seen := {}
+	var ok := true
+	for reward in picked:
+		if seen.has(reward) or not reward.is_applicable(empty):
+			ok = false
+		seen[reward] = true
+	_check(ok and picked.size() > 0, "Rewards.pick returns distinct applicable rewards", str(picked.size()))
+
+	var none_apply := GameSetup.new()
+	var saved := Rewards.rewards
+	var no_rewards: Array[Reward] = []
+	Rewards.rewards = no_rewards
+	_check(Rewards.pick(none_apply, 3).is_empty(), "Rewards.pick with no rewards returns nothing")
+	Rewards.rewards = saved
+
+func _pattern_has(pattern: MovePattern, offset: Vector2i, flags: int) -> bool:
+	return pattern.squares.get(offset, 0) == flags
+
+func test_move_patterns() -> void:
+	var M := MovePattern.MOVE
+	var C := MovePattern.CAPTURE
+	var F := MovePattern.FIRST_MOVE_ONLY
+
+	# Pawn (hard-coded moves): up is forward for the player
+	var pawn := MovePattern.compute(Piece.Type.PAWN)
+	_check(_pattern_has(pawn, Vector2i(0, -1), M), "pawn diagram: 1 forward is move-only")
+	_check(_pattern_has(pawn, Vector2i(0, -2), M | F), "pawn diagram: 2 forward is first-move-only")
+	_check(_pattern_has(pawn, Vector2i(1, -1), C) and _pattern_has(pawn, Vector2i(-1, -1), C), "pawn diagram: diagonal captures")
+	_check(pawn.squares.size() == 4 and pawn.promotes, "pawn diagram: 4 squares and promotes", str(pawn.squares))
+
+	# Berolina: diagonal moves (2 on first move), straight capture
+	var bero := MovePattern.compute(Piece.Type.BEROLINA)
+	_check(_pattern_has(bero, Vector2i(1, -1), M) and _pattern_has(bero, Vector2i(-2, -2), M | F), "berolina diagram: diagonal moves")
+	_check(_pattern_has(bero, Vector2i(0, -1), C) and bero.squares.size() == 5, "berolina diagram: straight capture", str(bero.squares))
+
+	# Rook: slides, captures at range, goes past the grid edge
+	var rook := MovePattern.compute(Piece.Type.ROOK)
+	_check(_pattern_has(rook, Vector2i(0, 3), M | C) and _pattern_has(rook, Vector2i(-3, 0), M | C), "rook diagram: full lines")
+	_check(rook.squares.size() == 12 and rook.unbounded_dirs.size() == 4 and not rook.promotes, "rook diagram: 12 squares, 4 open lines")
+
+	# Knight: 8 jumps, no open lines
+	var knight := MovePattern.compute(Piece.Type.KNIGHT)
+	_check(knight.squares.size() == 8 and _pattern_has(knight, Vector2i(1, -2), M | C) and knight.unbounded_dirs.is_empty(), "knight diagram: 8 jumps")
+
+	# Berserker: no backward moves
+	var bz := MovePattern.compute(Piece.Type.BERSERKER)
+	_check(not bz.squares.has(Vector2i(0, 1)) and not bz.squares.has(Vector2i(1, 1)) and bz.squares.has(Vector2i(0, -3)), "berserker diagram: forward and sideways only")
+
+	# King: castling isn't shown
+	var king := MovePattern.compute(Piece.Type.KING)
+	_check(king.squares.size() == 8, "king diagram: 8 neighbours", str(king.squares))

@@ -5,7 +5,7 @@
 [ext_resource type="Material" uid="uid://0t2e58d2d0c" path="res://frontend/vfx/bg_dust_particle_process_material.tres" id="2_uh1ml"]
 [ext_resource type="PackedScene" uid="uid://ciq1rdvbmn1wg" path="res://frontend/camera/game_camera.tscn" id="3_bh0d3"]
 [ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="3_dry2n"]
-[ext_resource type="PackedScene" uid="uid://b3qdrbapth2jx" path="res://frontend/ui/upgrade_select_ui.tscn" id="4_g2u0c"]
+[ext_resource type="PackedScene" path="res://frontend/ui/rewards/reward_select_ui.tscn" id="4_g2u0c"]
 
 [sub_resource type="Gradient" id="Gradient_0lynk"]
 offsets = PackedFloat32Array(1)
@@ -173,7 +173,7 @@ layout_mode = 2
 size_flags_vertical = 4
 text = "Quit"
 
-[node name="UpgradeSelectUI" parent="." unique_id=1729618778 instance=ExtResource("4_g2u0c")]
+[node name="RewardSelectUI" parent="." unique_id=1729618778 instance=ExtResource("4_g2u0c")]
 visible = false
 
 [connection signal="game_over" from="BoardNode" to="." method="_on_board_node_game_over"]
@@ -183,4 +183,4 @@ visible = false
 [connection signal="pressed" from="SettingsLayer/Rect/H/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="SettingsLayer/Rect/H/ConcedeButton" to="." method="_on_concede_button_pressed"]
 [connection signal="pressed" from="SettingsLayer/Rect/H/QuitButton" to="." method="_on_quit_button_pressed"]
-[connection signal="upgrade_chosen" from="UpgradeSelectUI" to="." method="_on_upgrade_select_ui_upgrade_chosen"]
+[connection signal="finished" from="RewardSelectUI" to="." method="_on_reward_select_ui_finished"]

@@ -8,7 +8,7 @@ func _ready() -> void:
 	Config.load_config()
 	Settings.load_user_settings()
 	PieceRules.load_pieces()
-	Upgrades.load_upgrades()
+	Rewards.load_rewards()
 
 func _on_new_game_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")

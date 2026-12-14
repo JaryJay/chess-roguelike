@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/preview_reward_screen.gd" id="1_preview"]
+
+[node name="PreviewRewardScreen" type="Node"]
+script = ExtResource("1_preview")
