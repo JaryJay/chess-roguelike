@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/ui/rewards/reward_card.gd" id="1_card"]
+[ext_resource type="Texture2D" uid="uid://bq0by8vw8ghvm" path="res://frontend/pieces/textures/pawn_white.tres" id="2_pawn"]
+[ext_resource type="Texture2D" uid="uid://xspvbonlidrc" path="res://frontend/pieces/textures/knight_white.tres" id="3_knight"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0, 0, 0.25)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="RewardCard" type="Node2D"]
+script = ExtResource("1_card")
+
+[node name="Face" type="PanelContainer" parent="."]
+self_modulate = Color(0.2, 0.2, 0.22, 0.92)
+offset_left = -190.0
+offset_top = -300.0
+offset_right = 190.0
+offset_bottom = 300.0
+
+[node name="Margin" type="MarginContainer" parent="Face"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="V" type="VBoxContainer" parent="Face/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="KindLabel" type="Label" parent="Face/Margin/V"]
+unique_name_in_owner = true
+modulate = Color(1, 0.82, 0.4, 0.85)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "ARMY"
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="Face/Margin/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(332, 80)
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Horseplay"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Outcomes" type="VBoxContainer" parent="Face/Margin/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlaceholderRow" type="PanelContainer" parent="Face/Margin/V/Outcomes"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_row")
+
+[node name="H" type="HBoxContainer" parent="Face/Margin/V/Outcomes/PlaceholderRow"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Pawn" type="TextureRect" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
+self_modulate = Color(1, 0.55, 0.55, 1)
+custom_minimum_size = Vector2(48, 62)
+layout_mode = 2
+texture = ExtResource("2_pawn")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Arrow" type="Label" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "→"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Knight" type="TextureRect" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
+custom_minimum_size = Vector2(48, 62)
+layout_mode = 2
+texture = ExtResource("3_knight")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DescriptionLabel" type="Label" parent="Face/Margin/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(332, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 22
+text = "Lose 1 pawn to gain 1 knight."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ChooseButton" type="Button" parent="Face/Margin/V"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Choose"

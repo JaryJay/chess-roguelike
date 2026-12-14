@@ -5,7 +5,7 @@ class_name Game extends Node2D
 @onready var game_over_rect: Control = $GameOverLayer/Rect
 @onready var settings_rect: Control = $SettingsLayer/Rect
 @onready var premoving_checkbox: CheckButton = $SettingsLayer/Rect/H/PremovingCheckBox
-@onready var upgrade_select_ui: UpgradeSelectUI = $UpgradeSelectUI
+@onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 
 var game_setup: GameSetup
 var saved_game_result: Match.Result
@@ -68,8 +68,7 @@ func _on_continue_button_pressed() -> void:
 			if game_setup.classic_mode:
 				recreate_board()
 			else:
-				upgrade_select_ui.show()
-				upgrade_select_ui.generate_upgrades(game_setup)
+				reward_select_ui.open(game_setup)
 		Match.Result.LOSE:
 			get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
 			queue_free()
@@ -82,9 +81,7 @@ func _on_concede_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
 	queue_free()
 
-func _on_upgrade_select_ui_upgrade_chosen(upgrade: Upgrade) -> void:
-	upgrade.apply(game_setup)
-	upgrade_select_ui.hide()
+func _on_reward_select_ui_finished() -> void:
 	recreate_board()
 
 func recreate_board() -> void:

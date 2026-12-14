@@ -1,0 +1,165 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/ui/rewards/reward_select_ui.gd" id="1_ui"]
+[ext_resource type="Script" path="res://frontend/ui/rewards/army_bar.gd" id="2_army"]
+[ext_resource type="PackedScene" path="res://frontend/ui/rewards/piece_info_panel.tscn" id="3_info"]
+[ext_resource type="PackedScene" path="res://frontend/ui/rewards/reward_card.tscn" id="4_card"]
+[ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="5_sheet"]
+
+[node name="RewardSelectUI" type="CanvasLayer"]
+script = ExtResource("1_ui")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Background" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="TitleLabel" type="Label" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.03
+anchor_top = 0.05
+anchor_right = 0.69
+anchor_bottom = 0.15
+theme_override_font_sizes/font_size = 56
+text = "Choose an upgrade"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardArea" type="Control" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.03
+anchor_top = 0.16
+anchor_right = 0.69
+anchor_bottom = 0.77
+mouse_filter = 2
+
+[node name="Cards" type="Node2D" parent="Root"]
+unique_name_in_owner = true
+position = Vector2(691, 502)
+scale = Vector2(0.94, 0.94)
+
+[node name="PlaceholderCard1" parent="Root/Cards" instance=ExtResource("4_card")]
+position = Vector2(-450, 0)
+
+[node name="PlaceholderCard2" parent="Root/Cards" instance=ExtResource("4_card")]
+position = Vector2(0, 0)
+
+[node name="PlaceholderCard3" parent="Root/Cards" instance=ExtResource("4_card")]
+position = Vector2(450, 0)
+
+[node name="ArmyPanel" type="PanelContainer" parent="Root"]
+self_modulate = Color(0.53, 0.53, 0.53, 1)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.03
+anchor_top = 0.79
+anchor_right = 0.69
+anchor_bottom = 0.965
+
+[node name="Margin" type="MarginContainer" parent="Root/ArmyPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 16
+
+[node name="V" type="VBoxContainer" parent="Root/ArmyPanel/Margin"]
+layout_mode = 2
+
+[node name="ArmyLabel" type="Label" parent="Root/ArmyPanel/Margin/V"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Your army"
+
+[node name="ArmyArea" type="Control" parent="Root/ArmyPanel/Margin/V"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ArmyBar" type="Node2D" parent="Root"]
+unique_name_in_owner = true
+position = Vector2(691, 962)
+script = ExtResource("2_army")
+
+[node name="Queen" type="Sprite2D" parent="Root/ArmyBar"]
+position = Vector2(-216, 0)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_sheet")
+region_enabled = true
+region_rect = Rect2(333, 329, 120, 137)
+
+[node name="Rook" type="Sprite2D" parent="Root/ArmyBar"]
+position = Vector2(-144, 8.4)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_sheet")
+region_enabled = true
+region_rect = Rect2(553, 60, 86, 113)
+
+[node name="Bishop" type="Sprite2D" parent="Root/ArmyBar"]
+position = Vector2(-72, 8.4)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_sheet")
+region_enabled = true
+region_rect = Rect2(583, 204, 74, 113)
+
+[node name="Knight" type="Sprite2D" parent="Root/ArmyBar"]
+position = Vector2(0, 7.35)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_sheet")
+region_enabled = true
+region_rect = Rect2(337, 204, 86, 116)
+
+[node name="Pawn" type="Sprite2D" parent="Root/ArmyBar"]
+position = Vector2(72, 12.25)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_sheet")
+region_enabled = true
+region_rect = Rect2(352, 71, 70, 102)
+
+[node name="Pawn2" type="Sprite2D" parent="Root/ArmyBar"]
+position = Vector2(144, 12.25)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_sheet")
+region_enabled = true
+region_rect = Rect2(352, 71, 70, 102)
+
+[node name="Berolina" type="Sprite2D" parent="Root/ArmyBar"]
+position = Vector2(216, 9.45)
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("5_sheet")
+region_enabled = true
+region_rect = Rect2(348, 500, 74, 110)
+
+[node name="PieceInfoPanel" parent="Root" instance=ExtResource("3_info")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.72
+anchor_top = 0.16
+anchor_right = 0.97
+anchor_bottom = 0.965
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2

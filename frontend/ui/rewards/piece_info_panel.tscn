@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/ui/rewards/piece_info_panel.gd" id="1_panel"]
+[ext_resource type="Script" path="res://frontend/ui/rewards/move_diagram.gd" id="2_diagram"]
+
+[node name="PieceInfoPanel" type="PanelContainer"]
+self_modulate = Color(0.2, 0.2, 0.22, 0.92)
+offset_right = 480.0
+offset_bottom = 860.0
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="V" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="Margin/V"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Knight"
+horizontal_alignment = 1
+
+[node name="MoveDiagram" type="Control" parent="Margin/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 400)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("2_diagram")
+
+[node name="NotesLabel" type="Label" parent="Margin/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Placeholder note, e.g. \"Promotes on the far edge.\""
+autowrap_mode = 3
+
+[node name="Legend" type="VBoxContainer" parent="Margin/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PlaceholderRow" type="HBoxContainer" parent="Margin/V/Legend"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Swatch" type="CenterContainer" parent="Margin/V/Legend/PlaceholderRow"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+
+[node name="Dot" type="ColorRect" parent="Margin/V/Legend/PlaceholderRow/Swatch"]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+color = Color(1, 0.82, 0.3, 1)
+
+[node name="Label" type="Label" parent="Margin/V/Legend/PlaceholderRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Moves or captures"
+
+[node name="Spacer" type="Control" parent="Margin/V"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="HintLabel" type="Label" parent="Margin/V"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.6)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Tap a piece to see how it moves."
+horizontal_alignment = 1
+autowrap_mode = 3
