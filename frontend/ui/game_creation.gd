@@ -71,12 +71,16 @@ func _ready() -> void:
 	_on_faction_changed(true)
 
 	# DEBUG: skip to warden boss fight
+	var dbg_layer := CanvasLayer.new()
+	dbg_layer.layer = 10
+	add_child(dbg_layer)
 	var dbg := Button.new()
 	dbg.text = "⚔ DEBUG: Warden Boss"
 	dbg.add_theme_color_override("font_color", Color(1, 0.3, 0.3))
-	dbg.position = Vector2(10, 10)
-	dbg.z_index = 100
-	add_child(dbg)
+	dbg.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	dbg.offset_right = 220
+	dbg.offset_bottom = 40
+	dbg_layer.add_child(dbg)
 	dbg.pressed.connect(_on_debug_boss_pressed)
 
 func _process(_delta: float) -> void:
