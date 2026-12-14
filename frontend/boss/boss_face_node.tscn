@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://boss_face_node"]
 
 [ext_resource type="Script" path="res://frontend/boss/boss_face_node.gd" id="1_bfn"]
+[ext_resource type="Texture2D" path="res://assets/bosses/warden.png" id="2_warden"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
 bg_color = Color(0.1, 0.1, 0.15, 0.92)
@@ -37,40 +38,17 @@ offset_top = 20.0
 offset_right = -20.0
 offset_bottom = 210.0
 
-[node name="FaceRect" type="ColorRect" parent="FaceContainer"]
+[node name="FaceRect" type="TextureRect" parent="FaceContainer"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_bottom = -40.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.3, 0.2, 0.4, 1)
+texture = ExtResource("2_warden")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Brow" type="ColorRect" parent="FaceContainer"]
-offset_right = 160.0
-offset_bottom = 58.0
-color = Color(0.12, 0.12, 0.17, 1)
-
-[node name="EyeLeft" type="ColorRect" parent="FaceContainer"]
-offset_left = 22.0
-offset_top = 32.0
-offset_right = 64.0
-offset_bottom = 44.0
-color = Color(0.95, 0.65, 0.2, 1)
-
-[node name="EyeRight" type="ColorRect" parent="FaceContainer"]
-offset_left = 96.0
-offset_top = 32.0
-offset_right = 138.0
-offset_bottom = 44.0
-color = Color(0.95, 0.65, 0.2, 1)
-
-[node name="Mouth" type="ColorRect" parent="FaceContainer"]
-offset_left = 44.0
-offset_top = 108.0
-offset_right = 116.0
-offset_bottom = 115.0
-color = Color(0.08, 0.04, 0.04, 1)
 
 [node name="NameLabel" type="Label" parent="FaceContainer"]
 anchors_preset = 7

@@ -70,6 +70,15 @@ func _ready() -> void:
 	
 	_on_faction_changed(true)
 
+	# DEBUG: skip to warden boss fight
+	var dbg := Button.new()
+	dbg.text = "⚔ DEBUG: Warden Boss"
+	dbg.add_theme_color_override("font_color", Color(1, 0.3, 0.3))
+	dbg.position = Vector2(10, 10)
+	dbg.z_index = 100
+	add_child(dbg)
+	dbg.pressed.connect(_on_debug_boss_pressed)
+
 func _process(_delta: float) -> void:
 	_update_faction_visuals()
 
@@ -249,3 +258,15 @@ func _on_difficulty_button_pressed(button: Button) -> void:
 	var i := button.get_index()
 	difficulty_idx = i
 	_set_difficulty(Config.difficulties[i])
+
+func _on_debug_boss_pressed() -> void:
+	var setup := GameSetup.new()
+	setup.faction = Config.factions[0]
+	setup.piece_types.append_array(setup.faction.piece_types)
+	setup.difficulty = Config.difficulties[0]
+	setup.enemy_credits = setup.difficulty.enemy_credits
+	var game: Game = load("res://frontend/game.tscn").instantiate()
+	get_tree().root.add_child(game)
+	game.fight_number = 5
+	game.init_with_game_setup(setup)
+	queue_free()

@@ -1,6 +1,6 @@
 class_name BossFaceNode extends CanvasLayer
 
-@onready var face_rect: ColorRect = $FaceContainer/FaceRect
+@onready var face_rect: TextureRect = $FaceContainer/FaceRect
 @onready var name_label: Label = $FaceContainer/NameLabel
 @onready var bubble_panel: Panel = $BubblePanel
 @onready var bubble_label: RichTextLabel = $BubblePanel/BubbleLabel
@@ -57,9 +57,5 @@ func _hide_bubble() -> void:
 	tw.tween_callback(bubble_panel.hide)
 	tw.tween_callback(_next_in_queue)
 
-func _set_face_color(boss_id: String) -> void:
-	match boss_id:
-		"boss_01": face_rect.color = Color(0.4, 0.2, 0.2)
-		"boss_02": face_rect.color = Color(0.2, 0.3, 0.5)
-		"boss_03": face_rect.color = Color(0.3, 0.1, 0.4)
-		_: face_rect.color = Color(0.3, 0.3, 0.3)
+func _set_face_color(_boss_id: String) -> void:
+	pass  # face art is per-boss texture; tint via modulate if needed
