@@ -1,14 +1,9 @@
 class_name RewardCard extends Node2D
 
-## One reward the player can pick. The root is a Node2D so the whole card can
-## be moved, scaled and rotated freely in animations. Its contents are Controls
-## under Face, which is centred on the node's origin.
-
 signal chosen(card: RewardCard)
 signal piece_pressed(piece_type: Piece.Type)
 
 const ICON_SIZE := Vector2(48, 62)
-## Smallest size of the card face. It grows if its contents need more room.
 const FACE_SIZE := Vector2(380, 600)
 const ROW_COLOR := Color(0, 0, 0, 0.25)
 const ROW_HIGHLIGHT_COLOR := Color(1.0, 0.8, 0.3, 0.55)
@@ -28,7 +23,7 @@ var _row_styles: Array[StyleBoxFlat] = []
 func init(_reward: Reward) -> void:
 	assert(is_node_ready(), "RewardCard must be ready before initializing")
 	reward = _reward
-	# Remove the placeholder content that's only there for the editor
+	# Remove the editor placeholder
 	for child in _outcomes.get_children():
 		child.free()
 	_name_label.text = reward.display_name
@@ -41,8 +36,6 @@ func init(_reward: Reward) -> void:
 			_kind_label.text = "RELIC"
 	_fit_face.call_deferred()
 
-## Sizes the face to fit its contents (at least FACE_SIZE) and centres it on
-## the node's origin, so scaling and rotating the card pivot around its middle
 func _fit_face() -> void:
 	_face.reset_size()
 	_face.size = _face.size.max(FACE_SIZE)
@@ -57,8 +50,6 @@ func _ready() -> void:
 		if interactive:
 			chosen.emit(self))
 
-## Plays the roll animation and lands on the given outcome. For a reward with a
-## single outcome it just flashes it. Await it to wait until it is done.
 func play_roll(outcome: int) -> void:
 	if _rows.is_empty():
 		return
@@ -66,7 +57,6 @@ func play_roll(outcome: int) -> void:
 		await _flash_row(0)
 		return
 
-	# Step through the rows, slowing down, so the last step lands on `outcome`
 	var steps := _rows.size() * 3 + outcome
 	var delay := 0.06
 	for step in steps + 1:

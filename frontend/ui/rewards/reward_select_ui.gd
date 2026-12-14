@@ -1,18 +1,11 @@
 class_name RewardSelectUI extends CanvasLayer
 
-## The screen between matches. Deals out reward cards, shows how pieces move in
-## the side panel, and once a card is picked plays the roll, applies it and
-## animates the army before emitting `finished`.
-
 signal finished
 
 const CARD_SCENE: PackedScene = preload("res://frontend/ui/rewards/reward_card.tscn")
 const CARD_SPACING := 450.0
-## Size the cards need at scale 1 (three cards side by side)
 const CARDS_SIZE := Vector2(1350, 680)
-## Largest scale the cards are drawn at on big windows
 const MAX_CARDS_SCALE := 1.3
-## How long the result stays on screen before moving on
 const RESULT_HOLD_TIME := 1.2
 
 @onready var _root: Control = $Root
@@ -28,7 +21,7 @@ var _card_nodes: Array[RewardCard] = []
 var _busy: bool = false
 
 func _ready() -> void:
-	# The scene has placeholder cards so it looks right in the editor
+	# Remove the editor placeholders
 	for child in _cards.get_children():
 		child.queue_free()
 	_card_area.resized.connect(_fit_cards)
@@ -37,19 +30,15 @@ func _ready() -> void:
 	_fit_army_bar()
 	_army_bar.piece_pressed.connect(_on_piece_pressed)
 
-## The cards live under a Node2D, which anchors can't place, so keep it
-## centred in CardArea and scaled to fit
 func _fit_cards() -> void:
 	_cards.position = _card_area.position + _card_area.size / 2.0
 	var fit := minf(_card_area.size.x / CARDS_SIZE.x, _card_area.size.y / CARDS_SIZE.y)
 	_cards.scale = Vector2.ONE * minf(fit, MAX_CARDS_SCALE)
 
-## The army bar is a Node2D too: centre it in ArmyArea and let it use its width
 func _fit_army_bar() -> void:
 	_army_bar.global_position = _army_area.global_position + _army_area.size / 2.0
 	_army_bar.max_width = _army_area.size.x
 
-## Fills the screen with up to `count` rewards for the game setup and shows it
 func open(game_setup: GameSetup, count: int = 3) -> void:
 	assert(is_node_ready(), "RewardSelectUI must be ready before opening")
 	_game_setup = game_setup
@@ -82,7 +71,6 @@ func open(game_setup: GameSetup, count: int = 3) -> void:
 		_card_nodes.append(card)
 		_deal_in(card, i, rewards.size())
 
-	# Start with something in the info panel
 	var first_types := rewards[0].get_piece_types()
 	if not first_types.is_empty():
 		_on_piece_pressed(first_types.back())
@@ -105,7 +93,6 @@ func _deal_in(card: RewardCard, index: int, total: int) -> void:
 
 func _on_piece_pressed(piece_type: Piece.Type) -> void:
 	_info_panel.show_piece(piece_type)
-	# Underline every copy of the piece, on the cards and in the army
 	for piece in _army_bar.get_pieces():
 		piece.selected = piece.piece_type == piece_type
 	var stack: Array[Node] = [_cards]
@@ -122,7 +109,6 @@ func _on_card_chosen(card: RewardCard) -> void:
 	for c in _card_nodes:
 		c.set_interactive(false)
 
-	# Clear the other cards away and bring the chosen one to the middle
 	var tw := create_tween().set_parallel()
 	for c in _card_nodes:
 		if c == card:
@@ -135,7 +121,6 @@ func _on_card_chosen(card: RewardCard) -> void:
 	tw.tween_property(card, "scale", Vector2.ONE * 1.12, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	await tw.finished
 
-	# Decide and show the outcome, then apply it and show the army change
 	var reward := card.reward
 	_title_label.text = "Rolling..." if reward.get_outcome_count() > 1 else reward.display_name
 	var outcome := reward.roll_outcome()

@@ -1,9 +1,5 @@
 class_name PieceIcon extends TextureRect
 
-## A tappable picture of a piece. Tapping reports the piece type so the
-## reward screen can show how it moves. (The game is played on touch screens,
-## so there is no hover state.)
-
 signal pressed(piece_type: Piece.Type)
 
 var piece_type: Piece.Type
@@ -31,9 +27,7 @@ static func texture_for(_piece_type: Piece.Type) -> Texture2D:
 static func display_name_for(_piece_type: Piece.Type) -> String:
 	return Piece.TYPE_TO_STRING[_piece_type].capitalize()
 
-## Scale animations (tap feedback, popping into the army bar) pivot around the
-## middle. The icon can already have its final size before _ready(), in which
-## case no resize happens later, so set the pivot here as well.
+## The icon can get its size before _ready() and never resize, so set the pivot here too.
 func _ready() -> void:
 	pivot_offset = size / 2.0
 
@@ -52,7 +46,6 @@ func _draw() -> void:
 		var bar_height := 5.0
 		draw_rect(Rect2(size.x * 0.2, size.y - bar_height, size.x * 0.6, bar_height), Color(1.0, 0.85, 0.35))
 
-## A quick squeeze so the tap feels like it registered
 func _play_tap() -> void:
 	if _tap_tween:
 		_tap_tween.kill()

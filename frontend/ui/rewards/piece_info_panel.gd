@@ -1,7 +1,5 @@
 class_name PieceInfoPanel extends PanelContainer
 
-## Shows how a piece moves. Tapping a piece icon shows it here.
-
 const LEGEND_ENTRIES: Array = [
 	[MovePattern.MOVE | MovePattern.CAPTURE, "Moves or captures"],
 	[MovePattern.MOVE, "Moves only (can't capture)"],
@@ -49,7 +47,6 @@ func _show(piece_type: Piece.Type) -> void:
 
 	_build_legend(pattern)
 
-## Only lists the kinds of marker this piece's diagram uses
 func _build_legend(pattern: MovePattern) -> void:
 	for child in _legend.get_children():
 		child.queue_free()

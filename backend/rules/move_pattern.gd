@@ -1,24 +1,15 @@
 class_name MovePattern
 
-## Where a piece can move, for drawing a move diagram. Found by putting the
-## piece (owned by the player, so "forward" is up) in the middle of a small
-## empty board and asking for its moves. That uses the real move code, so it
-## also covers moves that aren't in pieces.json, such as the pawn's.
+## Uses the real move code on a small empty board, so hard-coded moves (like the pawn's) are included.
 
-## Grid width and height. Odd, so the piece sits in the middle.
 const SIZE := 7
 const CENTER := Vector2i(SIZE >> 1, SIZE >> 1)
 
-## Flags for each square
 const MOVE := 1
 const CAPTURE := 2
-## The square can only be used on the piece's first move
 const FIRST_MOVE_ONLY := 4
 
-## Square offset from the piece -> flags. Squares the piece can't reach are left out.
 var squares: Dictionary[Vector2i, int] = {}
-## Directions (one step, board coordinates) the piece can slide along without a
-## distance limit, so the line carries on past the edge of the grid
 var unbounded_dirs: Array[Vector2i] = []
 var promotes: bool = false
 
@@ -31,8 +22,7 @@ static func compute(piece_type: Piece.Type) -> MovePattern:
 		if ability.dist >= SIZE:
 			pattern.unbounded_dirs.append(ability.dir)
 
-	# Only pieces that track a first move have one that differs. The king is
-	# left out: castling needs rooks, which this diagram doesn't have.
+	# The king is left out: castling needs rooks.
 	var check_first_move := rule.tracks_moved() and not rule.tags.has("king")
 
 	var later_moves := _find_squares(piece_type, Piece.MOVED)
@@ -48,17 +38,14 @@ static func compute(piece_type: Piece.Type) -> MovePattern:
 			pattern.squares[offset] = later_moves[offset]
 	return pattern
 
-## Offsets the piece can move to or capture on, with MOVE / CAPTURE flags
 static func _find_squares(piece_type: Piece.Type, info: int) -> Dictionary[Vector2i, int]:
 	var found: Dictionary[Vector2i, int] = {}
 
-	# Moves onto empty squares
 	for move in _moves_on_board(piece_type, info, null):
 		if not move.is_capture():
 			found[move.to - CENTER] = found.get(move.to - CENTER, 0) | MOVE
 
-	# Captures: try an enemy on each square on its own, so pieces that slide
-	# can capture at any distance, not just next to them
+	# One enemy at a time, so sliding pieces show captures at any distance
 	for y in SIZE:
 		for x in SIZE:
 			var target := Vector2i(x, y)
