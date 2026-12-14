@@ -8,6 +8,8 @@ const PIECE_TYPES := [
 	Piece.Type.BISHOP,
 	Piece.Type.KNIGHT,
 	Piece.Type.PAWN,
+	Piece.Type.BEROLINA,
+	Piece.Type.BERSERKER,
 ]
 
 static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Team) -> void:

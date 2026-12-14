@@ -542,7 +542,7 @@ func _attempt_move_to(target_pos: Vector2i, target_piece_node: PieceNode = null)
 		return true
 	
 	if target_piece_node and _can_capture(target_piece_node):
-		if b.tile_map.is_promotion_tile(target_piece_node.piece().pos, player_team) and selected_piece_node.piece().type == Piece.Type.PAWN:
+		if b.tile_map.is_promotion_tile(target_piece_node.piece().pos, player_team) and PieceRules.get_rule(selected_piece_node.piece().type).can_promote():
 			temp_move_action = MoveAction.new(selected_piece_node.id(), target_piece_node.piece().pos, Move.CAPTURE, Piece.Type.UNSET, target_piece_node.id())
 			input_state = InputState.CHOOSING_PROMOTION
 			promotion_ui.show()
@@ -556,7 +556,7 @@ func _attempt_move_to(target_pos: Vector2i, target_piece_node: PieceNode = null)
 		return false
 	
 	var target_move := _get_available_move_to(target_pos)
-	if b.tile_map.is_promotion_tile(target_pos, player_team) and selected_piece_node.piece().type == Piece.Type.PAWN:
+	if b.tile_map.is_promotion_tile(target_pos, player_team) and PieceRules.get_rule(selected_piece_node.piece().type).can_promote():
 		temp_move_action = MoveAction.new(selected_piece_node.id(), target_pos, 0, Piece.Type.UNSET)
 		input_state = InputState.CHOOSING_PROMOTION
 		promotion_ui.show()

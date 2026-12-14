@@ -138,7 +138,7 @@ func estimate_move_strength(move: Move, board: Board) -> float:
 	strength += _evaluate_defensive_move(move, piece, board, opposing_team)
 
 	# Pawn movement estimation
-	if enemy_pieces.size() < 4 and piece.type == Piece.Type.PAWN:
+	if enemy_pieces.size() < 4 and (piece.type == Piece.Type.PAWN or piece.type == Piece.Type.BEROLINA):
 		if absi(move.to.y - move.from.y) == 2:
 			strength += 3.0
 		else:
@@ -178,6 +178,17 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 		var blocked_multiplier := 0.2 if is_blocked else 1.0
 		var position_bonus := maxf(0, (8 - distance_from_end) * position_multiplier * end_game_multiplier * blocked_multiplier)
 		worth += position_bonus
+	elif piece.type == Piece.Type.BEROLINA:
+		# Berolinas move diagonally, so a piece directly in front doesn't block
+		# them; just reward advancing towards the promotion edge
+		var distance_from_end := 0
+		var forward_dir: Vector2i = piece._get_pawn_facing_direction()
+		var forward_pos: Vector2i = piece.pos + forward_dir
+		while board.tile_map.has_tile(forward_pos):
+			forward_pos += forward_dir
+			distance_from_end += 1
+		var end_game_multiplier := 0.4 if is_early_game else 2.0 if only_king_left else 0.8
+		worth += maxf(0, (8 - distance_from_end) * 0.3 * end_game_multiplier)
 	elif piece.type == Piece.Type.KNIGHT: # Incentivize knights and bishops to have more places to move
 		var available_moves := piece.get_available_moves(board)
 		# Note that this includes illegal moves, which is intended -- we just want there to be lots of possible squares for the piece to go to

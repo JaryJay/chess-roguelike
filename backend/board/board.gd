@@ -120,15 +120,16 @@ func perform_move(move: Move, allow_illegal: bool = false) -> Board:
 			var new_piece := piece_to_move.duplicate()
 			new_piece.pos = move.to
 			# Track movement so castling rights can be revoked once a king or
-			# rook (or pawn, for its double-step) has moved
-			if piece_to_move.type == Piece.Type.PAWN or piece_to_move.type == Piece.Type.KING or piece_to_move.type == Piece.Type.ROOK:
+			# rook has moved, and first-move bonuses (pawn/berolina double
+			# steps) are only available once
+			if PieceRules.get_rule(piece_to_move.type).tracks_moved():
 				new_piece.info = new_piece.info | Piece.MOVED
 			next_board.piece_map.put_piece(move.to, new_piece)
 	
-	# If the move is a capture, promotion, or pawn move, then the board
+	# If the move is a capture, promotion, or pawn-like move, then the board
 	# is changed "permanently" so we don't have to store all the previous
 	# board positions.
-	if !move.is_capture() and !move.is_promotion() and piece_to_move.type != Piece.Type.PAWN:
+	if !move.is_capture() and !move.is_promotion() and !PieceRules.get_rule(piece_to_move.type).can_promote():
 		next_board.position_counts = position_counts.duplicate()
 	var pos_hash = next_board.hash()
 	var new_count = next_board.position_counts.get(pos_hash, 0) + 1

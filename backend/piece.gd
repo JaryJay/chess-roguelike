@@ -33,7 +33,20 @@ enum Type {
 	RESERVED_21 = 2**28,
 	RESERVED_22 = 2**29,
 	RESERVED_23 = 2**30,
+	BEROLINA = 2**31,
+	RESERVED_24 = 2**32,
+	RESERVED_25 = 2**33,
+	RESERVED_26 = 2**34,
+	RESERVED_27 = 2**35,
+	BERSERKER = 2**36,
+	RESERVED_28 = 2**37,
+	RESERVED_29 = 2**38,
+	RESERVED_30 = 2**39,
+	RESERVED_31 = 2**40,
 }
+
+## The types a promoting piece can turn into
+const PROMOTION_TYPES: Array[Type] = [Type.QUEEN, Type.ROOK, Type.BISHOP, Type.KNIGHT]
 
 const MOVED: int = 1
 
@@ -57,8 +70,12 @@ func get_available_moves(b: Board) -> Array[Move]:
 	var rule := PieceRules.get_rule(type)
 	
 	var moves: Array[Move] = []
-	for move_ability: PieceMoveAbility in rule.moves:
-		moves.append_array(_get_moves_along_rays([move_ability.dir], b, move_ability.dist, true))
+	for move_ability: PieceMoveAbility in rule.get_moves(team):
+		moves.append_array(_get_moves_for_ability(move_ability, b))
+	
+	# The pawn handles its own promotions in _pawn_get_additional_moves
+	if rule.can_promote() and not rule.tags.has("pawn"):
+		moves = _expand_promotions(moves, b)
 
 	if rule.tags.has("king"):
 		moves.append_array(_king_get_additional_moves(b))
@@ -79,8 +96,10 @@ func is_attacking_square(p: Vector2i, b: Board) -> bool:
 		if _pawn_is_attacking_square(p, b):
 			return true
 	
-	for move_ability: PieceMoveAbility in rule.moves:
-		if _is_attacking_from_ray(p, move_ability.dir, b, move_ability.dist):
+	for move_ability: PieceMoveAbility in rule.get_moves(team):
+		if move_ability.capture_mode == PieceMoveAbility.CaptureMode.NEVER:
+			continue
+		if _is_attacking_from_ray(p, move_ability.dir, b, _get_ability_dist(move_ability)):
 			return true
 	return false
 
@@ -146,8 +165,36 @@ func _try_get_castle_move(b: Board, dir: Vector2i, flag: int, enemy_team: Team) 
 
 	return Move.new(pos, two_step, flag)
 
-const DIAGONALS_PLAYER := [Vector2i(1, -1), Vector2i(1, -1)]
-const DIAGONALS_ENEMY := [Vector2i(1, 1), Vector2i(1, 1)]
+## Generates the moves for one move ability from pieces.json, respecting its
+## distance, first-move distance and capture mode
+func _get_moves_for_ability(ability: PieceMoveAbility, b: Board) -> Array[Move]:
+	var available_moves: Array[Move] = []
+	var next_pos := pos
+	for i in range(mini(_get_ability_dist(ability), Config.max_board_size)):
+		next_pos += ability.dir
+		if not b.tile_map.has_tile(next_pos): break
+		if b.piece_map.has_piece(next_pos):
+			var piece := b.piece_map.get_piece(next_pos)
+			if ability.capture_mode != PieceMoveAbility.CaptureMode.NEVER and piece.team.is_hostile_to(team):
+				available_moves.append(Move.new(pos, next_pos, Move.CAPTURE))
+			break
+		if ability.capture_mode != PieceMoveAbility.CaptureMode.ONLY:
+			available_moves.append(Move.new(pos, next_pos))
+	return available_moves
+
+func _get_ability_dist(ability: PieceMoveAbility) -> int:
+	return ability.first_move_dist if info & MOVED == 0 else ability.dist
+
+## Replaces every move that lands on a promotion tile with one move per promotion type
+func _expand_promotions(moves: Array[Move], b: Board) -> Array[Move]:
+	var result: Array[Move] = []
+	for move: Move in moves:
+		if b.tile_map.is_promotion_tile(move.to, team):
+			for promo_type: Piece.Type in PROMOTION_TYPES:
+				result.append(Move.new(pos, move.to, move.info, promo_type))
+		else:
+			result.append(move)
+	return result
 
 func _pawn_get_additional_moves(b: Board) -> Array[Move]:
 	var available_moves: Array[Move] = []
@@ -168,13 +215,7 @@ func _pawn_get_additional_moves(b: Board) -> Array[Move]:
 		if b.piece_map.has_piece(square) and b.piece_map.get_piece(square).team.is_hostile_to(team):
 			available_moves.append(Move.new(pos, square, Move.CAPTURE))
 	
-	var moves_including_promotion: Array[Move] = []
-	for move: Move in available_moves:
-		if b.tile_map.is_promotion_tile(move.to, team):
-			for promo_type: Piece.Type in _pawn_promotion_types():
-				moves_including_promotion.append(Move.new(pos, move.to, move.info, promo_type))
-		else:
-			moves_including_promotion.append(move)
+	var moves_including_promotion := _expand_promotions(available_moves, b)
 	
 	# En passant is appended after promotion handling: it captures onto an empty
 	# square that is never a promotion tile in standard play.
@@ -223,9 +264,6 @@ func _pawn_get_en_passant_moves(b: Board) -> Array[Move]:
 		moves.append(Move.new(pos, capture_square, Move.CAPTURE | Move.EN_PASSANT))
 	
 	return moves
-
-func _pawn_promotion_types() -> Array[Piece.Type]:
-	return [Piece.Type.QUEEN, Piece.Type.ROOK, Piece.Type.BISHOP, Piece.Type.KNIGHT]
 
 #endregion
 
@@ -319,6 +357,10 @@ func get_worth() -> float:
 			return 3
 		Piece.Type.PAWN:
 			return 1
+		Piece.Type.BEROLINA:
+			return 1
+		Piece.Type.BERSERKER:
+			return 6.5
 	assert(false, "Impossible!!!")
 	return 0
 
@@ -343,6 +385,8 @@ const STRING_TO_TYPE: Dictionary[String, Piece.Type] = {
 	"bishop": Piece.Type.BISHOP,
 	"knight": Piece.Type.KNIGHT,
 	"pawn": Piece.Type.PAWN,
+	"berolina": Piece.Type.BEROLINA,
+	"berserker": Piece.Type.BERSERKER,
 }
 const TYPE_TO_STRING: Dictionary[Piece.Type, String] = {
 	Piece.Type.KING: "king",
@@ -351,4 +395,6 @@ const TYPE_TO_STRING: Dictionary[Piece.Type, String] = {
 	Piece.Type.BISHOP: "bishop",
 	Piece.Type.KNIGHT: "knight",
 	Piece.Type.PAWN: "pawn",
+	Piece.Type.BEROLINA: "berolina",
+	Piece.Type.BERSERKER: "berserker",
 }

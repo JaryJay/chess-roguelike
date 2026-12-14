@@ -6,6 +6,7 @@ func _ready() -> void:
 	if wait_before_running:
 		var timer: Timer = Timer.new()
 		timer.wait_time = 1.0
+		timer.one_shot = true
 		timer.timeout.connect(run_tests)
 		add_child(timer)
 		timer.start()
@@ -30,7 +31,10 @@ func run_tests() -> void:
 	test_en_passant_only_immediately()
 	test_en_passant_no_double_push()
 	
-	get_tree().quit()
+	print("All AI tests passed")
+	# Pass --quit-after-tests as a user arg to exit when done (e.g. on CI)
+	if "--quit-after-tests" in OS.get_cmdline_user_args():
+		get_tree().quit()
 
 func test_mate_in_one() -> void:
 	var b := create_board_from_grid("""
@@ -350,6 +354,7 @@ func _create_ai() -> AbstractAI:
 #   .PK
 # Where:
 # - Uppercase letters are player pieces (K=King, Q=Queen, R=Rook, B=Bishop, N=Knight, P=Pawn)
+#   O=Berolina, Z=Berserker
 # - Lowercase letters are enemy pieces
 # - Dots (.) represent empty tiles
 # - Spaces represent no tile at that position
@@ -396,6 +401,10 @@ func create_board_from_grid(grid_str: String) -> Board:
 				"b": piece = Piece.new(Piece.Type.BISHOP, Team.ENEMY_AI)
 				"n": piece = Piece.new(Piece.Type.KNIGHT, Team.ENEMY_AI)
 				"p": piece = Piece.new(Piece.Type.PAWN, Team.ENEMY_AI)
+				"O": piece = Piece.new(Piece.Type.BEROLINA, Team.PLAYER)
+				"o": piece = Piece.new(Piece.Type.BEROLINA, Team.ENEMY_AI)
+				"Z": piece = Piece.new(Piece.Type.BERSERKER, Team.PLAYER)
+				"z": piece = Piece.new(Piece.Type.BERSERKER, Team.ENEMY_AI)
 				".", " ": continue
 				_: assert(false, "Invalid character: %s" % c)
 			

@@ -67,6 +67,7 @@
 		]
 	},
 	"rook": {
+		"tags": ["castles"],
 		"credit_cost": 500,
 		"moves": [
 			{
@@ -139,6 +140,49 @@
 	},
 	"pawn": {
 		"credit_cost": 100,
-		"tags": ["pawn"]
+		"tags": ["pawn", "promotes"]
+	},
+	"berolina": {
+		"credit_cost": 100,
+		"tags": ["promotes"],
+		"moves": [
+			{
+				"dir": [1, 1],
+				"dist": 1,
+				"first_move_dist": 2,
+				"capture": "never"
+			},
+			{
+				"dir": [-1, 1],
+				"dist": 1,
+				"first_move_dist": 2,
+				"capture": "never"
+			},
+			{
+				"dir": [0, 1],
+				"dist": 1,
+				"capture": "only"
+			}
+		]
+	},
+	"berserker": {
+		"credit_cost": 600,
+		"moves": [
+			{
+				"dir": [1, 0]
+			},
+			{
+				"dir": [-1, 0]
+			},
+			{
+				"dir": [0, 1]
+			},
+			{
+				"dir": [1, 1]
+			},
+			{
+				"dir": [-1, 1]
+			}
+		]
 	}
 }

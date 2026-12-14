@@ -223,5 +223,101 @@
 				"weight": 1
 			}
 		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Sidestep training",
+		"description": "Lose 1 pawn to gain 2 berolinas.",
+		"remove_types": [
+			"pawn"
+		],
+		"add_types": [
+			"berolina",
+			"berolina"
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Foreign exchange",
+		"description": "Gain 1 berolina.",
+		"add_types": [
+			"berolina"
+		]
+	},
+	{
+		"type": "gamble",
+		"display_name": "Pawn reform",
+		"description": "Lose 2 pawns to gain 2 to 3 berolinas.",
+		"possibilities": [
+			{
+				"remove_types": [
+					"pawn",
+					"pawn"
+				],
+				"add_types": [
+					"berolina",
+					"berolina"
+				],
+				"weight": 1
+			},
+			{
+				"remove_types": [
+					"pawn",
+					"pawn"
+				],
+				"add_types": [
+					"berolina",
+					"berolina",
+					"berolina"
+				],
+				"weight": 1
+			}
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Bloodlust",
+		"description": "Lose 1 rook to gain 1 berserker.",
+		"remove_types": [
+			"rook"
+		],
+		"add_types": [
+			"berserker"
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "No turning back",
+		"description": "Lose 1 queen to gain 1 berserker and 1 bishop.",
+		"remove_types": [
+			"queen"
+		],
+		"add_types": [
+			"berserker",
+			"bishop"
+		]
+	},
+	{
+		"type": "gamble",
+		"display_name": "Unleash the beast",
+		"description": "Gamble: Lose 1 knight to gain either 1 berserker or nothing.",
+		"possibilities": [
+			{
+				"remove_types": [
+					"knight"
+				],
+				"add_types": [
+					"berserker"
+				],
+				"weight": 1
+			},
+			{
+				"remove_types": [
+					"knight"
+				],
+				"add_types": [],
+				"weight": 1
+			}
+		]
 	}
 ]
