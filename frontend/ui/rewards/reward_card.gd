@@ -1,7 +1,7 @@
 class_name RewardCard extends Node2D
 
 signal chosen(card: RewardCard)
-signal piece_pressed(piece_type: Piece.Type)
+signal piece_pressed(icon: PieceIcon)
 
 const ICON_SIZE := Vector2(48, 62)
 const FACE_SIZE := Vector2(380, 600)
@@ -58,7 +58,7 @@ func play_roll(outcome: int) -> void:
 		return
 
 	var steps := _rows.size() * 3 + outcome
-	var delay := 0.06
+	var delay := 0.04
 	for step in steps + 1:
 		_highlight_row(step % _rows.size())
 		await get_tree().create_timer(delay).timeout

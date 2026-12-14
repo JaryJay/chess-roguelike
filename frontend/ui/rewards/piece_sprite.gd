@@ -4,11 +4,12 @@ var piece_type: Piece.Type
 var selected: bool = false:
 	set(value):
 		selected = value
-		queue_redraw()
+		_glow.visible = value
 var size: Vector2
 var row_height: float
 
 var _tap_tween: Tween
+var _glow: Sprite2D
 
 static func create(_piece_type: Piece.Type, pixel_scale: float, _row_height: float) -> PieceSprite:
 	var piece := PieceSprite.new()
@@ -28,6 +29,13 @@ static func create(_piece_type: Piece.Type, pixel_scale: float, _row_height: flo
 	sprite.scale = Vector2.ONE * pixel_scale
 	piece.size = region_size * pixel_scale
 	sprite.position.y = _row_height / 2.0 - piece.size.y / 2.0
+
+	piece._glow = Sprite2D.new()
+	piece._glow.texture = PieceIcon.GLOW_TEXTURE
+	piece._glow.scale = Vector2.ONE * piece.size.y * PieceIcon.GLOW_SCALE / PieceIcon.GLOW_TEXTURE.get_height()
+	piece._glow.position = sprite.position
+	piece._glow.visible = false
+	piece.add_child(piece._glow)
 	piece.add_child(sprite)
 	return piece
 
@@ -42,7 +50,3 @@ func play_tap() -> void:
 	_tap_tween.tween_property(self, "scale", Vector2.ONE * 0.85, 0.06)
 	_tap_tween.tween_property(self, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func _draw() -> void:
-	if selected:
-		var bar := Vector2(size.x * 0.6, 5.0)
-		draw_rect(Rect2(Vector2(-bar.x / 2.0, row_height / 2.0 + 6.0), bar), Color(1.0, 0.85, 0.35))

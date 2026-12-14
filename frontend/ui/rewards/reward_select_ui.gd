@@ -6,7 +6,7 @@ const CARD_SCENE: PackedScene = preload("res://frontend/ui/rewards/reward_card.t
 const CARD_SPACING := 450.0
 const CARDS_SIZE := Vector2(1350, 680)
 const MAX_CARDS_SCALE := 1.3
-const RESULT_HOLD_TIME := 0.5
+const RESULT_HOLD_TIME := 0.1
 
 @onready var _root: Control = $Root
 @onready var _title_label: Label = %TitleLabel
@@ -19,6 +19,7 @@ const RESULT_HOLD_TIME := 0.5
 var _game_setup: GameSetup
 var _card_nodes: Array[RewardCard] = []
 var _busy: bool = false
+var _selected = null
 
 func _ready() -> void:
 	# Remove the editor placeholders
@@ -71,9 +72,10 @@ func open(game_setup: GameSetup, count: int = 3) -> void:
 		_card_nodes.append(card)
 		_deal_in(card, i, rewards.size())
 
+	_selected = null
 	var first_types := rewards[0].get_piece_types()
 	if not first_types.is_empty():
-		_on_piece_pressed(first_types.back())
+		_info_panel.show_piece(first_types.back())
 
 func _deal_in(card: RewardCard, index: int, total: int) -> void:
 	var target := Vector2((index - (total - 1) / 2.0) * CARD_SPACING, 0)
@@ -91,16 +93,13 @@ func _deal_in(card: RewardCard, index: int, total: int) -> void:
 		if not _busy:
 			card.set_interactive(true))
 
-func _on_piece_pressed(piece_type: Piece.Type) -> void:
-	_info_panel.show_piece(piece_type)
-	for piece in _army_bar.get_pieces():
-		piece.selected = piece.piece_type == piece_type
-	var stack: Array[Node] = [_cards]
-	while not stack.is_empty():
-		var node: Node = stack.pop_back()
-		if node is PieceIcon:
-			node.selected = node.piece_type == piece_type
-		stack.append_array(node.get_children())
+## `source` is the tapped PieceIcon or PieceSprite
+func _on_piece_pressed(source) -> void:
+	if is_instance_valid(_selected):
+		_selected.selected = false
+	_selected = source
+	source.selected = true
+	_info_panel.show_piece(source.piece_type)
 
 func _on_card_chosen(card: RewardCard) -> void:
 	if _busy:
@@ -114,11 +113,11 @@ func _on_card_chosen(card: RewardCard) -> void:
 		if c == card:
 			continue
 		var away := c.position + Vector2(signf(c.position.x) * 120.0, 500.0)
-		tw.tween_property(c, "position", away, 0.45).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
-		tw.tween_property(c, "rotation", deg_to_rad(signf(c.position.x) * 15.0), 0.45)
-		tw.tween_property(c, "modulate:a", 0.0, 0.4)
-	tw.tween_property(card, "position", Vector2.ZERO, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_property(card, "scale", Vector2.ONE * 1.12, 0.45).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(c, "position", away, 0.25).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+		tw.tween_property(c, "rotation", deg_to_rad(signf(c.position.x) * 15.0), 0.25)
+		tw.tween_property(c, "modulate:a", 0.0, 0.25)
+	tw.tween_property(card, "position", Vector2.ZERO, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_property(card, "scale", Vector2.ONE * 1.12, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	await tw.finished
 
 	var reward := card.reward
@@ -134,7 +133,7 @@ func _on_card_chosen(card: RewardCard) -> void:
 
 func _close() -> void:
 	var tw := create_tween()
-	tw.tween_property(_root, "modulate:a", 0.0, 0.35)
+	tw.tween_property(_root, "modulate:a", 0.0, 0.25)
 	await tw.finished
 	hide()
 	finished.emit()

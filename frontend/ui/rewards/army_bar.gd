@@ -1,6 +1,6 @@
 class_name ArmyBar extends Node2D
 
-signal piece_pressed(piece_type: Piece.Type)
+signal piece_pressed(piece: PieceSprite)
 
 const PIECE_SCALE := 0.7
 const ROW_HEIGHT := 137.0 * PIECE_SCALE
@@ -42,15 +42,15 @@ func animate_to(piece_types: Array[Piece.Type]) -> void:
 	var added: Array = remaining
 
 	if not removed.is_empty():
-		var tw := create_tween().set_parallel()
+		var remove_tween := create_tween().set_parallel()
 		for i in removed.size():
 			var piece := removed[i]
 			_pieces.erase(piece)
-			var delay := i * 0.12
-			tw.tween_property(piece, "modulate", Color(1, 0.3, 0.3, 0), 0.4).set_delay(delay)
-			tw.tween_property(piece, "scale", Vector2.ZERO, 0.4).set_delay(delay) \
+			var delay := i * 0.1
+			remove_tween.tween_property(piece, "modulate", Color(1, 0.3, 0.3, 0), 0.45).set_delay(delay)
+			remove_tween.tween_property(piece, "scale", Vector2.ZERO, 0.45).set_delay(delay) \
 				.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
-		await tw.finished
+		await remove_tween.finished
 		for piece in removed:
 			piece.queue_free()
 
@@ -70,13 +70,13 @@ func animate_to(piece_types: Array[Piece.Type]) -> void:
 		if piece in new_pieces:
 			piece.position = targets[i]
 		else:
-			tw.tween_property(piece, "position", targets[i], 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(piece, "position", targets[i], 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	for i in new_pieces.size():
 		var piece := new_pieces[i]
-		var delay := 0.15 + i * 0.12
+		var delay := 0.15 + i * 0.1
 		tw.tween_property(piece, "scale", Vector2.ONE, 0.45).set_delay(delay) \
 			.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-		tw.tween_property(piece, "modulate", Color.WHITE, 0.8).set_delay(delay + 0.2)
+		tw.tween_property(piece, "modulate", Color.WHITE, 0.25).set_delay(delay + 0.2)
 	await tw.finished
 
 func _input(event: InputEvent) -> void:
@@ -88,7 +88,7 @@ func _input(event: InputEvent) -> void:
 		var piece := _pieces[i]
 		if piece.hit_test(event.position):
 			piece.play_tap()
-			piece_pressed.emit(piece.piece_type)
+			piece_pressed.emit(piece)
 			get_viewport().set_input_as_handled()
 			return
 
