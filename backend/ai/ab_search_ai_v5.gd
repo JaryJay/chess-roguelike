@@ -222,7 +222,7 @@ func calculate_king_mobility_penalty(board: Board, team: Team) -> float:
 	return 0.0
 
 func _evaluate_defensive_move(move: Move, piece: Piece, board: Board, opposing_team: Team) -> float:
-	"""Evaluates the defensive value of a move based on piece safety"""
+	# Evaluates the defensive value of a move based on piece safety
 	var strength := 0.0
 	var piece_worth := piece.get_worth()
 	
