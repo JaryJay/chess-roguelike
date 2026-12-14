@@ -2,7 +2,6 @@ class_name BoardTileMap
 
 var _tiles: Array[Array]
 var _cached_tile_count := 0
-var _size: int = 0
 
 func get_all_tiles() -> Array[Vector2i]:
 	var all_tiles: Array[Vector2i] = []
@@ -16,13 +15,10 @@ func get_all_tiles() -> Array[Vector2i]:
 	return all_tiles
 
 func set_tiles(tile_positions: Array[Vector2i]) -> void:
-	_size = Config.max_board_size
-	for pos in tile_positions:
-		_size = maxi(_size, maxi(pos.x + 1, pos.y + 1))
-	_tiles.resize(_size)
+	_tiles.resize(Config.max_board_size)
 	for y in _tiles.size():
 		_tiles[y] = []
-		_tiles[y].resize(_size)
+		_tiles[y].resize(Config.max_board_size)
 		_tiles[y].fill(false)
 
 	for tile_pos: Vector2i in tile_positions:
@@ -36,7 +32,7 @@ func is_promotion_tile(pos: Vector2i, team: Team) -> bool:
 	return !has_tile(pos + pawn_facing_dir)
 
 func has_tile(coord: Vector2i) -> bool:
-	if coord.x < 0 or coord.x >= _size or coord.y < 0 or coord.y >= _size:
+	if coord.x < 0 or coord.x >= Config.max_board_size or coord.y < 0 or coord.y >= Config.max_board_size:
 		return false
 	return _tiles[coord.y][coord.x]
 

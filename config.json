@@ -1,5 +1,5 @@
 {
-	"max_board_size": 8,
+	"max_board_size": 12,
 	"boss_max_board_size": 12,
 	"tile_generation_threshold": 0.23,
 	"tile_generation_noise_scale": 7.0,
