@@ -1,0 +1,1302 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/ui/rewards/move_diagram.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://frontend/ui/rewards/move_dot.tres" id="2_dot"]
+[ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="3_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_knight"]
+atlas = ExtResource("3_sheet")
+region = Rect2(337, 204, 86, 116)
+
+[node name="MoveDiagram" type="Control"]
+custom_minimum_size = Vector2(400, 400)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 400.0
+offset_bottom = 400.0
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Grid" type="GridContainer" parent="."]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 368.0
+offset_bottom = 368.0
+mouse_filter = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 7
+
+[node name="Square_0_0" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_0_0"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_1_0" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_1_0"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_2_0" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_2_0"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_3_0" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_3_0"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_4_0" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_4_0"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_5_0" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_5_0"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_6_0" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_6_0"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_0_1" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_0_1"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_1_1" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_1_1"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_2_1" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_2_1"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_3_1" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_3_1"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_4_1" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_4_1"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_5_1" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_5_1"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_6_1" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_6_1"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_0_2" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_0_2"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_1_2" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_1_2"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_2_2" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_2_2"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_3_2" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_3_2"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_4_2" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_4_2"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_5_2" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_5_2"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_6_2" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_6_2"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_0_3" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_0_3"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_1_3" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_1_3"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_2_3" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_2_3"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_3_3" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Piece" type="TextureRect" parent="Grid/Square_3_3"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_knight")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_4_3" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_4_3"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_5_3" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_5_3"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_6_3" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_6_3"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_0_4" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_0_4"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_1_4" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_1_4"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_2_4" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_2_4"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_3_4" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_3_4"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_4_4" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_4_4"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_5_4" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_5_4"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_6_4" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_6_4"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_0_5" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_0_5"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_1_5" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_1_5"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_2_5" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_2_5"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_3_5" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_3_5"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_4_5" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_4_5"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_5_5" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_5_5"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_6_5" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_6_5"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_0_6" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_0_6"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_1_6" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_1_6"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_2_6" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_2_6"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_3_6" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_3_6"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_4_6" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_4_6"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_5_6" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.184314, 0.2, 0.313726, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_5_6"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Square_6_6" type="ColorRect" parent="Grid"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.780392, 0.772549, 0.764706, 1)
+
+[node name="Marker" type="TextureRect" parent="Grid/Square_6_6"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -11.0
+offset_top = -11.0
+offset_right = 11.0
+offset_bottom = 11.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_dot")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Arrows" type="Node2D" parent="."]
+
+[node name="Arrow_-1_-1" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(23.5, 23.5)
+rotation = -2.356194
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)
+
+[node name="Arrow_0_-1" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(200.0, 20.0)
+rotation = -1.570796
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)
+
+[node name="Arrow_1_-1" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(376.5, 23.5)
+rotation = -0.785398
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)
+
+[node name="Arrow_-1_0" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(20.0, 200.0)
+rotation = 3.141593
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)
+
+[node name="Arrow_1_0" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(380.0, 200.0)
+rotation = 0.000000
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)
+
+[node name="Arrow_-1_1" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(23.5, 376.5)
+rotation = 2.356194
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)
+
+[node name="Arrow_0_1" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(200.0, 380.0)
+rotation = 1.570796
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)
+
+[node name="Arrow_1_1" type="Polygon2D" parent="Arrows"]
+visible = false
+position = Vector2(376.5, 376.5)
+rotation = 0.785398
+color = Color(0.52549, 0.447059, 0.603922, 1)
+polygon = PackedVector2Array(7, 0, -5, -6, -5, 6)

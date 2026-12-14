@@ -1,91 +1,76 @@
-@tool
 class_name MoveDiagram extends Control
 
-## Draws a sample knight when no piece is set, so scenes look right in the editor.
-
-const LIGHT_SQUARE := Color(0.82, 0.78, 0.7, 0.9)
-const DARK_SQUARE := Color(0.55, 0.49, 0.43, 0.9)
-const MOVE_AND_CAPTURE_COLOR := Color(1.0, 0.82, 0.3)
+## Same sprite as the move dot on the board
+const DOT_TEXTURE := preload("res://frontend/ui/rewards/move_dot.tres")
+const RING_TEXTURE := preload("res://assets/ui/markers/ring.png")
+const CROSS_TEXTURE := preload("res://assets/ui/markers/cross.png")
+const MOVE_AND_CAPTURE_COLOR := Color.WHITE
 const MOVE_ONLY_COLOR := Color(0.45, 0.85, 1.0)
 const CAPTURE_ONLY_COLOR := Color(1.0, 0.35, 0.3)
-const ARROW_COLOR := Color(1.0, 0.82, 0.3, 0.8)
 const FIRST_MOVE_ALPHA := 0.4
-const PLACEHOLDER_TEXTURE := preload("res://frontend/pieces/textures/knight_white.tres")
-const PLACEHOLDER_SQUARES: Array[Vector2i] = [
-	Vector2i(1, 2), Vector2i(2, 1), Vector2i(2, -1), Vector2i(1, -2),
-	Vector2i(-1, -2), Vector2i(-2, -1), Vector2i(-2, 1), Vector2i(-1, 2),
-]
 
 static var _pattern_cache: Dictionary[Piece.Type, MovePattern] = {}
 
 var piece_type: Piece.Type = Piece.Type.UNSET
 var pattern: MovePattern
 
+@onready var _grid: GridContainer = $Grid
+@onready var _piece: TextureRect = %Piece
+@onready var _arrows: Node2D = $Arrows
+
+func _ready() -> void:
+	for i in _grid.get_child_count():
+		var square := _grid.get_child(i) as ColorRect
+		var is_light := (i % MovePattern.SIZE + i / MovePattern.SIZE) % 2 == 0
+		square.color = TileNode.LIGHT_COLOR if is_light else TileNode.DARK_COLOR
+
 static func get_pattern(_piece_type: Piece.Type) -> MovePattern:
 	if not _pattern_cache.has(_piece_type):
 		_pattern_cache[_piece_type] = MovePattern.compute(_piece_type)
 	return _pattern_cache[_piece_type]
 
+static func marker_color(flags: int) -> Color:
+	var color := MOVE_AND_CAPTURE_COLOR
+	if flags & MovePattern.MOVE == 0:
+		color = CAPTURE_ONLY_COLOR
+	elif flags & MovePattern.CAPTURE == 0:
+		color = MOVE_ONLY_COLOR
+	if flags & MovePattern.FIRST_MOVE_ONLY:
+		color.a = FIRST_MOVE_ALPHA
+	return color
+
+static func marker_texture(flags: int) -> Texture2D:
+	if flags & MovePattern.MOVE == 0:
+		return CROSS_TEXTURE
+	if flags & MovePattern.CAPTURE == 0:
+		return RING_TEXTURE
+	return DOT_TEXTURE
+
 func set_piece(_piece_type: Piece.Type) -> void:
 	piece_type = _piece_type
 	pattern = get_pattern(_piece_type)
-	queue_redraw()
 
-static func draw_marker(canvas: CanvasItem, center: Vector2, radius: float, flags: int) -> void:
-	var alpha := FIRST_MOVE_ALPHA if flags & MovePattern.FIRST_MOVE_ONLY else 1.0
-	var can_move := flags & MovePattern.MOVE != 0
-	var can_capture := flags & MovePattern.CAPTURE != 0
-	if can_move and can_capture:
-		canvas.draw_circle(center, radius, Color(MOVE_AND_CAPTURE_COLOR, alpha))
-	elif can_move:
-		canvas.draw_circle(center, radius * 0.85, Color(MOVE_ONLY_COLOR, alpha), false, radius * 0.35)
-	elif can_capture:
-		var r := radius * 0.8
-		var width := radius * 0.4
-		var color := Color(CAPTURE_ONLY_COLOR, alpha)
-		canvas.draw_line(center + Vector2(-r, -r), center + Vector2(r, r), color, width)
-		canvas.draw_line(center + Vector2(-r, r), center + Vector2(r, -r), color, width)
-
-## Draws only the atlas region; the piece textures add margin for board placement.
-func _draw_piece(rect: Rect2, texture: Texture2D) -> void:
-	var source := Rect2(Vector2.ZERO, texture.get_size())
+	# Drop the textures' board-placement margin so the piece fills its square
+	var texture := PieceIcon.texture_for(_piece_type)
 	if texture is AtlasTexture:
-		source = texture.region
-		texture = texture.atlas
-	var fit := minf(rect.size.x / source.size.x, rect.size.y / source.size.y)
-	var draw_size := source.size * fit
-	draw_texture_rect_region(texture, Rect2(rect.get_center() - draw_size / 2.0, draw_size), source)
+		texture = texture.duplicate()
+		texture.margin = Rect2()
+	_piece.texture = texture
 
-func _draw() -> void:
-	var grid := MovePattern.SIZE
-	var cell: float = minf(size.x, size.y) / (grid + 1)
-	var origin := (size - Vector2.ONE * cell * grid) / 2.0
+	for y in MovePattern.SIZE:
+		for x in MovePattern.SIZE:
+			var marker := _grid.get_child(y * MovePattern.SIZE + x).get_node_or_null("Marker") as TextureRect
+			if marker == null:
+				continue
+			var flags: int = pattern.squares.get(Vector2i(x, y) - MovePattern.CENTER, 0)
+			marker.visible = flags != 0
+			if flags != 0:
+				marker.texture = marker_texture(flags)
+				marker.modulate = marker_color(flags)
 
-	for y in grid:
-		for x in grid:
-			var color := LIGHT_SQUARE if (x + y) % 2 == 0 else DARK_SQUARE
-			draw_rect(Rect2(origin + Vector2(x, y) * cell, Vector2.ONE * cell), color)
-
-	var center_cell := Vector2(MovePattern.CENTER)
-	var piece_rect := Rect2(origin + center_cell * cell, Vector2.ONE * cell).grow(-cell * 0.08)
-
-	if pattern == null:
-		_draw_piece(piece_rect, PLACEHOLDER_TEXTURE)
-		for offset in PLACEHOLDER_SQUARES:
-			var square_center := origin + (center_cell + Vector2(offset) + Vector2.ONE * 0.5) * cell
-			draw_marker(self, square_center, cell * 0.22, MovePattern.MOVE | MovePattern.CAPTURE)
-		return
-
-	_draw_piece(piece_rect, PieceIcon.texture_for(piece_type))
-	for offset in pattern.squares:
-		var square_center := origin + (center_cell + Vector2(offset) + Vector2.ONE * 0.5) * cell
-		draw_marker(self, square_center, cell * 0.22, pattern.squares[offset])
-
-	var grid_center := origin + Vector2.ONE * cell * grid / 2.0
+	for arrow: Node2D in _arrows.get_children():
+		arrow.visible = false
 	for dir in pattern.unbounded_dirs:
-		var dir_f := Vector2(dir)
-		var edge := grid_center + dir_f * cell * (grid / 2.0)
-		var tip := edge + dir_f.normalized() * cell * 0.45
-		var back := tip - dir_f.normalized() * cell * 0.3
-		var side := dir_f.normalized().orthogonal() * cell * 0.16
-		draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), ARROW_COLOR)
+		var arrow := _arrows.get_node_or_null("Arrow_%d_%d" % [dir.x, dir.y]) as Node2D
+		if arrow:
+			arrow.visible = true
