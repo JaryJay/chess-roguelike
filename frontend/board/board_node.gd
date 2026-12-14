@@ -1,6 +1,8 @@
 class_name BoardNode extends Node2D
 
 signal game_over(game_result: Match.Result)
+signal move_performed(mover_team: Team, move: Move, board_after: Board)
+signal boss_checkmate_complete
 
 enum BoardNodeState {
 	NOT_INITIALIZED,
@@ -36,6 +38,7 @@ var _suppress_click_signals: bool = false
 var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
+var is_boss_fight: bool = false
 
 func init_with_game_setup(game_setup: GameSetup) -> void:
 	assert(Config.loaded, "Config not loaded!")
@@ -45,14 +48,22 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 		init_randomly()
 		return
 
-	ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+	is_boss_fight = game_setup.is_boss_fight
 	_reset_board_state()
-	
-	# Generate board with tiles and pieces
-	if game_setup.classic_mode:
+
+	if game_setup.is_boss_fight:
+		var boss_data := Bosses.get_boss(game_setup.boss_index)
+		ai_thread2.init(ABSearchAIV5.new(boss_data.eval_randomness_override))
+		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
+		b = BossTilesGenerator.generate_boss_board()
+		b = PiecesGenerator.populate_board_with_player_types(b, game_setup.piece_types, boss_credits)
+	elif game_setup.classic_mode:
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
 		b = TilesGenerator.generate_classic_board()
 		b = PiecesGenerator.populate_classic_board(b)
 	else:
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+		# Generate board with tiles and pieces
 		var min_tiles := maxi(20, floori(game_setup.piece_types.size() * 2.25))
 		b = TilesGenerator.generate_board_with_tiles(min_tiles)
 		b = PiecesGenerator.populate_board_with_player_types(b, game_setup.piece_types, game_setup.enemy_credits)
@@ -347,21 +358,59 @@ func _on_game_over(game_result: Match.Result) -> void:
 	if game_result == Match.Result.WIN or game_result == Match.Result.LOSE:
 		var defeated_team: Team = b.team_to_move
 		var defeated_king_node: PieceNode = piece_nodes.get_king_node(defeated_team)
-		
-		var particles: OneShotParticles = load("res://frontend/vfx/capture_particles.tscn").instantiate()
-		particles.position = defeated_king_node.position
-		get_tree().root.add_child(particles)
 
-		for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
-			var distance := tile_node.pos().distance_to(defeated_king_node.piece().pos)
-			tile_node.animate_flash(1.2, 0.4, distance * 0.10)
-		
-		GameCamera.get_instance().shake(0.5, 3)
+		if is_boss_fight and game_result == Match.Result.WIN:
+			_play_boss_checkmate_animation(defeated_king_node)
+		else:
+			var particles: OneShotParticles = load("res://frontend/vfx/capture_particles.tscn").instantiate()
+			particles.position = defeated_king_node.position
+			get_tree().root.add_child(particles)
+
+			for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+				var distance := tile_node.pos().distance_to(defeated_king_node.piece().pos)
+				tile_node.animate_flash(1.2, 0.4, distance * 0.10)
+
+			GameCamera.get_instance().shake(0.5, 3)
 	else:
 		GameCamera.get_instance().shake(0.3, 2)
 
+func _play_boss_checkmate_animation(defeated_king_node: PieceNode) -> void:
+	# Ripple flash from king outward
+	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+		var distance := tile_node.pos().distance_to(defeated_king_node.piece().pos)
+		tile_node.animate_flash(1.3, 0.5, distance * 0.08)
 
-func _on_ai_thread_move_found(move: Move) -> void:
+	var tw := create_tween()
+	tw.tween_interval(0.3)
+	tw.tween_callback(func():
+		# White screen flash via a temporary CanvasLayer
+		var flash_layer := CanvasLayer.new()
+		flash_layer.layer = 10
+		var flash_rect := ColorRect.new()
+		flash_rect.color = Color(1, 1, 1, 0.0)
+		flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		flash_layer.add_child(flash_rect)
+		get_tree().root.add_child(flash_layer)
+		var flash_tw := create_tween()
+		flash_tw.tween_property(flash_rect, "color:a", 0.85, 0.15)
+		flash_tw.tween_property(flash_rect, "color:a", 0.0, 0.5)
+		flash_tw.tween_callback(flash_layer.queue_free)
+	)
+	tw.tween_callback(func(): GameCamera.get_instance().shake(1.0, 5))
+	# Three burst particles around the defeated king
+	for i in 3:
+		tw.tween_interval(0.12)
+		tw.tween_callback(func():
+			var particles: OneShotParticles = load("res://frontend/vfx/capture_particles.tscn").instantiate()
+			var offset := Vector2(randf_range(-40, 40), randf_range(-40, 40))
+			particles.position = defeated_king_node.position + offset
+			get_tree().root.add_child(particles)
+		)
+	tw.tween_interval(0.4)
+	tw.tween_callback(boss_checkmate_complete.emit)
+
+
+func _on_ai_thread_move_found(move: Move, _evaluation: float = 0.0) -> void:
 	var from := move.from
 	var to := move.to
 	var from_node := piece_nodes.get_piece_node_by_pos(from)
@@ -700,6 +749,8 @@ func perform_move_action(move_action: MoveAction) -> void:
 	
 	if not _is_premove_still_valid():
 		_clear_premove()
+
+	move_performed.emit(prev_team_to_move, Move.new(piece_node.piece().pos, move_action.to, move_action.info, move_action.promo_info), b)
 
 func start_ai_vs_ai() -> void:
 	ai_vs_ai_mode = true

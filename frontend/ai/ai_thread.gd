@@ -1,6 +1,6 @@
 class_name AIThread extends Node
 
-signal move_found(move: Move)
+signal move_found(move: Move, evaluation: float)
 
 var _initialized := false
 
@@ -28,15 +28,16 @@ func _ai_thread_func() -> void:
 		_mutex.lock()
 		var should_exit := _exit_thread
 		_mutex.unlock()
-		
+
 		if should_exit:
 			break
-		
+
 		_mutex.lock()
 		var move := _ai.get_move(_board)
+		var eval := _ai.last_evaluation
 		_is_thinking = false
 		_mutex.unlock()
-		move_found.emit.call_deferred(move)
+		move_found.emit.call_deferred(move, eval)
 
 func process_board(board: Board) -> void:
 	assert(!_is_thinking, "AI is thinking, cannot process board")
@@ -48,7 +49,7 @@ func process_board(board: Board) -> void:
 
 func _exit_tree() -> void:
 	if !_initialized: return
-	
+
 	_mutex.lock()
 	_exit_thread = true
 	_mutex.unlock()

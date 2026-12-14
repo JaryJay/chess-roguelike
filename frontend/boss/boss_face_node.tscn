@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://boss_face_node"]
+
+[ext_resource type="Script" path="res://frontend/boss/boss_face_node.gd" id="1_bfn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
+bg_color = Color(0.1, 0.1, 0.15, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6, 0.6, 0.7, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+
+[sub_resource type="LabelSettings" id="LabelSettings_name"]
+font_size = 20
+
+[node name="BossFaceNode" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("1_bfn")
+
+[node name="FaceContainer" type="Control" parent="."]
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -210.0
+offset_right = 180.0
+offset_bottom = -20.0
+
+[node name="FaceRect" type="ColorRect" parent="FaceContainer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3, 0.2, 0.4, 1)
+
+[node name="NameLabel" type="Label" parent="FaceContainer"]
+anchors_preset = 7
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "Boss Name"
+label_settings = SubResource("LabelSettings_name")
+horizontal_alignment = 1
+
+[node name="BubblePanel" type="Panel" parent="."]
+visible = false
+anchors_preset = -1
+anchor_left = 0.0
+anchor_top = 1.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -360.0
+offset_right = 420.0
+offset_bottom = -220.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
+
+[node name="BubbleLabel" type="RichTextLabel" parent="BubblePanel"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+fit_content = true

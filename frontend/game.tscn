@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://ciq1rdvbmn1wg" path="res://frontend/camera/game_camera.tscn" id="3_bh0d3"]
 [ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="3_dry2n"]
 [ext_resource type="PackedScene" path="res://frontend/ui/rewards/reward_select_ui.tscn" id="4_g2u0c"]
+[ext_resource type="PackedScene" path="res://frontend/boss/boss_face_node.tscn" id="5_bossface"]
+[ext_resource type="Script" path="res://frontend/boss/boss_fight_controller.gd" id="6_bossctrl"]
 
 [sub_resource type="Gradient" id="Gradient_0lynk"]
 offsets = PackedFloat32Array(1)
@@ -22,6 +24,12 @@ background_color = Color(0.337754, 0.288089, 0.552513, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_pfcdr"]
 font_size = 80
+
+[sub_resource type="LabelSettings" id="LabelSettings_runcomplete"]
+font_size = 90
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_runcomplete"]
+bg_color = Color(0.1, 0.08, 0.2, 0.9)
 
 [node name="Game" type="Node2D" unique_id=1758435718]
 script = ExtResource("1_qfs6o")
@@ -176,6 +184,52 @@ text = "Quit"
 [node name="RewardSelectUI" parent="." unique_id=1729618778 instance=ExtResource("4_g2u0c")]
 visible = false
 
+[node name="RunCompleteLayer" type="CanvasLayer" parent="." unique_id=1900000001]
+layer = 8
+
+[node name="RunCompleteRect" type="PanelContainer" parent="RunCompleteLayer" unique_id=1900000002]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_runcomplete")
+
+[node name="VBox" type="VBoxContainer" parent="RunCompleteLayer/RunCompleteRect" unique_id=1900000003]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 400.0
+offset_top = 200.0
+offset_right = -400.0
+offset_bottom = -200.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+theme_override_constants/separation = 60
+
+[node name="TitleLabel" type="Label" parent="RunCompleteLayer/RunCompleteRect/VBox" unique_id=1900000004]
+layout_mode = 2
+text = "YOU WIN THE RUN!"
+label_settings = SubResource("LabelSettings_runcomplete")
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="RunCompleteLayer/RunCompleteRect/VBox" unique_id=1900000005]
+layout_mode = 2
+text = "All three bosses have been defeated."
+horizontal_alignment = 1
+
+[node name="ReturnButton" type="Button" parent="RunCompleteLayer/RunCompleteRect/VBox" unique_id=1900000006]
+layout_mode = 2
+size_flags_vertical = 4
+text = "Return to Menu"
+
+[node name="BossFaceNode" parent="." unique_id=1900000010 instance=ExtResource("5_bossface")]
+
+[node name="BossFightController" type="Node" parent="." unique_id=1900000011]
+script = ExtResource("6_bossctrl")
+
 [connection signal="game_over" from="BoardNode" to="." method="_on_board_node_game_over"]
 [connection signal="pressed" from="UILayer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="GameOverLayer/Rect/H/ContinueButton" to="." method="_on_continue_button_pressed"]
@@ -184,3 +238,4 @@ visible = false
 [connection signal="pressed" from="SettingsLayer/Rect/H/ConcedeButton" to="." method="_on_concede_button_pressed"]
 [connection signal="pressed" from="SettingsLayer/Rect/H/QuitButton" to="." method="_on_quit_button_pressed"]
 [connection signal="finished" from="RewardSelectUI" to="." method="_on_reward_select_ui_finished"]
+[connection signal="pressed" from="RunCompleteLayer/RunCompleteRect/VBox/ReturnButton" to="." method="_on_run_complete_return_button_pressed"]

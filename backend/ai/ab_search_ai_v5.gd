@@ -11,8 +11,9 @@ func get_move(board: Board) -> Move:
 	var depth := 3
 	if board.piece_map.get_all_pieces().size() <= 4:
 		depth = 4
-	
+
 	var result := _get_best_result(board, depth, -INF, INF)
+	last_evaluation = result.evaluation
 	return result.move
 
 func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Result:

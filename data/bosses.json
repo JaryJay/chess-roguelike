@@ -1,0 +1,173 @@
+[
+	{
+		"id": "boss_01",
+		"name": "The Warden",
+		"eval_randomness_override": 0.1,
+		"enemy_credits_multiplier": 1.2,
+		"dialogue": {
+			"game_start": [
+				"So you think you can challenge me?",
+				"I've seen a thousand of your kind.",
+				"This board is my domain. Enter at your peril."
+			],
+			"game_win": [
+				"I expected more from you.",
+				"Perhaps next time... if there is one.",
+				"Disappointing. Truly."
+			],
+			"game_lose": [
+				"Impossible! This cannot be!",
+				"You got lucky. Don't mistake luck for skill.",
+				"I'll remember this."
+			],
+			"game_draw": [
+				"A draw? How utterly disappointing.",
+				"Neither of us deserves to be here."
+			],
+			"player_in_check": [
+				"Check. Feel that pressure?",
+				"Your king trembles.",
+				"Nowhere to run."
+			],
+			"ai_in_check": [
+				"Hmph. Bold move.",
+				"You dare threaten me?",
+				"Interesting."
+			],
+			"player_loses_piece": [
+				"That's going to cost you.",
+				"One less soldier.",
+				"My collection grows."
+			],
+			"ai_loses_piece": [
+				"I won't forget this.",
+				"A temporary setback.",
+				"You'll regret that."
+			],
+			"player_blunders": [
+				"Oh my. Did you mean to do that?",
+				"A gift. How generous.",
+				"I almost feel bad. Almost."
+			],
+			"ai_blunders": [
+				"I... miscalculated.",
+				"An oversight. It won't happen again.",
+				"Don't get used to that."
+			]
+		}
+	},
+	{
+		"id": "boss_02",
+		"name": "The Strategist",
+		"eval_randomness_override": 0.05,
+		"enemy_credits_multiplier": 1.3,
+		"dialogue": {
+			"game_start": [
+				"Every game is a puzzle. Yours is already solved.",
+				"I've calculated seventeen variations. You're in all of them.",
+				"Sit down. This won't take long."
+			],
+			"game_win": [
+				"As predicted. Move forty-two, variation C.",
+				"Your defeat was inevitable from move three.",
+				"The model held. It always does."
+			],
+			"game_lose": [
+				"You... deviated from every projection.",
+				"Unforeseen. I'll need to update my models.",
+				"Remarkable. Truly. Where did that come from?"
+			],
+			"game_draw": [
+				"An acceptable outcome. Theoretically speaking.",
+				"The position was equalized. As I suspected it might be."
+			],
+			"player_in_check": [
+				"Optimal. Exactly as calculated.",
+				"Check. I prepared this nine moves ago.",
+				"You walked right into it."
+			],
+			"ai_in_check": [
+				"Within acceptable parameters.",
+				"I allowed that.",
+				"A known sacrifice. Don't celebrate yet."
+			],
+			"player_loses_piece": [
+				"Material advantage confirmed.",
+				"I'll convert this endgame cleanly.",
+				"Noted. Catalogued. Exploited."
+			],
+			"ai_loses_piece": [
+				"An acceptable exchange.",
+				"I'm playing the long game.",
+				"Interesting. You saw that line."
+			],
+			"player_blunders": [
+				"Oh, that's a losing move.",
+				"My projection was correct after all.",
+				"You've simplified this considerably. For me."
+			],
+			"ai_blunders": [
+				"A depth-limited error. Frustrating.",
+				"I underestimated the position.",
+				"Recalculating..."
+			]
+		}
+	},
+	{
+		"id": "boss_03",
+		"name": "The Grand Arbiter",
+		"eval_randomness_override": 0.0,
+		"enemy_credits_multiplier": 1.4,
+		"dialogue": {
+			"game_start": [
+				"You have come far. Few reach this board.",
+				"I am the last. Prove you deserve to be here.",
+				"This is the final test. There is no after."
+			],
+			"game_win": [
+				"The run is complete. You have earned it.",
+				"Well played. The board recognizes your mastery.",
+				"I yield. It has been an honor."
+			],
+			"game_lose": [
+				"Your journey ends here.",
+				"You were close. That much I'll grant you.",
+				"Return when you are ready."
+			],
+			"game_draw": [
+				"A draw against me is no small thing.",
+				"Perhaps we are more evenly matched than I thought."
+			],
+			"player_in_check": [
+				"Your king is exposed.",
+				"Check. The noose tightens.",
+				"I do not hurry. I simply arrive."
+			],
+			"ai_in_check": [
+				"You threaten a god.",
+				"Bold. I respect it.",
+				"The position tightens."
+			],
+			"player_loses_piece": [
+				"The board remembers every sacrifice.",
+				"Each piece you lose narrows your path.",
+				"Material. It matters."
+			],
+			"ai_loses_piece": [
+				"A fair exchange.",
+				"You play with intent. I see that.",
+				"The balance shifts. As it should."
+			],
+			"player_blunders": [
+				"Ah. The pressure shows.",
+				"A mistake at this stage is costly.",
+				"Your hand betrayed you."
+			],
+			"ai_blunders": [
+				"You surprised me.",
+				"I did not see that. Remarkable.",
+				"The position was more complex than I judged."
+			]
+		}
+	}
+]
