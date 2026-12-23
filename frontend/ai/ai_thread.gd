@@ -40,6 +40,8 @@ func _ai_thread_func() -> void:
 
 func process_board(board: Board) -> void:
 	assert(!_is_thinking, "AI is thinking, cannot process board")
+	# Fill the piece list cache before the board is shared between threads
+	board.piece_map.get_all_pieces()
 	_mutex.lock()
 	_is_thinking = true
 	_board = board

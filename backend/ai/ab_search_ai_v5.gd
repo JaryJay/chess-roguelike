@@ -21,7 +21,7 @@ func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Re
 	
 	var moves := board.get_available_moves()
 	
-	assert(!moves.is_empty(), "No moves found for board %s, but is_match_over() is %s" % [board.to_string(), board.is_match_over()])
+	assert(!moves.is_empty(), "No moves found, but is_match_over() is false")
 	
 	sort_moves_by_strength_desc(moves, board)
 	
@@ -40,7 +40,7 @@ func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Re
 				best_result = Result.new(result.evaluation, move)
 			if best_result.evaluation >= beta:
 				break
-			alpha = best_result.evaluation
+			alpha = maxf(alpha, best_result.evaluation)
 		return best_result
 	else:
 		var worst_result: Result = null
@@ -55,7 +55,7 @@ func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Re
 				worst_result = Result.new(result.evaluation, move)
 			if worst_result.evaluation <= alpha:
 				break
-			beta = worst_result.evaluation
+			beta = minf(beta, worst_result.evaluation)
 		return worst_result
 
 func evaluate(board: Board) -> float:
@@ -105,7 +105,7 @@ func estimate_move_strength(move: Move, board: Board) -> float:
 	var strength := 0.0
 	
 	var piece := board.piece_map.get_piece(move.from)
-	var opposing_team: Team = Team.ENEMY_AI if piece.team == Team.PLAYER else Team.PLAYER
+	var opposing_team := piece.team.opponent()
 	var enemy_pieces := board.piece_map.get_team_pieces(opposing_team)
 	var only_king_left := enemy_pieces.size() == 1
 	
@@ -157,7 +157,7 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 	var base_worth := piece.get_worth()
 	var worth := base_worth
 
-	var opposing_team: Team = Team.ENEMY_AI if piece.team == Team.PLAYER else Team.PLAYER
+	var opposing_team := piece.team.opponent()
 	var enemy_pieces := board.piece_map.get_team_pieces(opposing_team)
 	var only_king_left := enemy_pieces.size() == 1
 	var is_early_game := board.piece_map.size() >= 20
@@ -280,32 +280,3 @@ class Result extends RefCounted:
 	
 	func _to_string() -> String:
 		return "%s, Eval %.3f" % [str(move), evaluation]
-
-func _print_timing_info(timing: Dictionary) -> void:
-	print("\nPerformance Breakdown:")
-	print("- Get moves: %d ms" % timing["get_moves"])
-	print("- Sort moves: %d ms" % timing["sort_moves"])
-	print("- Move strength estimation:")
-	print("  * Calls: %d" % timing["estimate_move_strength_calls"])
-	print("  * Total time: %d ms" % timing["estimate_move_strength_time"])
-	print("  * Average time: %.2f ms" % (float(timing["estimate_move_strength_time"]) / timing["estimate_move_strength_calls"] if timing["estimate_move_strength_calls"] > 0 else 0))
-	print("  * Breakdown:")
-	print("    - Capture eval: %d ms" % timing["estimate_capture_time"])
-	print("    - Promotion eval: %d ms" % timing["estimate_promotion_time"])
-	print("    - Check eval: %d ms" % timing["estimate_check_time"])
-	print("    - Pawn eval: %d ms" % timing["estimate_pawn_time"])
-	print("    - King eval: %d ms" % timing["estimate_king_time"])
-	print("    - perform_move calls: %d" % timing["estimate_perform_move_calls"])
-	print("    - perform_move time: %d ms" % timing["estimate_perform_move_time"])
-	print("- Board.perform_move:")
-	print("  * Calls: %d" % timing["perform_move_calls"])
-	print("  * Total time: %d ms" % timing["perform_move_time"])
-	print("  * Average time: %.2f ms" % (float(timing["perform_move_time"]) / timing["perform_move_calls"] if timing["perform_move_calls"] > 0 else 0))
-	print("- Position evaluation:")
-	print("  * Calls: %d" % timing["evaluate_calls"])
-	print("  * Total time: %d ms" % timing["evaluate_time"])
-	print("  * Average time: %.2f ms" % (float(timing["evaluate_time"]) / timing["evaluate_calls"] if timing["evaluate_calls"] > 0 else 0))
-	print("- Piece worth calculation:")
-	print("  * Calls: %d" % timing["calculate_piece_worth_calls"])
-	print("  * Total time: %d ms" % timing["calculate_piece_worth_time"])
-	print("  * Average time: %.2f ms" % (float(timing["calculate_piece_worth_time"]) / timing["calculate_piece_worth_calls"] if timing["calculate_piece_worth_calls"] > 0 else 0))

@@ -74,12 +74,12 @@ func get_available_moves(b: Board) -> Array[Move]:
 		moves.append_array(_get_moves_for_ability(move_ability, b))
 	
 	# The pawn handles its own promotions in _pawn_get_additional_moves
-	if rule.can_promote() and not rule.tags.has("pawn"):
+	if rule.can_promote and not rule.is_pawn:
 		moves = _expand_promotions(moves, b)
 
-	if rule.tags.has("king"):
+	if rule.is_king:
 		moves.append_array(_king_get_additional_moves(b))
-	elif rule.tags.has("pawn"):
+	elif rule.is_pawn:
 		moves.append_array(_pawn_get_additional_moves(b))
 	
 	return moves
@@ -92,9 +92,8 @@ func is_attacking_square(p: Vector2i, b: Board) -> bool:
 		return false
 	var rule := PieceRules.get_rule(type)
 	
-	if rule.tags.has("pawn"):
-		if _pawn_is_attacking_square(p, b):
-			return true
+	if rule.is_pawn and _pawn_is_attacking_square(p, b):
+		return true
 	
 	for move_ability: PieceMoveAbility in rule.get_moves(team):
 		if move_ability.capture_mode == PieceMoveAbility.CaptureMode.NEVER:
@@ -118,7 +117,7 @@ func _king_get_additional_moves(b: Board) -> Array[Move]:
 	if b.is_team_in_check(team):
 		return moves
 
-	var enemy_team: Team = Team.ENEMY_AI if team.is_player() else Team.PLAYER
+	var enemy_team := team.opponent()
 	for castle: Array in [[Vector2i.LEFT, Move.CASTLE_LEFT], [Vector2i.RIGHT, Move.CASTLE_RIGHT]]:
 		var castle_move := _try_get_castle_move(b, castle[0], castle[1], enemy_team)
 		if castle_move != null:
@@ -306,7 +305,7 @@ func _get_pawn_facing_direction() -> Vector2i:
 	var y_modifier := -1 if team.is_player() else 1
 	return Vector2i(0, y_modifier)
 
-var PAWN_SIDES := [Vector2i.LEFT, Vector2i.RIGHT]
+const PAWN_SIDES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT]
 
 func _is_in_direction(target: Vector2i, dir: Vector2i) -> bool:
 	var delta := target - pos
@@ -366,7 +365,7 @@ func get_worth() -> float:
 
 func duplicate() -> Piece:
 	var new_piece := Piece.new(type, team, pos, info)
-	assert(self.equals(new_piece), "%s != %s" % [self._to_string(), new_piece._to_string()])
+	assert(self.equals(new_piece))
 	return new_piece
 
 func equals(p: Piece) -> bool:
