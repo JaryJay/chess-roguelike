@@ -17,13 +17,13 @@ static func compute(piece_type: Piece.Type) -> MovePattern:
 	assert(SIZE <= Config.max_board_size, "Move diagram grid must fit on the board")
 	var pattern := MovePattern.new()
 	var rule := PieceRules.get_rule(piece_type)
-	pattern.promotes = rule.can_promote()
+	pattern.promotes = rule.can_promote
 	for ability in rule.get_moves(Team.PLAYER):
 		if ability.dist >= SIZE:
 			pattern.unbounded_dirs.append(ability.dir)
 
 	# The king is left out: castling needs rooks.
-	var check_first_move := rule.tracks_moved() and not rule.tags.has("king")
+	var check_first_move := rule.tracks_moved and not rule.is_king
 
 	var later_moves := _find_squares(piece_type, Piece.MOVED)
 	var first_moves := _find_squares(piece_type, 0) if check_first_move else later_moves
