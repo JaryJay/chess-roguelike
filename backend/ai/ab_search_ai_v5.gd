@@ -1,21 +1,46 @@
 class_name ABSearchAIV5 extends AbstractAI
 
+const MAX_DEPTH := 20
+
 var eval_randomness: float
 var strength_estimation_randomness: float
+
+var _states_searched: int
+var _deadline_ms: int
+## Maps position hashes to the best move found by the previous, shallower search
+var _best_moves: Dictionary[int, Move] = {}
 
 func _init(_eval_randomness: float = 0, _strength_randomness: float = 0) -> void:
 	eval_randomness = _eval_randomness
 	strength_estimation_randomness = _strength_randomness
 
+## Searches one move deeper at a time until the search budget runs out
 func get_move(board: Board) -> Move:
-	var depth := 3
-	if board.piece_map.get_all_pieces().size() <= 4:
-		depth = 4
+	_states_searched = 0
+	_deadline_ms = Time.get_ticks_msec() + roundi(Config.ai.max_think_seconds * 1000)
+	_best_moves.clear()
 	
-	var result := _get_best_result(board, depth, -INF, INF)
-	return result.move
+	var moves := board.get_available_moves()
+	if moves.size() == 1:
+		return moves[0]
+	
+	var best_move: Move = moves[0]
+	for depth in range(1, MAX_DEPTH + 1):
+		var result := _get_best_result(board, depth, -INF, INF)
+		# A partial result is safe to use, since the previous best move is
+		# searched first
+		if result:
+			best_move = result.move
+		if _is_out_of_budget() or is_inf(result.evaluation):
+			break
+	return best_move
 
+func _is_out_of_budget() -> bool:
+	return _states_searched >= Config.ai.max_states or Time.get_ticks_msec() >= _deadline_ms
+
+## If the budget runs out, returns the best result so far, or null if there is none
 func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Result:
+	_states_searched += 1
 	if depth == 0 or board.is_match_over():
 		return Result.new(evaluate(board), null)
 	
@@ -24,39 +49,40 @@ func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Re
 	assert(!moves.is_empty(), "No moves found, but is_match_over() is false")
 	
 	sort_moves_by_strength_desc(moves, board)
+	var position_hash := board.hash()
+	if _best_moves.has(position_hash):
+		_move_to_front(moves, _best_moves[position_hash])
 	
 	moves = moves.slice(0, Config.ai.max_moves_to_consider)
 	
-	if board.team_to_move == Team.PLAYER:
-		var best_result: Result = null
-		for move in moves:
-			var next_board := board.perform_move(move)
-			
-			var result := _get_best_result(next_board, depth - 1, alpha, beta)
-			
-			if !best_result:
-				best_result = Result.new(result.evaluation, move)
-			elif result.evaluation > best_result.evaluation:
-				best_result = Result.new(result.evaluation, move)
-			if best_result.evaluation >= beta:
-				break
-			alpha = maxf(alpha, best_result.evaluation)
-		return best_result
-	else:
-		var worst_result: Result = null
-		for move in moves:
-			var next_board := board.perform_move(move)
-			
-			var result := _get_best_result(next_board, depth - 1, alpha, beta)
-			
-			if !worst_result:
-				worst_result = Result.new(result.evaluation, move)
-			elif result.evaluation < worst_result.evaluation:
-				worst_result = Result.new(result.evaluation, move)
-			if worst_result.evaluation <= alpha:
-				break
-			beta = minf(beta, worst_result.evaluation)
-		return worst_result
+	var is_player: bool = board.team_to_move == Team.PLAYER
+	var best_result: Result = null
+	for move in moves:
+		var result := _get_best_result(board.perform_move(move), depth - 1, alpha, beta)
+		if _is_out_of_budget():
+			return best_result
+		
+		var evaluation := result.evaluation
+		if !best_result or (evaluation > best_result.evaluation if is_player else evaluation < best_result.evaluation):
+			best_result = Result.new(evaluation, move)
+		
+		if is_player:
+			alpha = maxf(alpha, evaluation)
+		else:
+			beta = minf(beta, evaluation)
+		if alpha >= beta:
+			break
+	
+	_best_moves[position_hash] = best_result.move
+	return best_result
+
+func _move_to_front(moves: Array[Move], target: Move) -> void:
+	for i in moves.size():
+		var move := moves[i]
+		if move.from == target.from and move.to == target.to and move.promo_info == target.promo_info:
+			moves.remove_at(i)
+			moves.push_front(move)
+			return
 
 func evaluate(board: Board) -> float:
 	if board.is_match_over():
