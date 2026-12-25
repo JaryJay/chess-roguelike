@@ -25,6 +25,14 @@ func get_available_moves() -> Array[Move]:
 		all_moves.append_array(get_available_moves_from(piece.pos))
 	return all_moves
 
+func get_available_captures() -> Array[Move]:
+	var captures: Array[Move] = []
+	for piece in piece_map.get_team_pieces(team_to_move):
+		for move in piece.get_available_moves(self):
+			if move.is_capture():
+				captures.append(move)
+	return _filter_out_illegal_moves_and_tag_check_moves(captures)
+
 func has_available_moves_from(from: Vector2i) -> bool:
 	assert(piece_map.has_piece(from), "Must be a piece there")
 	var piece := piece_map.get_piece(from)

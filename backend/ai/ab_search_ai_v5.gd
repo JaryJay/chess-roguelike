@@ -1,6 +1,9 @@
 class_name ABSearchAIV5 extends AbstractAI
 
 const MAX_DEPTH := 20
+## How much a capture can gain beyond the captured piece's worth, e.g. from
+## better piece positions
+const CAPTURE_MARGIN := 1.0
 
 var eval_randomness: float
 var strength_estimation_randomness: float
@@ -41,8 +44,10 @@ func _is_out_of_budget() -> bool:
 ## If the budget runs out, returns the best result so far, or null if there is none
 func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Result:
 	_states_searched += 1
-	if depth == 0 or board.is_match_over():
+	if board.is_match_over():
 		return Result.new(evaluate(board), null)
+	if depth == 0:
+		return Result.new(_search_captures(board, alpha, beta), null)
 	
 	var moves := board.get_available_moves()
 	
@@ -75,6 +80,67 @@ func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Re
 	
 	_best_moves[position_hash] = best_result.move
 	return best_result
+
+## Quiescence search: plays out captures so that a position isn't scored in the
+## middle of a trade. Either side can stop capturing at any point.
+func _search_captures(board: Board, alpha: float, beta: float) -> float:
+	var current_evaluation := evaluate(board)
+	var best_evaluation := current_evaluation
+	if board.is_match_over():
+		return best_evaluation
+	
+	var is_player: bool = board.team_to_move == Team.PLAYER
+	if is_player:
+		alpha = maxf(alpha, best_evaluation)
+	else:
+		beta = minf(beta, best_evaluation)
+	if alpha >= beta:
+		return best_evaluation
+	
+	var captures := board.get_available_captures()
+	_sort_captures(captures, board)
+	for move in captures:
+		if not move.is_promotion():
+			# Skip captures that are too small to change the result
+			var max_gain := _get_captured_worth(move, board) + CAPTURE_MARGIN
+			if (current_evaluation + max_gain <= alpha) if is_player else (current_evaluation - max_gain >= beta):
+				continue
+			if _is_losing_capture(move, board):
+				continue
+		
+		_states_searched += 1
+		var evaluation := _search_captures(board.perform_move(move), alpha, beta)
+		if _is_out_of_budget():
+			break
+		
+		if is_player:
+			best_evaluation = maxf(best_evaluation, evaluation)
+			alpha = maxf(alpha, evaluation)
+		else:
+			best_evaluation = minf(best_evaluation, evaluation)
+			beta = minf(beta, evaluation)
+		if alpha >= beta:
+			break
+	return best_evaluation
+
+## Most valuable captured piece first, then least valuable capturing piece
+func _sort_captures(captures: Array[Move], board: Board) -> void:
+	var scores: Dictionary[Move, float] = {}
+	for move in captures:
+		scores[move] = _get_captured_worth(move, board) * 100 - board.piece_map.get_piece(move.from).get_worth()
+	captures.sort_custom(func(a: Move, b: Move) -> bool: return scores[a] > scores[b])
+
+func _get_captured_worth(move: Move, board: Board) -> float:
+	var captured_pos := Vector2i(move.to.x, move.from.y) if move.is_en_passant() else move.to
+	return board.piece_map.get_piece(captured_pos).get_worth()
+
+## Whether the move captures a defended piece with a more valuable one
+func _is_losing_capture(move: Move, board: Board) -> bool:
+	var piece := board.piece_map.get_piece(move.from)
+	# Trading a bishop for a knight is not considered losing
+	if piece.get_worth() <= _get_captured_worth(move, board) + 0.5:
+		return false
+	return board.is_square_under_attack(move.to, piece.team.opponent())
 
 func _move_to_front(moves: Array[Move], target: Move) -> void:
 	for i in moves.size():
