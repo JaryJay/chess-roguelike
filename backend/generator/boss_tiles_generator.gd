@@ -29,14 +29,17 @@ static func _generate_quadrant(half: int) -> Array[Vector2i]:
 	var scale := Config.tile_generation_noise_scale
 	var threshold := Config.tile_generation_threshold
 
+	# The board center sits at the quadrant's bottom-right corner (half-0.5, half-0.5).
+	# Suppress tiles far from center so the board forms an organic blob, not a filled rectangle.
+	var center := Vector2(half - 0.5, half - 0.5)
+	var max_dist := center.length()
+
 	for y in half:
 		for x in half:
 			var val := noise.get_noise_2d(x * scale, y * scale)
 			val = (val + 1.0) / 2.0
-			# Bias toward the outer edge of the quadrant (away from center of full board)
-			var dist := Vector2(x, y).distance_to(Vector2(half, half))
-			var normalized_dist := dist / (half * sqrt(2.0))
-			val = val * (1.0 + normalized_dist * 0.4)
+			var normalized_dist := Vector2(x, y).distance_to(center) / max_dist
+			val *= (1.0 - normalized_dist * 0.6)
 			if val > threshold:
 				positions.append(Vector2i(x, y))
 

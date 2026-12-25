@@ -377,19 +377,18 @@ func _on_game_over(game_result: Match.Result) -> void:
 func _play_boss_checkmate_animation(defeated_king_node: PieceNode) -> void:
 	var cam := GameCamera.get_instance()
 	var original_zoom := cam.zoom
-	var original_offset := cam.offset
+	var original_pos := cam.position
 	var king_world_pos := defeated_king_node.global_position
 
 	# Zoom into the king over 0.6s
 	var zoom_tw := cam.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	zoom_tw.tween_property(cam, "zoom", original_zoom * 2.5, 0.6)
-	zoom_tw.parallel().tween_property(cam, "offset", king_world_pos - get_viewport_rect().size / 2.0, 0.6)
+	zoom_tw.parallel().tween_property(cam, "position", king_world_pos, 0.6)
 
 	# After zoom settles: topple the king then shake, then zoom back out
 	var tw := create_tween()
 	tw.tween_interval(0.7)
 	tw.tween_callback(func():
-		# Topple: rotate the visual pivot 90° with a slight bounce
 		var topple := defeated_king_node.visual_pivot.create_tween()
 		topple.tween_property(defeated_king_node.visual_pivot, "rotation_degrees", 90.0, 0.4) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
@@ -403,7 +402,7 @@ func _play_boss_checkmate_animation(defeated_king_node: PieceNode) -> void:
 	tw.tween_callback(func():
 		var zoom_back := cam.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		zoom_back.tween_property(cam, "zoom", original_zoom, 0.5)
-		zoom_back.parallel().tween_property(cam, "offset", original_offset, 0.5)
+		zoom_back.parallel().tween_property(cam, "position", original_pos, 0.5)
 	)
 	tw.tween_interval(0.6)
 	tw.tween_callback(boss_checkmate_complete.emit)
@@ -799,7 +798,7 @@ func _fit_camera_to_board() -> void:
 	if cam == null:
 		return
 	const TILE_PX := 16.0
-	const PADDING := 48.0
+	const PADDING_PX := 100.0
 	var half := Config.max_board_size * 0.5
 	var min_world := Vector2(INF, INF)
 	var max_world := Vector2(-INF, -INF)
@@ -808,12 +807,14 @@ func _fit_camera_to_board() -> void:
 		min_world = min_world.min(wp)
 		max_world = max_world.max(wp + Vector2(TILE_PX, TILE_PX))
 	var board_size := max_world - min_world
+	var board_center := (min_world + max_world) * 0.5
 	var viewport_size := get_viewport_rect().size
 	var zoom_fit := minf(
-		viewport_size.x / (board_size.x + PADDING * 2.0),
-		viewport_size.y / (board_size.y + PADDING * 2.0)
+		(viewport_size.x - PADDING_PX * 2.0) / board_size.x,
+		(viewport_size.y - PADDING_PX * 2.0) / board_size.y
 	)
 	cam.zoom = Vector2(zoom_fit, zoom_fit)
+	cam.position = board_center
 
 func _trigger_ai_move() -> void:
 	if b.team_to_move == Team.PLAYER:

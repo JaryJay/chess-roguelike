@@ -79,7 +79,7 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 	_show_game_over_ui()
 
 func _on_final_boss_defeated() -> void:
-	# Wait a moment for boss dialogue to start, then show run-complete screen
+	boss_face_node.hide()
 	var tw := create_tween()
 	tw.tween_interval(2.0)
 	tw.tween_callback(func():
@@ -90,6 +90,7 @@ func _on_final_boss_defeated() -> void:
 	)
 
 func _show_game_over_ui() -> void:
+	boss_face_node.hide()
 	game_over_rect.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_interval(0.05)
