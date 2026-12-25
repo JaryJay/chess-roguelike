@@ -2,6 +2,16 @@ class_name BossFightController extends Node
 
 const BLUNDER_THRESHOLD := 1.5
 const DIALOGUE_COOLDOWN := 8.0
+const REACTIONS := {
+	"game_start": &"laugh",
+	"game_win": &"laugh",
+	"player_loses_piece": &"laugh",
+	"player_blunders": &"laugh",
+	"player_in_check": &"laugh",
+	"ai_loses_piece": &"frustrated",
+	"ai_in_check": &"frustrated",
+	"ai_blunders": &"frustrated",
+}
 
 var boss_face: BossFaceNode
 var _boss_data: Bosses.BossData
@@ -70,7 +80,7 @@ func _handle_ai_move(move: Move, board_after: Board) -> void:
 func _on_game_over(result: Match.Result) -> void:
 	match result:
 		Match.Result.WIN:
-			pass # Handled after boss checkmate animation via _on_boss_checkmate_complete
+			boss_face.react(&"frustrated") # The line waits for the checkmate animation
 		Match.Result.LOSE:
 			_say("game_win", true)
 		Match.Result.DRAW_STALEMATE, Match.Result.DRAW_INSUFFICIENT_MATERIAL, Match.Result.DRAW_THREEFOLD_REPETITION:
@@ -80,6 +90,9 @@ func _on_boss_checkmate_complete() -> void:
 	_say("game_lose", true)
 
 func _say(key: String, bypass_cooldown: bool = false) -> void:
+	if REACTIONS.has(key):
+		boss_face.react(REACTIONS[key])
+
 	if not bypass_cooldown:
 		var now := Time.get_ticks_msec() / 1000.0
 		if now - _last_said_at < DIALOGUE_COOLDOWN:

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://byqaalyx7il6m"
-path="res://.godot/imported/warden.png-dc9ac9f5fa58261844c7919b4bf7ab51.ctex"
+uid="uid://mq350bedw6bp"
+path="res://.godot/imported/portrait_mask.png-fb9f0163c3fc8bc98b573cda2ca33053.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/warden.png"
-dest_files=["res://.godot/imported/warden.png-dc9ac9f5fa58261844c7919b4bf7ab51.ctex"]
+source_file="res://assets/bosses/portrait_mask.png"
+dest_files=["res://.godot/imported/portrait_mask.png-fb9f0163c3fc8bc98b573cda2ca33053.ctex"]
 
 [params]
 

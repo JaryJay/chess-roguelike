@@ -799,18 +799,20 @@ func _fit_camera_to_board() -> void:
 		return
 	const TILE_PX := 16.0
 	const PADDING_PX := 100.0
+	# Boss fights keep both sides clear for the portrait while staying centered
+	var side_padding := 320.0 if is_boss_fight else PADDING_PX
 	var half := Config.max_board_size * 0.5
 	var min_world := Vector2(INF, INF)
 	var max_world := Vector2(-INF, -INF)
 	for tile in b.tile_map.get_all_tiles():
-		var wp := (Vector2(tile) - Vector2(half, half)) * TILE_PX
+		var wp := (Vector2(tile) - Vector2(half, half)) * TILE_PX - Vector2.ONE * TILE_PX * 0.5
 		min_world = min_world.min(wp)
 		max_world = max_world.max(wp + Vector2(TILE_PX, TILE_PX))
 	var board_size := max_world - min_world
 	var board_center := (min_world + max_world) * 0.5
 	var viewport_size := get_viewport_rect().size
 	var zoom_fit := minf(
-		(viewport_size.x - PADDING_PX * 2.0) / board_size.x,
+		(viewport_size.x - side_padding * 2.0) / board_size.x,
 		(viewport_size.y - PADDING_PX * 2.0) / board_size.y
 	)
 	cam.zoom = Vector2(zoom_fit, zoom_fit)

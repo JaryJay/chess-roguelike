@@ -1,18 +1,26 @@
 class_name BossFaceNode extends CanvasLayer
 
-@onready var face_rect: TextureRect = $FaceContainer/FaceRect
-@onready var name_label: Label = $FaceContainer/NameLabel
-@onready var bubble_panel: Panel = $BubblePanel
-@onready var bubble_label: RichTextLabel = $BubblePanel/BubbleLabel
+@onready var avatar_anchor: Node2D = $FaceContainer/Mask/AvatarAnchor
+@onready var name_label: Label = $FaceContainer/Nameplate/NameLabel
+@onready var bubble: Control = $Bubble
+@onready var bubble_panel: PanelContainer = $Bubble/Panel
+@onready var bubble_label: Label = $Bubble/Panel/Text
 
+var _avatar: BossAvatar = null
 var _queue: Array[String] = []
 var _speaking: bool = false
 var _typewriter_tween: Tween = null
 
 func setup(boss_data: Bosses.BossData) -> void:
 	name_label.text = boss_data.name
-	_set_face_color(boss_data.id)
+	if _avatar:
+		_avatar.queue_free()
+	_avatar = load(boss_data.avatar).instantiate()
+	avatar_anchor.add_child(_avatar)
 	show()
+
+func react(animation: StringName) -> void:
+	_avatar.react(animation)
 
 func say(text: String) -> void:
 	_queue.append(text)
@@ -28,34 +36,28 @@ func _next_in_queue() -> void:
 	_show_bubble(text)
 
 func _show_bubble(text: String) -> void:
-	bubble_label.text = ""
-	bubble_panel.modulate.a = 0.0
-	bubble_panel.scale = Vector2(0.8, 0.8)
-	bubble_panel.show()
+	bubble_label.text = text
+	bubble_label.visible_characters = 0
+	# The wrapped label only knows its height a frame later, and containers never shrink on their own
+	bubble_panel.reset_size.call_deferred()
+	bubble.modulate.a = 0.0
+	bubble.scale = Vector2(0.8, 0.8)
+	bubble.show()
 
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(bubble_panel, "modulate:a", 1.0, 0.2)
-	tw.tween_property(bubble_panel, "scale", Vector2(1.0, 1.0), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(bubble, "modulate:a", 1.0, 0.2)
+	tw.tween_property(bubble, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	# Typewriter effect
 	if _typewriter_tween:
 		_typewriter_tween.kill()
 	_typewriter_tween = create_tween()
 	_typewriter_tween.tween_interval(0.2)
-	for i in text.length():
-		_typewriter_tween.tween_callback(func(): bubble_label.text += text[bubble_label.text.length()])
-		_typewriter_tween.tween_interval(0.03)
-
-	# Linger then fade out
-	var linger := 2.5 + text.length() * 0.025
-	_typewriter_tween.tween_interval(linger)
+	_typewriter_tween.tween_property(bubble_label, "visible_characters", text.length(), text.length() * 0.03)
+	_typewriter_tween.tween_interval(2.5 + text.length() * 0.025)
 	_typewriter_tween.tween_callback(_hide_bubble)
 
 func _hide_bubble() -> void:
 	var tw := create_tween()
-	tw.tween_property(bubble_panel, "modulate:a", 0.0, 0.3)
-	tw.tween_callback(bubble_panel.hide)
+	tw.tween_property(bubble, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(bubble.hide)
 	tw.tween_callback(_next_in_queue)
-
-func _set_face_color(_boss_id: String) -> void:
-	pass  # face art is per-boss texture; tint via modulate if needed

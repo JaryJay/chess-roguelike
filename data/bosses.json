@@ -2,6 +2,7 @@
 	{
 		"id": "boss_01",
 		"name": "The Warden",
+		"avatar": "res://frontend/boss/warden_avatar.tscn",
 		"eval_randomness_override": 0.1,
 		"enemy_credits_multiplier": 1.2,
 		"dialogue": {

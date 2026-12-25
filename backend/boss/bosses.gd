@@ -5,6 +5,7 @@ const PATH := "res://data/bosses.json"
 class BossData:
 	var id: String
 	var name: String
+	var avatar: String
 	var eval_randomness_override: float
 	var enemy_credits_multiplier: float
 	var dialogue: Dictionary
@@ -29,6 +30,7 @@ static func load_bosses() -> void:
 		var bd := BossData.new()
 		bd.id = entry["id"]
 		bd.name = entry["name"]
+		bd.avatar = entry.get("avatar", "res://frontend/boss/warden_avatar.tscn")
 		bd.eval_randomness_override = entry["eval_randomness_override"]
 		bd.enemy_credits_multiplier = entry["enemy_credits_multiplier"]
 		bd.dialogue = entry["dialogue"]

@@ -1,25 +1,42 @@
 [gd_scene format=3 uid="uid://boss_face_node"]
 
 [ext_resource type="Script" path="res://frontend/boss/boss_face_node.gd" id="1_bfn"]
-[ext_resource type="Texture2D" path="res://assets/bosses/warden.png" id="2_warden"]
+[ext_resource type="Texture2D" path="res://assets/bosses/portrait_frame.png" id="2_border"]
+[ext_resource type="Texture2D" path="res://assets/bosses/portrait_mask.png" id="4_mask"]
+[ext_resource type="Texture2D" path="res://assets/ui/panel-030.png" id="5_panel"]
+[ext_resource type="Texture2D" path="res://assets/bosses/bubble_tail.png" id="6_tail"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
-bg_color = Color(0.08, 0.09, 0.18, 0.96)
-border_width_left = 0
-border_width_top = 0
-border_width_right = 0
-border_width_bottom = 0
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxTexture" id="bubble"]
+texture = ExtResource("5_panel")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+content_margin_left = 26.0
+content_margin_top = 22.0
+content_margin_right = 26.0
+content_margin_bottom = 22.0
+modulate_color = Color(0.78, 0.773, 0.765, 1)
+
+[sub_resource type="StyleBoxTexture" id="nameplate"]
+texture = ExtResource("5_panel")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+content_margin_left = 28.0
+content_margin_top = 8.0
+content_margin_right = 28.0
+content_margin_bottom = 8.0
+modulate_color = Color(0.16, 0.17, 0.29, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_name"]
-font_size = 20
+font_size = 28
+font_color = Color(0.78, 0.773, 0.765, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_speech"]
+font_size = 26
+font_color = Color(0.16, 0.17, 0.29, 1)
 
 [node name="BossFaceNode" type="CanvasLayer"]
 layer = 5
@@ -28,63 +45,78 @@ script = ExtResource("1_bfn")
 
 [node name="FaceContainer" type="Control" parent="."]
 anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = -180.0
+offset_left = 20.0
 offset_top = 20.0
-offset_right = -20.0
-offset_bottom = 210.0
+offset_right = 300.0
+offset_bottom = 360.0
 
-[node name="FaceRect" type="TextureRect" parent="FaceContainer"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_bottom = -40.0
+[node name="Background" type="ColorRect" parent="FaceContainer"]
+offset_left = 22.0
+offset_top = 57.0
+offset_right = 258.0
+offset_bottom = 293.0
+color = Color(0.16, 0.17, 0.29, 1)
+
+[node name="Frame" type="NinePatchRect" parent="FaceContainer"]
+modulate = Color(0.16, 0.17, 0.29, 1)
+offset_left = 10.0
+offset_top = 45.0
+offset_right = 270.0
+offset_bottom = 305.0
+texture = ExtResource("2_border")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24
+
+[node name="Mask" type="Sprite2D" parent="FaceContainer"]
+clip_children = 1
+texture_filter = 2
+position = Vector2(140, 175)
+texture = ExtResource("4_mask")
+
+[node name="AvatarAnchor" type="Node2D" parent="FaceContainer/Mask"]
+position = Vector2(0, 20)
+scale = Vector2(1.25, 1.25)
+
+[node name="Nameplate" type="PanelContainer" parent="FaceContainer"]
+offset_left = 10.0
+offset_top = 311.0
+offset_right = 270.0
+offset_bottom = 367.0
 grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("2_warden")
-expand_mode = 1
-stretch_mode = 6
+theme_override_styles/panel = SubResource("nameplate")
 
-
-[node name="NameLabel" type="Label" parent="FaceContainer"]
-anchors_preset = 7
-anchor_left = 0.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -38.0
-grow_horizontal = 2
-grow_vertical = 0
+[node name="NameLabel" type="Label" parent="FaceContainer/Nameplate"]
+layout_mode = 2
 text = "Boss Name"
 label_settings = SubResource("LabelSettings_name")
 horizontal_alignment = 1
 
-[node name="BubblePanel" type="Panel" parent="."]
+[node name="Bubble" type="Control" parent="."]
 visible = false
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 0.0
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = -435.0
-offset_top = 20.0
-offset_right = -195.0
-offset_bottom = 160.0
-grow_horizontal = 0
-theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
+offset_left = 160.0
+offset_top = 396.0
+offset_right = 160.0
+offset_bottom = 396.0
 
-[node name="BubbleLabel" type="RichTextLabel" parent="BubblePanel"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 10.0
-offset_right = -12.0
-offset_bottom = -10.0
-grow_horizontal = 2
-grow_vertical = 2
-bbcode_enabled = true
-fit_content = true
+[node name="Tail" type="Sprite2D" parent="Bubble"]
+modulate = Color(0.78, 0.773, 0.765, 1)
+position = Vector2(0, 12)
+texture = ExtResource("6_tail")
+
+[node name="Panel" type="PanelContainer" parent="Bubble"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 0
+offset_left = -150.0
+offset_top = 23.0
+offset_right = 150.0
+offset_bottom = 123.0
+theme_override_styles/panel = SubResource("bubble")
+
+[node name="Text" type="Label" parent="Bubble/Panel"]
+layout_mode = 2
+label_settings = SubResource("LabelSettings_speech")
+horizontal_alignment = 1
+autowrap_mode = 3
+visible_characters_behavior = 1
