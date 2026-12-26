@@ -120,6 +120,7 @@ size_flags_vertical = 4
 text = "Continue"
 
 [node name="SettingsLayer" type="CanvasLayer" parent="." unique_id=1144448722]
+layer = 8
 
 [node name="Rect" type="NinePatchRect" parent="SettingsLayer" unique_id=811705401]
 visible = false

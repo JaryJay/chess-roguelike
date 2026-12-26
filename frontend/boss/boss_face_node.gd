@@ -13,6 +13,7 @@ var _typewriter_tween: Tween = null
 
 func setup(boss_data: Bosses.BossData) -> void:
 	name_label.text = boss_data.name
+	clear()
 	if _avatar:
 		_avatar.queue_free()
 	_avatar = load(boss_data.avatar).instantiate()
@@ -21,6 +22,13 @@ func setup(boss_data: Bosses.BossData) -> void:
 
 func react(animation: StringName) -> void:
 	_avatar.react(animation)
+
+func clear() -> void:
+	_queue.clear()
+	_speaking = false
+	if _typewriter_tween:
+		_typewriter_tween.kill()
+	bubble.hide()
 
 func say(text: String) -> void:
 	_queue.append(text)
@@ -57,7 +65,7 @@ func _show_bubble(text: String) -> void:
 	_typewriter_tween.tween_callback(_hide_bubble)
 
 func _hide_bubble() -> void:
-	var tw := create_tween()
-	tw.tween_property(bubble, "modulate:a", 0.0, 0.3)
-	tw.tween_callback(bubble.hide)
-	tw.tween_callback(_next_in_queue)
+	_typewriter_tween = create_tween()
+	_typewriter_tween.tween_property(bubble, "modulate:a", 0.0, 0.3)
+	_typewriter_tween.tween_callback(bubble.hide)
+	_typewriter_tween.tween_callback(_next_in_queue)

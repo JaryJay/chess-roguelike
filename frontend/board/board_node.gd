@@ -659,6 +659,7 @@ func perform_move_action(move_action: MoveAction) -> void:
 	
 	var piece_node: PieceNode = piece_nodes.get_piece_node(move_action.piece_id)
 	var prev_team_to_move := b.team_to_move
+	var from := piece_node.piece().pos
 	var captured_piece_node: PieceNode = _resolve_captured_piece_node(move_action, piece_node)
 
 	# For castling, capture the rook's node and destination before the board
@@ -754,7 +755,7 @@ func perform_move_action(move_action: MoveAction) -> void:
 		_clear_premove()
 
 	var emitted_info := move_action.info | (Move.CAPTURE if captured_piece_node != null else 0)
-	move_performed.emit(prev_team_to_move, Move.new(piece_node.piece().pos, move_action.to, emitted_info, move_action.promo_info), b)
+	move_performed.emit(prev_team_to_move, Move.new(from, move_action.to, emitted_info, move_action.promo_info), b)
 
 func start_ai_vs_ai() -> void:
 	ai_vs_ai_mode = true

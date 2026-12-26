@@ -18,17 +18,16 @@ var _boss_data: Bosses.BossData
 var _board_node: BoardNode
 var _ai_thread: AIThread
 
-var _pre_player_eval: float = 0.0
-var _pre_ai_eval: float = 0.0
+var _previous_eval: float = NAN
 var _last_said_at: float = -INF
-var _ai: ABSearchAIV5
 
 func setup(boss_data: Bosses.BossData, board_node: BoardNode, ai_thread: AIThread, face: BossFaceNode) -> void:
 	_boss_data = boss_data
 	_board_node = board_node
 	_ai_thread = ai_thread
 	boss_face = face
-	_ai = ABSearchAIV5.new()
+	_previous_eval = NAN
+	_last_said_at = -INF
 
 	board_node.move_performed.connect(_on_move_performed)
 	board_node.game_over.connect(_on_game_over)
@@ -38,43 +37,37 @@ func setup(boss_data: Bosses.BossData, board_node: BoardNode, ai_thread: AIThrea
 	boss_face.setup(boss_data)
 	_say("game_start", true)
 
+# Search results are only comparable with each other, so blunders are judged from one AI turn to
+# the next. Positive favours the player.
 func _on_ai_move_found(_move: Move, evaluation: float) -> void:
-	_pre_player_eval = evaluation
+	var change := evaluation - _previous_eval
+	_previous_eval = evaluation
+	if _board_node.b.is_match_over():
+		return
+	if change < -BLUNDER_THRESHOLD:
+		_say("player_blunders")
+	elif change > BLUNDER_THRESHOLD:
+		_say("ai_blunders")
 
 func _on_move_performed(mover_team: Team, move: Move, board_after: Board) -> void:
 	if mover_team == Team.PLAYER:
 		_handle_player_move(move, board_after)
 	else:
-		_handle_ai_move(move, board_after)
+		# Deferred so a blunder line, decided right after this, takes priority
+		_handle_ai_move.call_deferred(move, board_after)
 
 func _handle_player_move(move: Move, board_after: Board) -> void:
-	# Check blunder: compare shallow eval now vs what AI expected
-	var post_eval := _ai.evaluate(board_after)
-	if post_eval < _pre_player_eval - BLUNDER_THRESHOLD:
-		_say("player_blunders")
-		return
-
 	if move.is_capture():
 		_say("ai_loses_piece")
-		return
-
-	if board_after.is_team_in_check(Team.ENEMY_AI):
+	elif board_after.is_team_in_check(Team.ENEMY_AI):
 		_say("ai_in_check")
 
 func _handle_ai_move(move: Move, board_after: Board) -> void:
-	# Detect AI blunder: compare eval before AI moved vs after
-	var post_eval := _ai.evaluate(board_after)
-	if post_eval > _pre_ai_eval + BLUNDER_THRESHOLD and _pre_ai_eval != 0.0:
-		_say("ai_blunders")
-		_pre_ai_eval = post_eval
+	if board_after.is_match_over():
 		return
-	_pre_ai_eval = post_eval
-
 	if move.is_capture():
 		_say("player_loses_piece")
-		return
-
-	if board_after.is_team_in_check(Team.PLAYER):
+	elif board_after.is_team_in_check(Team.PLAYER):
 		_say("player_in_check")
 
 func _on_game_over(result: Match.Result) -> void:
@@ -93,7 +86,9 @@ func _say(key: String, bypass_cooldown: bool = false) -> void:
 	if REACTIONS.has(key):
 		boss_face.react(REACTIONS[key])
 
-	if not bypass_cooldown:
+	if bypass_cooldown:
+		boss_face.clear() # Start and end lines must not wait behind older ones
+	else:
 		var now := Time.get_ticks_msec() / 1000.0
 		if now - _last_said_at < DIALOGUE_COOLDOWN:
 			return

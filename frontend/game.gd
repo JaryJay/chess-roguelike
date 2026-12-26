@@ -30,7 +30,7 @@ func init_randomly() -> void:
 	board.init_randomly()
 
 func _apply_boss_setup_if_needed() -> void:
-	if fight_number % BOSS_INTERVAL == 0 and fight_number <= BOSS_INTERVAL * NUM_BOSSES:
+	if not game_setup.classic_mode and fight_number % BOSS_INTERVAL == 0 and fight_number <= BOSS_INTERVAL * NUM_BOSSES:
 		game_setup.is_boss_fight = true
 		game_setup.boss_index = (fight_number / BOSS_INTERVAL) - 1
 	else:
@@ -79,7 +79,6 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 	_show_game_over_ui()
 
 func _on_final_boss_defeated() -> void:
-	boss_face_node.hide()
 	var tw := create_tween()
 	tw.tween_interval(2.0)
 	tw.tween_callback(func():
@@ -90,7 +89,6 @@ func _on_final_boss_defeated() -> void:
 	)
 
 func _show_game_over_ui() -> void:
-	boss_face_node.hide()
 	game_over_rect.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_interval(0.05)
@@ -106,6 +104,7 @@ func _on_continue_button_pressed() -> void:
 		tile_node.remove_from_group("tile_nodes")
 	game_over_rect.hide()
 	settings_rect.hide()
+	boss_face_node.hide()
 
 	match saved_game_result:
 		Match.Result.WIN:
@@ -119,8 +118,10 @@ func _on_continue_button_pressed() -> void:
 			get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
 			queue_free()
 		_: # Draw
-			fight_number += 1
-			game_setup.enemy_credits += game_setup.difficulty.enemy_credit_increment
+			# A drawn boss fight is replayed, so no boss can be skipped
+			if not game_setup.is_boss_fight:
+				fight_number += 1
+				game_setup.enemy_credits += game_setup.difficulty.enemy_credit_increment
 			recreate_board()
 
 func _on_concede_button_pressed() -> void:

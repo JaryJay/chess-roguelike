@@ -70,7 +70,10 @@ func _ready() -> void:
 	
 	_on_faction_changed(true)
 
-	# DEBUG: skip to warden boss fight
+	if OS.is_debug_build():
+		_add_debug_boss_button()
+
+func _add_debug_boss_button() -> void:
 	var dbg_layer := CanvasLayer.new()
 	dbg_layer.layer = 10
 	add_child(dbg_layer)
