@@ -138,10 +138,6 @@ open_settings={
 )]
 }
 
-[input_devices]
-
-pointing/emulate_touch_from_mouse=true
-
 [network]
 
 limits/debugger/max_chars_per_second=98304

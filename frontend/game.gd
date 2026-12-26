@@ -29,6 +29,8 @@ const BOSS_DELAY := 2.8
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
 	premoving_checkbox.button_pressed = Settings.premoving_enabled
+	# Phone apps aren't expected to quit themselves
+	$SettingsLayer/Modal/Rect/H/QuitButton.visible = not OS.has_feature("mobile")
 	_apply_boss_setup_if_needed()
 	# Note: initial board's game_over signal is connected via the scene file
 	_bind_board()
