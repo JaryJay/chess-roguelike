@@ -34,8 +34,8 @@ func setup(boss_data: Bosses.BossData, board_node: BoardNode, ai_thread: AIThrea
 	board_node.boss_checkmate_complete.connect(_on_boss_checkmate_complete)
 	ai_thread.move_found.connect(_on_ai_move_found)
 
+	board_node.boss_intro_finished.connect(_say.bind("game_start", true))
 	boss_face.setup(boss_data)
-	_say("game_start", true)
 
 # Search results are only comparable with each other, so blunders are judged from one AI turn to
 # the next. Positive favours the player.

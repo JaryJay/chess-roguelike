@@ -3,6 +3,7 @@ class_name BoardNode extends Node2D
 signal game_over(game_result: Match.Result)
 signal move_performed(mover_team: Team, move: Move, board_after: Board)
 signal boss_checkmate_complete
+signal boss_intro_finished
 
 enum BoardNodeState {
 	NOT_INITIALIZED,
@@ -12,6 +13,7 @@ enum InputState {
 	NONE,
 	CHOOSING_PROMOTION,
 	DRAGGING,
+	INTRO,
 }
 
 const DRAG_THRESHOLD := 4.0
@@ -39,6 +41,8 @@ var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
 var is_boss_fight: bool = false
+## Set while a panel covers the board
+var input_locked: bool = false
 
 func init_with_game_setup(game_setup: GameSetup) -> void:
 	assert(Config.loaded, "Config not loaded!")
@@ -70,6 +74,8 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 	
 	_create_board_ui()
 	state = BoardNodeState.INITIALIZED
+	if is_boss_fight:
+		_play_boss_intro()
 
 	# Trigger AI's first move
 	if ai_vs_ai_mode:
@@ -94,7 +100,7 @@ func _input(event: InputEvent) -> void:
 	if ai_vs_ai_mode or state != BoardNodeState.INITIALIZED:
 		return
 	# Releases still go through, or the pointer that opened the picker stays "down"
-	if input_state == InputState.CHOOSING_PROMOTION and not event.is_released():
+	if _is_input_blocked() and not event.is_released():
 		return
 	
 	if event is InputEventScreenTouch:
@@ -244,9 +250,12 @@ func _get_player_piece_at_world_pos(world_pos: Vector2) -> PieceNode:
 		return null
 	return piece_nodes.get_piece_node_by_pos(board_pos)
 
+func _is_input_blocked() -> bool:
+	return input_locked or input_state in [InputState.CHOOSING_PROMOTION, InputState.INTRO]
+
 func _on_piece_node_selected(piece_node: PieceNode) -> void:
-	if input_state == InputState.CHOOSING_PROMOTION:
-		return # Leave the tap unhandled so it reaches the picker
+	if _is_input_blocked():
+		return # Leave the tap unhandled so it reaches whatever is drawn over the board
 	get_viewport().set_input_as_handled()
 	if _suppress_click_signals:
 		return
@@ -271,8 +280,8 @@ func _on_piece_node_selected(piece_node: PieceNode) -> void:
 		_select_piece_node(null)
 
 func _on_tile_node_selected(tile_node: TileNode) -> void:
-	if input_state == InputState.CHOOSING_PROMOTION:
-		return # Leave the tap unhandled so it reaches the picker
+	if _is_input_blocked():
+		return # Leave the tap unhandled so it reaches whatever is drawn over the board
 	get_viewport().set_input_as_handled()
 	if _suppress_click_signals:
 		return
@@ -790,14 +799,61 @@ func _reset_board_state() -> void:
 		tile_nodes.clear_premove_highlight()
 
 func _create_board_ui() -> void:
-	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles())
+	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
 	var pieces := b.piece_map.get_all_pieces()
 	for piece in pieces:
-		var piece_node := piece_nodes.spawn_piece(piece, true)
+		# The boss's army arrives in _play_boss_intro instead
+		var in_boss_army := is_boss_fight and piece.team == Team.ENEMY_AI
+		var piece_node := piece_nodes.spawn_piece(piece, not in_boss_army, is_boss_fight)
+		if in_boss_army:
+			piece_node.modulate.a = 0.0
 		assert(b.piece_map.has_piece(piece_node.piece().pos))
 		assert(b.piece_map.get_piece(piece_node.piece().pos) == piece_node.piece())
 	assert(piece_nodes.get_all_piece_nodes().size() == pieces.size(), "Did not spawn all pieces")
 	_fit_camera_to_board()
+
+func _play_boss_intro() -> void:
+	input_state = InputState.INTRO
+	var army := piece_nodes.get_all_piece_nodes().filter(
+		func(p: PieceNode): return p.piece().team == Team.ENEMY_AI)
+	var king := piece_nodes.get_king_node(Team.ENEMY_AI)
+	army.erase(king)
+	army.sort_custom(func(a: PieceNode, c: PieceNode): return a.piece().pos.x < c.piece().pos.x)
+
+	var tw := create_tween()
+	tw.tween_interval(0.9) # The board has rippled in by now
+	for piece_node: PieceNode in army:
+		tw.tween_callback(_drop_piece.bind(piece_node, 1.0))
+		tw.tween_interval(minf(0.16, 1.2 / army.size()))
+	tw.tween_interval(0.35)
+	tw.tween_callback(_drop_piece.bind(king, 2.0))
+	tw.tween_interval(0.5)
+	tw.tween_callback(func():
+		input_state = InputState.NONE
+		boss_intro_finished.emit()
+	)
+
+func _drop_piece(piece_node: PieceNode, weight: float) -> void:
+	var landing := piece_node.calculate_target_position()
+	piece_node.position = landing + Vector2(0, -90) * weight
+	piece_node.modulate = Color.WHITE
+	piece_node.scale = Vector2(0.8, 1.35) * (0.7 + 0.3 * weight)
+	var tw := piece_node.create_tween()
+	tw.tween_property(piece_node, "position", landing, 0.12 + 0.08 * weight).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_on_boss_piece_landed.bind(piece_node, weight))
+	tw.tween_property(piece_node, "scale", Vector2(1.3, 0.7), 0.06)
+	tw.tween_property(piece_node, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _on_boss_piece_landed(piece_node: PieceNode, weight: float) -> void:
+	var dust: Node2D = preload("res://frontend/vfx/dust_particles.tscn").instantiate()
+	add_child(dust)
+	dust.position = piece_node.position + Vector2(0, 8)
+	GameCamera.get_instance().shake(0.12 * weight, 0.7 * weight * weight)
+	var landed_on := piece_node.piece().pos
+	tile_nodes.get_tile_node(landed_on).animate_flash(1.3)
+	if weight > 1.0:
+		for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+			tile_node.animate_flash(1.2, 0.4, tile_node.pos().distance_to(landed_on) * 0.06)
 
 func _fit_camera_to_board() -> void:
 	var cam := GameCamera.get_instance()

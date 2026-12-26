@@ -7,167 +7,169 @@
 		"enemy_credits_multiplier": 1.2,
 		"dialogue": {
 			"game_start": [
-				"So you think you can challenge me?",
-				"I've seen a thousand of your kind.",
-				"This board is my domain. Enter at your peril."
+				"Halt. None pass while I hold the gate.",
+				"Another challenger. State your business, then fall.",
+				"I've guarded this board since before you learned to castle."
 			],
 			"game_win": [
-				"I expected more from you.",
-				"Perhaps next time... if there is one.",
-				"Disappointing. Truly."
+				"The gate holds. As always.",
+				"Turn back, and train harder.",
+				"You fought bravely. Not well, but bravely."
 			],
 			"game_lose": [
-				"Impossible! This cannot be!",
-				"You got lucky. Don't mistake luck for skill.",
-				"I'll remember this."
+				"The gate... is breached.",
+				"My watch ends. Yours begins.",
+				"Well struck. Go on, before I change my mind."
 			],
 			"game_draw": [
-				"A draw? How utterly disappointing.",
-				"Neither of us deserves to be here."
+				"Neither yields. So be it.",
+				"A standoff. I can stand here longer than you."
 			],
 			"player_in_check": [
-				"Check. Feel that pressure?",
-				"Your king trembles.",
-				"Nowhere to run."
+				"Check. Yield, trespasser.",
+				"Your king stands exposed.",
+				"Kneel."
 			],
 			"ai_in_check": [
-				"Hmph. Bold move.",
-				"You dare threaten me?",
-				"Interesting."
+				"You strike at my liege?",
+				"Hah! My shield still holds.",
+				"A bold charge."
 			],
 			"player_loses_piece": [
-				"That's going to cost you.",
-				"One less soldier.",
-				"My collection grows."
+				"One intruder fewer.",
+				"Your line breaks.",
+				"To the dungeon with that one."
 			],
 			"ai_loses_piece": [
-				"I won't forget this.",
-				"A temporary setback.",
-				"You'll regret that."
+				"A good soldier, lost.",
+				"You will answer for that.",
+				"Close ranks!"
 			],
 			"player_blunders": [
-				"Oh my. Did you mean to do that?",
-				"A gift. How generous.",
-				"I almost feel bad. Almost."
+				"You leave your gate wide open.",
+				"Did no one teach you to guard your flank?",
+				"An honorable foe would not make that so easy."
 			],
 			"ai_blunders": [
-				"I... miscalculated.",
-				"An oversight. It won't happen again.",
-				"Don't get used to that."
+				"My guard slipped.",
+				"This armor is heavy, you know.",
+				"A lapse. It will not happen twice."
 			]
 		}
 	},
 	{
 		"id": "boss_02",
-		"name": "The Strategist",
+		"name": "The Moon Witch",
+		"avatar": "res://frontend/boss/moon_witch_avatar.tscn",
 		"eval_randomness_override": 0.05,
 		"enemy_credits_multiplier": 1.3,
 		"dialogue": {
 			"game_start": [
-				"Every game is a puzzle. Yours is already solved.",
-				"I've calculated seventeen variations. You're in all of them.",
-				"Sit down. This won't take long."
+				"The moon told me you'd come. It also told me how you lose.",
+				"Sit, sit. I've already seen how this ends.",
+				"Such pretty little pieces. May I keep them?"
 			],
 			"game_win": [
-				"As predicted. Move forty-two, variation C.",
-				"Your defeat was inevitable from move three.",
-				"The model held. It always does."
+				"Just as the moon foretold.",
+				"Sweet dreams, little king.",
+				"Into the cauldron with the lot of you."
 			],
 			"game_lose": [
-				"You... deviated from every projection.",
-				"Unforeseen. I'll need to update my models.",
-				"Remarkable. Truly. Where did that come from?"
+				"That... was not in the stars.",
+				"The moon lied to me!",
+				"Hmph. Even witches have off nights."
 			],
 			"game_draw": [
-				"An acceptable outcome. Theoretically speaking.",
-				"The position was equalized. As I suspected it might be."
+				"The omens are cloudy tonight.",
+				"Neither of us wins? How very dull."
 			],
 			"player_in_check": [
-				"Optimal. Exactly as calculated.",
-				"Check. I prepared this nine moves ago.",
-				"You walked right into it."
+				"Feel that chill? That's check.",
+				"Run, little king.",
+				"I see you."
 			],
 			"ai_in_check": [
-				"Within acceptable parameters.",
-				"I allowed that.",
-				"A known sacrifice. Don't celebrate yet."
+				"Careful. I curse people for less.",
+				"Ooh, a clever one.",
+				"Shoo!"
 			],
 			"player_loses_piece": [
-				"Material advantage confirmed.",
-				"I'll convert this endgame cleanly.",
-				"Noted. Catalogued. Exploited."
+				"Poof. Gone.",
+				"That one will make a lovely toad.",
+				"Another for my collection."
 			],
 			"ai_loses_piece": [
-				"An acceptable exchange.",
-				"I'm playing the long game.",
-				"Interesting. You saw that line."
+				"I was fond of that one!",
+				"Seven years of bad luck for you.",
+				"You'll pay for that in newts."
 			],
 			"player_blunders": [
-				"Oh, that's a losing move.",
-				"My projection was correct after all.",
-				"You've simplified this considerably. For me."
+				"Did my hex work already?",
+				"Oh, you poor dear. You didn't see it?",
+				"The stars are laughing at you."
 			],
 			"ai_blunders": [
-				"A depth-limited error. Frustrating.",
-				"I underestimated the position.",
-				"Recalculating..."
+				"Wrong spell.",
+				"Ignore that. You saw nothing.",
+				"My crystal ball is smudged."
 			]
 		}
 	},
 	{
 		"id": "boss_03",
-		"name": "The Grand Arbiter",
+		"name": "The Hollow King",
+		"avatar": "res://frontend/boss/hollow_king_avatar.tscn",
 		"eval_randomness_override": 0.0,
 		"enemy_credits_multiplier": 1.4,
 		"dialogue": {
 			"game_start": [
-				"You have come far. Few reach this board.",
-				"I am the last. Prove you deserve to be here.",
-				"This is the final test. There is no after."
+				"Kneel. You stand before the last king who matters.",
+				"I have ruled this board for a thousand years. Most of them dead.",
+				"So. The little pretender has reached my throne."
 			],
 			"game_win": [
-				"Your journey ends here.",
-				"You were close. That much I'll grant you.",
-				"Return when you are ready."
+				"Long live the king.",
+				"Join my court. You'll have plenty of time to practice.",
+				"Your crown will look fine among my others."
 			],
 			"game_lose": [
-				"The run is complete. You have earned it.",
-				"Well played. The board recognizes your mastery.",
-				"I yield. It has been an honor."
+				"My crown... take it, then.",
+				"At last... I may rest.",
+				"A thousand years, undone by you."
 			],
 			"game_draw": [
-				"A draw against me is no small thing.",
-				"Perhaps we are more evenly matched than I thought."
+				"A truce? I have eternity to break it.",
+				"Two kings, and neither falls."
 			],
 			"player_in_check": [
-				"Your king is exposed.",
-				"Check. The noose tightens.",
-				"I do not hurry. I simply arrive."
+				"Check. I remember how that feels.",
+				"Your reign ends soon.",
+				"The grave is patient. I am not."
 			],
 			"ai_in_check": [
-				"You threaten a god.",
-				"Bold. I respect it.",
-				"The position tightens."
+				"You dare? I have no heart to stop.",
+				"Treason.",
+				"I have died before. It did not take."
 			],
 			"player_loses_piece": [
-				"The board remembers every sacrifice.",
-				"Each piece you lose narrows your path.",
-				"Material. It matters."
+				"Another subject for my court.",
+				"Dust to dust.",
+				"They serve me now."
 			],
 			"ai_loses_piece": [
-				"A fair exchange.",
-				"You play with intent. I see that.",
-				"The balance shifts. As it should."
+				"It will rise again. Eventually.",
+				"Impudence!",
+				"That was my favorite bone."
 			],
 			"player_blunders": [
-				"Ah. The pressure shows.",
-				"A mistake at this stage is costly.",
-				"Your hand betrayed you."
+				"Even my jester plays better.",
+				"You throw your army into the grave.",
+				"Hollow. Your plan is hollow."
 			],
 			"ai_blunders": [
-				"You surprised me.",
-				"I did not see that. Remarkable.",
-				"The position was more complex than I judged."
+				"My skull is empty today.",
+				"A king does not err. You imagined it.",
+				"Centuries of rot take their toll."
 			]
 		}
 	}

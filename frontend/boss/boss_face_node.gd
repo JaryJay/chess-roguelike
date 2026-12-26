@@ -1,5 +1,6 @@
 class_name BossFaceNode extends CanvasLayer
 
+@onready var face_container: Control = $FaceContainer
 @onready var avatar_anchor: Node2D = $FaceContainer/Mask/AvatarAnchor
 @onready var name_label: Label = $FaceContainer/Nameplate/NameLabel
 @onready var bubble: Control = $Bubble
@@ -19,6 +20,8 @@ func setup(boss_data: Bosses.BossData) -> void:
 	_avatar = load(boss_data.avatar).instantiate()
 	avatar_anchor.add_child(_avatar)
 	show()
+	face_container.position.x = -320.0
+	create_tween().tween_property(face_container, "position:x", 20.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func react(animation: StringName) -> void:
 	_avatar.react(animation)

@@ -24,9 +24,9 @@ texture_margin_left = 24.0
 texture_margin_top = 24.0
 texture_margin_right = 24.0
 texture_margin_bottom = 24.0
-content_margin_left = 28.0
+content_margin_left = 6.0
 content_margin_top = 8.0
-content_margin_right = 28.0
+content_margin_right = 6.0
 content_margin_bottom = 8.0
 modulate_color = Color(0.16, 0.17, 0.29, 1)
 
@@ -115,6 +115,7 @@ offset_bottom = 123.0
 theme_override_styles/panel = SubResource("bubble")
 
 [node name="Text" type="Label" parent="Bubble/Panel"]
+custom_minimum_size = Vector2(248, 0)
 layout_mode = 2
 label_settings = SubResource("LabelSettings_speech")
 horizontal_alignment = 1
