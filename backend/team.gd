@@ -18,9 +18,8 @@ func is_hostile_to(t: Team) -> bool:
 	assert(t != null)
 	return (is_player() and t.is_enemy()) or (is_enemy() && t.is_player())
 
-func is_friendly_to(t: Team) -> bool:
-	assert(t != null)
-	return (is_player() and t.is_player()) or (is_enemy() and t.is_enemy())
+func opponent() -> Team:
+	return ENEMY_AI if is_player() else PLAYER
 
 func _to_string() -> String:
 	return "Player" if is_player() else "Enemy AI"

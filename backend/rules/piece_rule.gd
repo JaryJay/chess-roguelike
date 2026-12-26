@@ -8,6 +8,13 @@ var credit_cost: int
 var player_moves: Array[PieceMoveAbility]
 var enemy_moves: Array[PieceMoveAbility]
 
+var is_king: bool
+var is_pawn: bool
+## Pieces with the "promotes" tag promote when they reach the far edge
+var can_promote: bool
+## Whether the piece needs its MOVED flag tracked (for castling or first-move bonuses)
+var tracks_moved: bool
+
 ## `relative_moves` use pieces.json's team-relative convention: +x is right and
 ## +y is forward, from the point of view of the team that owns the piece.
 func _init(_tags: Array[String], relative_moves: Array[PieceMoveAbility], _credit_cost: int) -> void:
@@ -20,16 +27,15 @@ func _init(_tags: Array[String], relative_moves: Array[PieceMoveAbility], _credi
 		player_moves.append(move.flipped_y())
 		# Enemy "forward" is +y on the board, which already matches
 		enemy_moves.append(move)
+	is_king = tags.has("king")
+	is_pawn = tags.has("pawn")
+	can_promote = tags.has("promotes")
+	tracks_moved = _compute_tracks_moved()
 
 func get_moves(team: Team) -> Array[PieceMoveAbility]:
 	return player_moves if team.is_player() else enemy_moves
 
-## Pieces with the "promotes" tag promote when they reach the far edge
-func can_promote() -> bool:
-	return tags.has("promotes")
-
-## Whether the piece needs its MOVED flag tracked (for castling or first-move bonuses)
-func tracks_moved() -> bool:
+func _compute_tracks_moved() -> bool:
 	if tags.has("king") or tags.has("pawn") or tags.has("castles"):
 		return true
 	for move in player_moves:

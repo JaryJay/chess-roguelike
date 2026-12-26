@@ -1,5 +1,7 @@
 class_name Board
 
+const HASH_PRIME := 1099511628211
+
 var tile_map: BoardTileMap
 var piece_map: BoardPieceMap
 var team_to_move: Team
@@ -11,11 +13,10 @@ var turn_number: int = 1
 var position_counts: Dictionary = {}
 var _match_result: Match.Result = Match.Result.UNCOMPUTED
 
-func _init() -> void:
-	tile_map = BoardTileMap.new()
-	piece_map = BoardPieceMap.new()
+func _init(_tile_map: BoardTileMap = null, _piece_map: BoardPieceMap = null) -> void:
+	tile_map = _tile_map if _tile_map else BoardTileMap.new()
+	piece_map = _piece_map if _piece_map else BoardPieceMap.new()
 	team_to_move = Team.PLAYER
-	position_counts[self.hash()] = 1
 
 func get_available_moves() -> Array[Move]:
 	var all_moves: Array[Move] = []
@@ -42,39 +43,19 @@ func get_available_moves_from(from: Vector2i) -> Array[Move]:
 	return moves
 
 func _filter_out_illegal_moves_and_tag_check_moves(moves: Array[Move]) -> Array[Move]:
-	# Filter out all illegal moves
 	for i in range(moves.size() - 1, -1, -1):
 		var move := moves[i]
-		#if move.is_castle():
-			#var castle_dir := (move.to - move.from) / (move.to - move.from).abs().x
-		
-		var next_board := perform_move(move, true)
+		var next_board := _board_with_move_applied(move)
 		if next_board.is_team_in_check(team_to_move):
-			# This is an illegal move
 			moves.remove_at(i)
-			continue
-		
-		# If the move puts the other team in check, tag it
-		if next_board.is_team_in_check(next_board.team_to_move):
-			# This move is a check
+		elif next_board.is_team_in_check(next_board.team_to_move):
 			move.info = move.info | Move.CHECK
-		
-	
-	# moves = moves.filter(
-	# 	func(move: Move) -> bool:
-	# 		var next_board := perform_move(move)
-	# 		return !next_board.is_team_in_check(team_to_move)
-	# )
-	
-	# For castling moves specifically, we do some more checks:
-	# TODO
-	# moves = moves.filter(
 	return moves
 
-func perform_move(move: Move, allow_illegal: bool = false) -> Board:
+func perform_move(move: Move) -> Board:
 	var current_team_to_move := team_to_move
 	
-	assert(piece_map.has_piece(move.from), "No piece at %s" % move.from)
+	assert(piece_map.has_piece(move.from), "No piece at the move's start")
 	var piece_to_move := piece_map.get_piece(move.from)
 	assert(piece_to_move.team == current_team_to_move, "You can't move someone else's piece")
 	if move.is_en_passant():
@@ -87,10 +68,7 @@ func perform_move(move: Move, allow_illegal: bool = false) -> Board:
 	elif not move.is_castle():
 		assert(!piece_map.has_piece(move.to), "There must not be a piece at the destination if it's neither a capture nor a castle")
 	
-	var next_board := duplicate()
-	next_board._match_result = Match.Result.UNCOMPUTED
-	next_board.team_to_move = Team.PLAYER if current_team_to_move == Team.ENEMY_AI else Team.ENEMY_AI
-	next_board.turn_number = turn_number + 1
+	var next_board := _board_with_move_applied(move)
 	
 	# Store this board in the next board's history
 	next_board.previous_boards = previous_boards.duplicate()
@@ -98,46 +76,47 @@ func perform_move(move: Move, allow_illegal: bool = false) -> Board:
 	if next_board.previous_boards.size() > 5:
 		next_board.previous_boards.pop_back()
 	
-	if move.is_castle():
-		_apply_castle_move(next_board, move, piece_to_move)
-	else:
-		if move.is_en_passant():
-			var ep_captured_pos := Vector2i(move.to.x, move.from.y)
-			var captured_piece := piece_map.get_piece(ep_captured_pos)
-			assert(captured_piece.team.is_hostile_to(current_team_to_move), "Cannot capture friendly pieces")
-			next_board.piece_map.remove_piece(ep_captured_pos)
-		elif move.is_capture():
-			var captured_piece := piece_map.get_piece(move.to)
-			assert(captured_piece.team.is_hostile_to(current_team_to_move), "Cannot capture friendly pieces")
-			next_board.piece_map.remove_piece(move.to)
-		
-		next_board.piece_map.remove_piece(piece_to_move.pos)
-		if move.is_promotion():
-			var promo_type: Piece.Type = move.get_promotion_type()
-			var new_piece: Piece = Piece.new(promo_type, current_team_to_move, move.to, 0)
-			next_board.piece_map.put_piece(move.to, new_piece)
-		else:
-			var new_piece := piece_to_move.duplicate()
-			new_piece.pos = move.to
-			# Track movement so castling rights can be revoked once a king or
-			# rook has moved, and first-move bonuses (pawn/berolina double
-			# steps) are only available once
-			if PieceRules.get_rule(piece_to_move.type).tracks_moved():
-				new_piece.info = new_piece.info | Piece.MOVED
-			next_board.piece_map.put_piece(move.to, new_piece)
-	
 	# If the move is a capture, promotion, or pawn-like move, then the board
 	# is changed "permanently" so we don't have to store all the previous
 	# board positions.
-	if !move.is_capture() and !move.is_promotion() and !PieceRules.get_rule(piece_to_move.type).can_promote():
+	if !move.is_capture() and !move.is_promotion() and !PieceRules.get_rule(piece_to_move.type).can_promote:
 		next_board.position_counts = position_counts.duplicate()
-	var pos_hash = next_board.hash()
-	var new_count = next_board.position_counts.get(pos_hash, 0) + 1
-	next_board.position_counts[pos_hash] = new_count
+	var pos_hash := next_board.hash()
+	next_board.position_counts[pos_hash] = next_board.position_counts.get(pos_hash, 0) + 1
 
-	if !allow_illegal:
-		assert(!next_board.is_team_in_check(current_team_to_move), "A move cannot put your own team in check")
+	assert(!next_board.is_team_in_check(current_team_to_move), "A move cannot put your own team in check")
 	
+	return next_board
+
+## Like perform_move, but leaves out previous_boards and position_counts
+func _board_with_move_applied(move: Move) -> Board:
+	var piece_to_move := piece_map.get_piece(move.from)
+	var next_board := Board.new(tile_map, piece_map.duplicate())
+	next_board.team_to_move = team_to_move.opponent()
+	next_board.turn_number = turn_number + 1
+	
+	if move.is_castle():
+		_apply_castle_move(next_board, move, piece_to_move)
+		return next_board
+	
+	if move.is_capture():
+		# The pawn captured by en passant sits beside the destination, not on it
+		var captured_pos := Vector2i(move.to.x, move.from.y) if move.is_en_passant() else move.to
+		assert(piece_map.get_piece(captured_pos).team.is_hostile_to(team_to_move), "Cannot capture friendly pieces")
+		next_board.piece_map.remove_piece(captured_pos)
+	
+	next_board.piece_map.remove_piece(move.from)
+	var new_piece: Piece
+	if move.is_promotion():
+		new_piece = Piece.new(move.get_promotion_type(), team_to_move, move.to, 0)
+	else:
+		new_piece = piece_to_move.duplicate()
+		# Track movement so castling rights can be revoked once a king or
+		# rook has moved, and first-move bonuses (pawn/berolina double
+		# steps) are only available once
+		if PieceRules.get_rule(piece_to_move.type).tracks_moved:
+			new_piece.info = new_piece.info | Piece.MOVED
+	next_board.piece_map.put_piece(move.to, new_piece)
 	return next_board
 
 ## Moves both the king and its rook for a castling move
@@ -172,9 +151,7 @@ func _apply_castle_move(next_board: Board, move: Move, king: Piece) -> void:
 func is_team_in_check(team: Team) -> bool:
 	var team_king := piece_map.get_king(team)
 	
-	for piece: Piece in piece_map.get_all_pieces():
-		if piece.team.is_friendly_to(team_king.team): continue
-		
+	for piece in piece_map.get_team_pieces(team.opponent()):
 		if piece.is_attacking_square(team_king.pos, self):
 			return true
 	return false
@@ -283,11 +260,9 @@ func get_pieces_attacking_square(pos: Vector2i, attacking_team: Team) -> Array[P
 #region: object methods
 
 func duplicate() -> Board:
-	var new_board := Board.new()
 	# In the future, tile_map can change. For now, it's safe to pass the same
 	# instance
-	new_board.tile_map = tile_map
-	new_board.piece_map = piece_map.duplicate()
+	var new_board := Board.new(tile_map, piece_map.duplicate())
 	new_board.team_to_move = team_to_move
 	new_board.turn_number = turn_number
 	new_board.position_counts = position_counts.duplicate()
@@ -296,27 +271,11 @@ func duplicate() -> Board:
 	return new_board
 
 func hash() -> int:
-	var ctx := HashingContext.new()
-	ctx.start(HashingContext.HASH_MD5)
-	
-	# Add team to move
-	ctx.update(PackedByteArray([team_to_move.hash()]))
-	
-	var pieces := piece_map.get_all_pieces()
-	for piece: Piece in pieces:
-		var piece_data := PackedByteArray([
-			piece.pos.x,
-			piece.pos.y,
-			piece.type,
-			piece.team.hash(),
-			piece.info,
-		])
-		ctx.update(piece_data)
-	
-	# Get the hash as bytes
-	var hash_bytes := ctx.finish()
-	
-	# Convert first 4 bytes to integer
-	return hash_bytes.decode_s32(0)
+	var h := team_to_move.hash()
+	for piece in piece_map.get_all_pieces():
+		var piece_bits := piece.pos.x | piece.pos.y << 4 | piece.info << 8 | piece.team.hash() << 12 | piece.type << 20
+		h = (h ^ piece_bits) * HASH_PRIME
+		h ^= h >> 32
+	return h
 
 #endregion

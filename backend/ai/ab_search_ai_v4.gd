@@ -189,7 +189,7 @@ func estimate_move_strength(move: Move, board: Board) -> float:
 
 	# Check estimation
 	start_time = Time.get_ticks_msec()
-	var next_board := board.perform_move(move, true)
+	var next_board := board.perform_move(move)
 	if not _root_timing.is_empty():
 		_root_timing["estimate_perform_move_calls"] += 1
 		_root_timing["estimate_perform_move_time"] += Time.get_ticks_msec() - start_time
