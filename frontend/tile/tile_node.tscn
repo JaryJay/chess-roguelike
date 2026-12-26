@@ -3,21 +3,8 @@
 [ext_resource type="Script" uid="uid://6ntr6a0ov4gp" path="res://frontend/tile/tile_node.gd" id="1_s47jb"]
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="2_qlk8e"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_u3elo"]
-size = Vector2(16, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_cc8mm"]
-size = Vector2(16, 16)
-
 [node name="Tile" type="Node2D" unique_id=957674825 groups=["tile_nodes"]]
 script = ExtResource("1_s47jb")
-
-[node name="Area2D" type="Area2D" parent="." unique_id=1052137007]
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1077035047]
-shape = SubResource("RectangleShape2D_u3elo")
-debug_color = Color(0, 0.6, 0.701961, 0.211765)
 
 [node name="Square" type="Polygon2D" parent="." unique_id=1341889120]
 color = Color(0.184314, 0.2, 0.313726, 1)
@@ -31,9 +18,6 @@ texture = ExtResource("2_qlk8e")
 region_enabled = true
 region_rect = Rect2(215, 44, 64, 73)
 
-[node name="Button" type="TouchScreenButton" parent="." unique_id=118865808]
-shape = SubResource("RectangleShape2D_cc8mm")
-
 [node name="Label" type="Label" parent="." unique_id=1086754764]
 visible = false
 offset_left = -8.0
@@ -41,7 +25,3 @@ offset_top = -8.0
 offset_right = 8.0
 offset_bottom = 4.0
 theme_override_font_sizes/font_size = 8
-
-[connection signal="mouse_entered" from="Area2D" to="." method="_on_area_2d_mouse_entered"]
-[connection signal="mouse_exited" from="Area2D" to="." method="_on_area_2d_mouse_exited"]
-[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

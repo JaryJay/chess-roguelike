@@ -28,8 +28,7 @@ layer = 10
 [node name="PromotionUI" parent="CanvasLayer" instance=ExtResource("5_wsxn3")]
 visible = false
 
-[connection signal="tile_node_selected" from="TileNodes" to="." method="_on_tile_node_selected"]
-[connection signal="piece_node_selected" from="PieceNodes" to="." method="_on_piece_node_selected"]
 [connection signal="move_found" from="AIThread1" to="." method="_on_ai_thread_move_found"]
 [connection signal="move_found" from="AIThread2" to="." method="_on_ai_thread_move_found"]
+[connection signal="cancelled" from="CanvasLayer/PromotionUI" to="." method="_on_promotion_ui_cancelled"]
 [connection signal="promotion_chosen" from="CanvasLayer/PromotionUI" to="." method="_on_promotion_ui_promotion_chosen"]

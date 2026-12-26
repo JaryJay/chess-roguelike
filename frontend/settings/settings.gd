@@ -2,9 +2,6 @@ class_name Settings
 
 const SETTINGS_PATH := "user://settings.cfg"
 
-# "mouse_and_keyboard" or "touch"
-const INPUT_MODE: String = "touch"
-
 static var premoving_enabled: bool = true
 
 static func load_user_settings() -> void:

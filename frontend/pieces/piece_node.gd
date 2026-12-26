@@ -1,7 +1,5 @@
 class_name PieceNode extends Node2D
 
-signal selected
-
 @onready var visual_pivot: Node2D = $VisualPivot
 @onready var piece_sprite_2d: PieceSprite2D = $VisualPivot/PieceSprite2D
 
@@ -9,7 +7,6 @@ var _initialized := false
 var _id: int
 var _piece: Piece
 
-var is_hovered: bool = false
 var is_selected: bool = false
 var _is_moving: bool = false
 var _is_dragging: bool = false
@@ -72,29 +69,7 @@ func init_team_sprites() -> void:
 	else:
 		assert(false, "Unknown team %s" % piece().team._key)
 
-#region input handling
-
-# This only works for mouse_and_keyboard
-func _unhandled_input(event: InputEvent) -> void:
-	if Settings.INPUT_MODE != "mouse_and_keyboard": return
-
-	if event.is_action_pressed("primary") && is_hovered:
-		selected.emit()
-	elif event.is_action_released("primary"):
-		is_selected = false
-
-# This only works for touch
-func _on_button_pressed() -> void:
-	if Settings.INPUT_MODE != "touch": return
-	selected.emit()
-
-func _on_area_2d_mouse_entered() -> void:
-	if Settings.INPUT_MODE != "mouse_and_keyboard": return
-	set_hovered(true)
-
-func _on_area_2d_mouse_exited() -> void:
-	if Settings.INPUT_MODE != "mouse_and_keyboard": return
-	set_hovered(false)
+#region movement
 
 func _stop_feedback_tween() -> void:
 	if _feedback_tween:
@@ -107,17 +82,6 @@ func reset_visual_pivot() -> void:
 	visual_pivot.rotation = 0.0
 	if not _is_dragging:
 		visual_pivot.scale = Vector2.ONE
-
-func set_hovered(new_hovered: bool) -> void:
-	is_hovered = new_hovered
-	if is_hovered and !_is_moving and !_is_dragging:
-		_stop_feedback_tween()
-		_feedback_tween = create_tween()
-		_feedback_tween.tween_property(visual_pivot, "position", Vector2(0, -1), 0.05).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
-	elif !is_hovered and !_is_moving and !_is_dragging:
-		_stop_feedback_tween()
-		_feedback_tween = create_tween()
-		_feedback_tween.tween_property(visual_pivot, "position", Vector2.ZERO, 0.05).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
 
 func set_selected(new_selected: bool) -> void:
 	is_selected = new_selected

@@ -34,15 +34,11 @@ var temp_move_action: MoveAction = null
 var premove_action: MoveAction = null
 var _pointer_down: bool = false
 var _pointer_start_pos: Vector2 = Vector2.ZERO
-var _active_pointer_id: int = -1
 var _is_dragging: bool = false
-var _suppress_click_signals: bool = false
 var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
 var is_boss_fight: bool = false
-## Set while a panel covers the board
-var input_locked: bool = false
 
 func init_with_game_setup(game_setup: GameSetup) -> void:
 	assert(Config.loaded, "Config not loaded!")
@@ -96,87 +92,71 @@ func init_randomly() -> void:
 	if ai_vs_ai_mode:
 		_trigger_ai_move()
 
+# Presses arrive here only if no Control claimed them, so anything drawn over the board blocks it.
+# Touches are covered by Godot's mouse emulation.
+func _unhandled_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button and button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+		_on_pressed(button.position)
+
+# A press that started on the board is followed to its end, even over the UI
 func _input(event: InputEvent) -> void:
-	if ai_vs_ai_mode or state != BoardNodeState.INITIALIZED:
+	if not _pointer_down:
 		return
-	# Releases still go through, or the pointer that opened the picker stays "down"
-	if _is_input_blocked() and not event.is_released():
-		return
-	
-	if event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		if touch.canceled and touch.index == _active_pointer_id:
-			_handle_pointer_cancelled()
-		else:
-			_handle_pointer(touch.index, touch.position, touch.pressed)
-	elif event is InputEventScreenDrag:
-		if _pointer_down and event.index == _active_pointer_id:
-			_handle_pointer_motion(event.position)
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_handle_pointer(-1, event.position, event.pressed)
-	elif event is InputEventMouseMotion and _pointer_down and _active_pointer_id == -1:
+	if event is InputEventMouseMotion:
 		_handle_pointer_motion(event.position)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		if event.canceled:
+			cancel_pointer()
+		else:
+			_on_released(event.position)
 
-func _handle_pointer(pointer_id: int, screen_pos: Vector2, pressed: bool) -> void:
-	if pressed:
-		if _pointer_down:
-			return
-		_pointer_down = true
-		_active_pointer_id = pointer_id
-		_pointer_start_pos = screen_pos
-		_is_dragging = false
-		
-		var world_pos := _screen_to_world(screen_pos)
-		_press_piece_node = _get_player_piece_at_world_pos(world_pos)
-		if _press_piece_node and not _press_piece_node.is_moving() and selected_piece_node == null:
-			if b.team_to_move == player_team or Settings.premoving_enabled:
-				_select_piece_node(_press_piece_node)
-	else:
-		if not _pointer_down or pointer_id != _active_pointer_id:
-			return
-		
-		if _is_dragging:
-			var world_pos := _screen_to_world(screen_pos)
-			_finish_drag(world_pos)
-			get_viewport().set_input_as_handled()
-		
-		_pointer_down = false
-		_active_pointer_id = -1
-		_is_dragging = false
-		_suppress_click_signals = false
-		_press_piece_node = null
-		
-		if _pending_premove_execute:
-			_pending_premove_execute = false
-			_try_execute_premove()
-
-func _handle_pointer_cancelled() -> void:
-	_cancel_drag()
-	_pointer_down = false
-	_active_pointer_id = -1
+func _on_pressed(screen_pos: Vector2) -> void:
+	if ai_vs_ai_mode or state != BoardNodeState.INITIALIZED or _pointer_down:
+		return
+	if input_state == InputState.INTRO or b.is_match_over():
+		return
+	var board_pos := tile_nodes.world_pos_to_board_pos(_screen_to_world(screen_pos))
+	if not tile_nodes.has_tile_node(board_pos):
+		return
+	get_viewport().set_input_as_handled()
+	_pointer_down = true
+	_pointer_start_pos = screen_pos
 	_is_dragging = false
-	_suppress_click_signals = false
+	var pressed_piece := _get_player_piece_at_world_pos(_screen_to_world(screen_pos))
+	_on_square_tapped(board_pos)
+	# Only a press that left its own piece selected can turn into a drag, never one that moved
+	# something or opened the promotion picker
+	_press_piece_node = pressed_piece if pressed_piece and pressed_piece == selected_piece_node else null
+
+func _on_released(screen_pos: Vector2) -> void:
+	if _is_dragging:
+		_finish_drag(_screen_to_world(screen_pos))
+		get_viewport().set_input_as_handled()
+	_reset_pointer()
+
+## Puts back a held piece, for when a panel opens mid-drag
+func cancel_pointer() -> void:
+	if _pointer_down:
+		_abort_drag(true)
+		_reset_pointer()
+
+func _reset_pointer() -> void:
+	_pointer_down = false
+	_is_dragging = false
 	_press_piece_node = null
 	if _pending_premove_execute:
 		_pending_premove_execute = false
 		_try_execute_premove()
 
 func _handle_pointer_motion(screen_pos: Vector2) -> void:
-	if not _pointer_down:
-		return
-	
-	var drag_piece := selected_piece_node
-	if _press_piece_node and is_instance_valid(_press_piece_node) and not _press_piece_node.is_moving():
-		drag_piece = _press_piece_node
-	if not drag_piece or drag_piece.is_moving():
+	if not is_instance_valid(_press_piece_node) or _press_piece_node.is_moving():
 		return
 	
 	if not _is_dragging:
 		if screen_pos.distance_to(_pointer_start_pos) < DRAG_THRESHOLD:
 			return
-		if drag_piece != selected_piece_node:
-			_select_piece_node(drag_piece)
-		if not selected_piece_node:
+		if _press_piece_node != selected_piece_node:
 			return
 		_start_drag()
 	
@@ -192,7 +172,6 @@ func _handle_pointer_motion(screen_pos: Vector2) -> void:
 
 func _start_drag() -> void:
 	_is_dragging = true
-	_suppress_click_signals = true
 	input_state = InputState.DRAGGING
 	_drag_piece_node = selected_piece_node
 	selected_piece_node.begin_drag()
@@ -213,8 +192,8 @@ func _finish_drag(world_pos: Vector2) -> void:
 	_is_dragging = false
 	_drag_piece_node = null
 	
-	# A panel may have appeared, or the match ended, while the piece was held
-	if input_locked or b.is_match_over():
+	# The match may have ended while the piece was held
+	if b.is_match_over():
 		dragged_piece.end_drag(true)
 		return
 	
@@ -230,9 +209,6 @@ func _finish_drag(world_pos: Vector2) -> void:
 		dragged_piece.end_drag(true)
 		if tile_nodes.has_tile_node(dragged_piece.piece().pos):
 			tile_nodes.get_tile_node(dragged_piece.piece().pos).animate_flash(0.9, 0.2)
-
-func _cancel_drag() -> void:
-	_abort_drag(true)
 
 func _abort_drag(restore_position: bool = true) -> void:
 	if _drag_piece_node and is_instance_valid(_drag_piece_node) and _drag_piece_node.is_dragging():
@@ -255,55 +231,27 @@ func _get_player_piece_at_world_pos(world_pos: Vector2) -> PieceNode:
 		return null
 	return piece_nodes.get_piece_node_by_pos(board_pos)
 
-func _is_input_blocked() -> bool:
-	return input_locked or input_state in [InputState.CHOOSING_PROMOTION, InputState.INTRO]
+func _on_square_tapped(board_pos: Vector2i) -> void:
+	tile_nodes.get_tile_node(board_pos).animate_flash(1.1)
+	var piece_node: PieceNode = null
+	if b.piece_map.has_piece(board_pos):
+		piece_node = piece_nodes.get_piece_node_by_pos(board_pos)
 
-func _on_piece_node_selected(piece_node: PieceNode) -> void:
-	if _is_input_blocked():
-		return # Leave the tap unhandled so it reaches whatever is drawn over the board
-	get_viewport().set_input_as_handled()
-	if _suppress_click_signals:
-		return
-	
-	var tile_node: TileNode = tile_nodes.get_tile_node(piece_node.piece().pos)
-	tile_node.animate_flash(1.1)
-	if ai_vs_ai_mode:
-		return
-		
-	if b.team_to_move == player_team and selected_piece_node:
-		if _attempt_move_to(piece_node.piece().pos, piece_node):
-			return
-	
-	if b.team_to_move != player_team and Settings.premoving_enabled and selected_piece_node:
-		if piece_node != selected_piece_node and _can_premove_to(selected_piece_node, piece_node.piece().pos):
-			_set_premove(selected_piece_node, piece_node.piece().pos)
-			return
-	
-	if _can_select(piece_node):
-		_select_piece_node(piece_node)
-	else:
-		_select_piece_node(null)
+	if selected_piece_node:
+		if b.team_to_move == player_team:
+			if _attempt_move_to(board_pos, piece_node):
+				return
+		elif Settings.premoving_enabled:
+			if piece_node != selected_piece_node and _can_premove_to(selected_piece_node, board_pos):
+				_set_premove(selected_piece_node, board_pos)
+				return
 
-func _on_tile_node_selected(tile_node: TileNode) -> void:
-	if _is_input_blocked():
-		return # Leave the tap unhandled so it reaches whatever is drawn over the board
-	get_viewport().set_input_as_handled()
-	if _suppress_click_signals:
-		return
-	
-	tile_node.animate_flash(1.1)
-	if ai_vs_ai_mode:
-		return
-		
-	if b.team_to_move == player_team and selected_piece_node:
-		if _attempt_move_to(tile_node.pos()):
-			return
-	
-	if b.team_to_move != player_team and Settings.premoving_enabled and selected_piece_node:
-		if _can_premove_to(selected_piece_node, tile_node.pos()):
-			_set_premove(selected_piece_node, tile_node.pos())
-			return
-	
+	_select_piece_node(piece_node if piece_node and _can_select(piece_node) else null)
+
+func _on_promotion_ui_cancelled() -> void:
+	promotion_ui.hide()
+	temp_move_action = null
+	input_state = InputState.NONE
 	_select_piece_node(null)
 
 func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:
@@ -795,12 +743,10 @@ func _reset_board_state() -> void:
 		temp_move_action = null
 		premove_action = null
 		_pointer_down = false
-		_active_pointer_id = -1
 		_is_dragging = false
 		_drag_piece_node = null
 		_press_piece_node = null
 		_pending_premove_execute = false
-		_suppress_click_signals = false
 		tile_nodes.clear_premove_highlight()
 
 func _create_board_ui() -> void:
