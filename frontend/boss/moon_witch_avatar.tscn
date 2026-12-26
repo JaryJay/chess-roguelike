@@ -1,0 +1,388 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/boss/boss_avatar.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/bosses/boss_sprite_sheet.png" id="sheet"]
+
+[sub_resource type="Animation" id="idle"]
+resource_name = "idle"
+length = 4.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 2
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:modulate")
+tracks/1/interp = 2
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("robe:position")
+tracks/2/interp = 2
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.525, 1.05, 1.575, 2.1, 2.625, 3.15, 3.675, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-0.5, 81.9967), Vector2(-0.5, 82.8559), Vector2(-0.5, 83.6929), Vector2(-0.5, 84.0176), Vector2(-0.5, 83.6396), Vector2(-0.5, 82.7805), Vector2(-0.5, 81.9434), Vector2(-0.5, 81.6188), Vector2(-0.5, 81.9967)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("robe:rotation")
+tracks/3/interp = 2
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("head:position")
+tracks/4/interp = 2
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.525, 1.05, 1.575, 2.1, 2.625, 3.15, 3.675, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-3, -36.6818), Vector2(-3, -35.2676), Vector2(-3, -34.6818), Vector2(-3, -35.2676), Vector2(-3, -36.6818), Vector2(-3, -38.096), Vector2(-3, -38.6818), Vector2(-3, -38.096), Vector2(-3, -36.6818)]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("head:rotation")
+tracks/5/interp = 2
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.525, 1.05, 1.575, 2.1, 2.625, 3.15, 3.675, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.0140, -0.0099, 0.0000, 0.0099, 0.0140, 0.0099, 0.0000, -0.0099, -0.0140]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("staff:position")
+tracks/6/interp = 2
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.525, 1.05, 1.575, 2.1, 2.625, 3.15, 3.675, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(75.5, 14.3911), Vector2(75.5, 13.8551), Vector2(75.5, 15.0548), Vector2(75.5, 17.2875), Vector2(75.5, 19.2452), Vector2(75.5, 19.7812), Vector2(75.5, 18.5815), Vector2(75.5, 16.3489), Vector2(75.5, 14.3911)]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath("staff:rotation")
+tracks/7/interp = 2
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.525, 1.05, 1.575, 2.1, 2.625, 3.15, 3.675, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.0205, 0.0055, 0.0282, 0.0345, 0.0205, -0.0055, -0.0282, -0.0345, -0.0205]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath("hand_l:position")
+tracks/8/interp = 2
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.525, 1.05, 1.575, 2.1, 2.625, 3.15, 3.675, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-61.5, 49.3744), Vector2(-61.5, 48.001), Vector2(-61.5, 47.1063), Vector2(-61.5, 47.2144), Vector2(-61.5, 48.262), Vector2(-61.5, 49.6354), Vector2(-61.5, 50.5301), Vector2(-61.5, 50.422), Vector2(-61.5, 49.3744)]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath("hand_l:rotation")
+tracks/9/interp = 2
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath("hand_r:position")
+tracks/10/interp = 2
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.525, 1.05, 1.575, 2.1, 2.625, 3.15, 3.675, 4.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(79.5, 49.8911), Vector2(79.5, 49.3551), Vector2(79.5, 50.5548), Vector2(79.5, 52.7875), Vector2(79.5, 54.7452), Vector2(79.5, 55.2812), Vector2(79.5, 54.0815), Vector2(79.5, 51.8489), Vector2(79.5, 49.8911)]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath("hand_r:rotation")
+tracks/11/interp = 2
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+
+[sub_resource type="Animation" id="laugh"]
+resource_name = "laugh"
+length = 1.6
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 2
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:modulate")
+tracks/1/interp = 2
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("robe:position")
+tracks/2/interp = 2
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 1.08, 1.2, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-0.5, 82.8182), Vector2(-0.5, 77.8182), Vector2(-0.5, 82.8182), Vector2(-0.5, 77.8182), Vector2(-0.5, 82.8182), Vector2(-0.5, 77.8182), Vector2(-0.5, 82.8182), Vector2(-0.5, 77.8182), Vector2(-0.5, 82.8182), Vector2(-0.5, 77.8182), Vector2(-0.5, 82.8182), Vector2(-0.5, 82.8182)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("robe:rotation")
+tracks/3/interp = 2
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("head:position")
+tracks/4/interp = 2
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72, 0.84, 0.96, 1.08, 1.2, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-3, -36.6818), Vector2(-3, -45.6818), Vector2(-3, -38.6818), Vector2(-3, -45.6818), Vector2(-3, -38.6818), Vector2(-3, -45.6818), Vector2(-3, -38.6818), Vector2(-3, -45.6818), Vector2(-3, -38.6818), Vector2(-3, -45.6818), Vector2(-3, -38.6818), Vector2(-3, -36.6818)]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("head:rotation")
+tracks/5/interp = 2
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.2, 1.3, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [0.0000, -0.1222, -0.1222, 0.0000]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("staff:position")
+tracks/6/interp = 2
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.25, 1.3, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(75.5, 16.8182), Vector2(79.5, -5.18182), Vector2(79.5, -5.18182), Vector2(75.5, 16.8182)]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath("staff:rotation")
+tracks/7/interp = 2
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.6, 0.95, 1.3, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0000, 0.2094, -0.1047, 0.2094, -0.1047, 0.0000]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath("hand_l:position")
+tracks/8/interp = 2
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.25, 1.3, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-61.5, 48.8182), Vector2(-65.5, 32.8182), Vector2(-65.5, 32.8182), Vector2(-61.5, 48.8182)]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath("hand_l:rotation")
+tracks/9/interp = 2
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath("hand_r:position")
+tracks/10/interp = 2
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.25, 1.3, 1.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(79.5, 52.3182), Vector2(83.5, 30.3182), Vector2(83.5, 30.3182), Vector2(79.5, 52.3182)]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath("hand_r:rotation")
+tracks/11/interp = 2
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+
+[sub_resource type="Animation" id="frustrated"]
+resource_name = "frustrated"
+length = 1.5
+loop_mode = 0
+tracks/0/type = "value"
+tracks/0/path = NodePath(".:position")
+tracks/0/interp = 2
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath(".:modulate")
+tracks/1/interp = 2
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/path = NodePath("robe:position")
+tracks/2/interp = 2
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-0.5, 82.8182), Vector2(-0.5, 75.8182), Vector2(-0.5, 89.8182), Vector2(-0.5, 77.8182), Vector2(-0.5, 88.8182), Vector2(-0.5, 85.8182), Vector2(-0.5, 82.8182)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("robe:rotation")
+tracks/3/interp = 2
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("head:position")
+tracks/4/interp = 2
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.45, 1.2, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-3, -36.6818), Vector2(-3, -40.6818), Vector2(-3, -27.6818), Vector2(-3, -29.6818), Vector2(-3, -36.6818)]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("head:rotation")
+tracks/5/interp = 2
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.55, 0.72, 0.89, 1.06, 1.23, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0000, -0.0698, 0.1396, -0.1396, 0.1222, -0.1047, 0.0524, 0.0000]
+}
+tracks/6/type = "value"
+tracks/6/path = NodePath("staff:position")
+tracks/6/interp = 2
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(75.5, 16.8182), Vector2(75.5, 9.81818), Vector2(75.5, 23.8182), Vector2(75.5, 11.8182), Vector2(75.5, 22.8182), Vector2(75.5, 19.8182), Vector2(75.5, 16.8182)]
+}
+tracks/7/type = "value"
+tracks/7/path = NodePath("staff:rotation")
+tracks/7/interp = 2
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.45, 0.76, 1, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0000, -0.2443, 0.2793, -0.1745, 0.2094, 0.0000]
+}
+tracks/8/type = "value"
+tracks/8/path = NodePath("hand_l:position")
+tracks/8/interp = 2
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1.2, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-61.5, 48.8182), Vector2(-45.5, 22.8182), Vector2(-59.5, 56.8182), Vector2(-45.5, 22.8182), Vector2(-59.5, 56.8182), Vector2(-59.5, 56.8182), Vector2(-61.5, 48.8182)]
+}
+tracks/9/type = "value"
+tracks/9/path = NodePath("hand_l:rotation")
+tracks/9/interp = 2
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+tracks/10/type = "value"
+tracks/10/path = NodePath("hand_r:position")
+tracks/10/interp = 2
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1, 1.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(79.5, 52.3182), Vector2(79.5, 45.3182), Vector2(79.5, 59.3182), Vector2(79.5, 47.3182), Vector2(79.5, 58.3182), Vector2(79.5, 55.3182), Vector2(79.5, 52.3182)]
+}
+tracks/11/type = "value"
+tracks/11/path = NodePath("hand_r:rotation")
+tracks/11/interp = 2
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0000]
+}
+
+[sub_resource type="AnimationLibrary" id="library"]
+_data = {
+&"frustrated": SubResource("frustrated"),
+&"idle": SubResource("idle"),
+&"laugh": SubResource("laugh")
+}
+
+[node name="MoonWitchAvatar" type="Node2D"]
+texture_filter = 2
+scale = Vector2(0.88, 0.88)
+script = ExtResource("script")
+
+[node name="robe" type="Polygon2D" parent="."]
+position = Vector2(-0.5, 82.8182)
+texture = ExtResource("sheet")
+polygon = PackedVector2Array(33.5, -21, 39.5, -18, 40.5, -16, 42.5, -16, 46.5, -11, 49.5, -10, 49.5, -5, 45.5, -1, 38.5, 1, 38.5, 2, 34.5, 2, 34.5, 4, 41.5, 10, 41.5, 12, 45.5, 15, 48.5, 21, 53.5, 25, 53.5, 27, 59.5, 33, 60.5, 40, 58.5, 43, 52.5, 46, 49.5, 46, 47.5, 48, 44.5, 48, 42.5, 50, 36.5, 51, 36.5, 52, 32.5, 52, 32.5, 53, 26.5, 52, 23.5, 54, 18.5, 54, 18.5, 55, 13.5, 55, 13.5, 56, -8.5, 56, -8.5, 55, -18.5, 55, -18.5, 54, -24.5, 54, -24.5, 53, -31.5, 54, -31.5, 53, -43.5, 51, -59.5, 43, -60.5, 41, -59.5, 37, -57.5, 36, -55.5, 31, -51.5, 28, -51.5, 26, -47.5, 23, -45.5, 18, -40.5, 14, -40.5, 12, -37.5, 10, -37.5, 8, -33.5, 4, -33.5, 3, -46.5, -1, -49.5, -4, -49.5, -9, -46.5, -10, -44.5, -13, -42.5, -13, -29.5, -26, -29.5, -28, -21.5, -36, -16.5, -47, -11.5, -52, -5.5, -55, -0.5, -55, -0.5, -56, 10.5, -52, 13.5, -49, 14.5, -45, 16.5, -44, 16.5, -41, 18.5, -40, 18.5, -38, 26.5, -31, 26.5, -29, 29.5, -27, 29.5, -25)
+uv = PackedVector2Array(805, 253, 811, 256, 812, 258, 814, 258, 818, 263, 821, 264, 821, 269, 817, 273, 810, 275, 810, 276, 806, 276, 806, 278, 813, 284, 813, 286, 817, 289, 820, 295, 825, 299, 825, 301, 831, 307, 832, 314, 830, 317, 824, 320, 821, 320, 819, 322, 816, 322, 814, 324, 808, 325, 808, 326, 804, 326, 804, 327, 798, 326, 795, 328, 790, 328, 790, 329, 785, 329, 785, 330, 763, 330, 763, 329, 753, 329, 753, 328, 747, 328, 747, 327, 740, 328, 740, 327, 728, 325, 712, 317, 711, 315, 712, 311, 714, 310, 716, 305, 720, 302, 720, 300, 724, 297, 726, 292, 731, 288, 731, 286, 734, 284, 734, 282, 738, 278, 738, 277, 725, 273, 722, 270, 722, 265, 725, 264, 727, 261, 729, 261, 742, 248, 742, 246, 750, 238, 755, 227, 760, 222, 766, 219, 771, 219, 771, 218, 782, 222, 785, 225, 786, 229, 788, 230, 788, 233, 790, 234, 790, 236, 798, 243, 798, 245, 801, 247, 801, 249)
+
+[node name="head" type="Polygon2D" parent="."]
+position = Vector2(-3, -36.6818)
+texture = ExtResource("sheet")
+polygon = PackedVector2Array(16, 64.5, 16, 65.5, 7, 66.5, 7, 67.5, -5, 67.5, -5, 66.5, -18, 63.5, -30, 55.5, -32, 56.5, -32, 58.5, -27, 67.5, -25, 81.5, -26, 81.5, -26, 87.5, -28, 89.5, -28, 92.5, -30, 93.5, -34, 101.5, -46, 111.5, -56, 114.5, -56, 115.5, -63, 115.5, -64, 112.5, -78, 111.5, -89, 101.5, -94, 91.5, -94, 86.5, -92, 84.5, -88, 84.5, -86, 86.5, -79, 86.5, -80, 85.5, -79, 81.5, -86, 78.5, -92, 71.5, -94, 67.5, -94, 62.5, -93, 60.5, -87, 60.5, -85, 62.5, -82, 62.5, -77, 59.5, -77, 51.5, -78, 51.5, -77, 38.5, -74, 35.5, -74, 33.5, -72, 33.5, -69, 29.5, -65, 27.5, -64, 22.5, -62, 23.5, -63, 22.5, -62, 20.5, -66, 21.5, -65, 19.5, -68, 19.5, -68, 18.5, -77, 17.5, -77, 16.5, -81, 16.5, -81, 15.5, -88, 14.5, -88, 13.5, -93, 13.5, -98, 10.5, -110, 7.5, -119, 2.5, -119, -2.5, -114, -4.5, -113, -6.5, -95, -15.5, -92, -15.5, -86, -19.5, -83, -19.5, -79, -22.5, -66, -26.5, -62, -29.5, -52, -31.5, -53, -33.5, -51, -33.5, -50, -39.5, -46, -47.5, -44, -48.5, -42, -54.5, -49, -56.5, -49, -55.5, -56, -54.5, -56, -53.5, -64, -53.5, -65, -60.5, -62, -66.5, -60, -67.5, -56, -75.5, -53, -77.5, -53, -79.5, -47, -86.5, -46, -90.5, -44, -90.5, -30, -105.5, -28, -105.5, -26, -108.5, -19, -111.5, -18, -113.5, -8, -118.5, -4, -118.5, 0, -120.5, 24, -116.5, 34, -111.5, 37, -111.5, 39, -109.5, 42, -109.5, 46, -107.5, 48, -104.5, 50, -104.5, 51, -102.5, 53, -102.5, 54, -100.5, 56, -100.5, 58, -96.5, 62, -93.5, 63, -85.5, 60, -82.5, 54, -82.5, 54, -83.5, 31, -83.5, 30, -82.5, 30, -76.5, 34, -68.5, 36, -67.5, 38, -62.5, 41, -60.5, 41, -58.5, 43, -58.5, 43, -55.5, 46, -52.5, 50, -44.5, 57, -43.5, 57, -42.5, 60, -43.5, 61, -41.5, 92, -34.5, 94, -32.5, 110, -28.5, 119, -23.5, 119, -19.5, 117, -17.5, 105, -11.5, 102, -11.5, 94, -6.5, 91, -6.5, 85, -2.5, 82, -2.5, 80, -0.5, 77, -0.5, 75, 1.5, 72, 1.5, 72, 2.5, 69, 2.5, 67, 4.5, 57, 7.5, 57, 12.5, 58, 12.5, 58, 15.5, 61, 21.5, 72, 33.5, 75, 34.5, 77, 38.5, 77, 42.5, 78, 42.5, 78, 49.5, 77, 49.5, 75, 56.5, 73, 57.5, 71, 62.5, 67, 64.5, 67, 66.5, 64, 69.5, 65, 76.5, 67, 77.5, 79, 76.5, 82, 81.5, 82, 88.5, 86, 96.5, 86, 107.5, 85, 107.5, 83, 114.5, 78, 119.5, 74, 120.5, 71, 118.5, 70, 110.5, 69, 109.5, 67, 110.5, 65, 105.5, 58, 104.5, 58, 103.5, 44, 102.5, 38, 99.5, 31, 92.5, 28, 86.5, 28, 83.5, 27, 83.5, 27, 73.5, 28, 73.5, 28, 69.5, 30, 66.5, 29, 62.5, 33, 61.5, 36, 53.5, 34, 55.5, 32, 54.5, 31, 57.5, 27, 59.5, 28, 61.5, 25, 60.5, 25, 62.5, 23, 61.5, 21, 63.5)
+uv = PackedVector2Array(785, 207, 785, 208, 776, 209, 776, 210, 764, 210, 764, 209, 751, 206, 739, 198, 737, 199, 737, 201, 742, 210, 744, 224, 743, 224, 743, 230, 741, 232, 741, 235, 739, 236, 735, 244, 723, 254, 713, 257, 713, 258, 706, 258, 705, 255, 691, 254, 680, 244, 675, 234, 675, 229, 677, 227, 681, 227, 683, 229, 690, 229, 689, 228, 690, 224, 683, 221, 677, 214, 675, 210, 675, 205, 676, 203, 682, 203, 684, 205, 687, 205, 692, 202, 692, 194, 691, 194, 692, 181, 695, 178, 695, 176, 697, 176, 700, 172, 704, 170, 705, 165, 707, 166, 706, 165, 707, 163, 703, 164, 704, 162, 701, 162, 701, 161, 692, 160, 692, 159, 688, 159, 688, 158, 681, 157, 681, 156, 676, 156, 671, 153, 659, 150, 650, 145, 650, 140, 655, 138, 656, 136, 674, 127, 677, 127, 683, 123, 686, 123, 690, 120, 703, 116, 707, 113, 717, 111, 716, 109, 718, 109, 719, 103, 723, 95, 725, 94, 727, 88, 720, 86, 720, 87, 713, 88, 713, 89, 705, 89, 704, 82, 707, 76, 709, 75, 713, 67, 716, 65, 716, 63, 722, 56, 723, 52, 725, 52, 739, 37, 741, 37, 743, 34, 750, 31, 751, 29, 761, 24, 765, 24, 769, 22, 793, 26, 803, 31, 806, 31, 808, 33, 811, 33, 815, 35, 817, 38, 819, 38, 820, 40, 822, 40, 823, 42, 825, 42, 827, 46, 831, 49, 832, 57, 829, 60, 823, 60, 823, 59, 800, 59, 799, 60, 799, 66, 803, 74, 805, 75, 807, 80, 810, 82, 810, 84, 812, 84, 812, 87, 815, 90, 819, 98, 826, 99, 826, 100, 829, 99, 830, 101, 861, 108, 863, 110, 879, 114, 888, 119, 888, 123, 886, 125, 874, 131, 871, 131, 863, 136, 860, 136, 854, 140, 851, 140, 849, 142, 846, 142, 844, 144, 841, 144, 841, 145, 838, 145, 836, 147, 826, 150, 826, 155, 827, 155, 827, 158, 830, 164, 841, 176, 844, 177, 846, 181, 846, 185, 847, 185, 847, 192, 846, 192, 844, 199, 842, 200, 840, 205, 836, 207, 836, 209, 833, 212, 834, 219, 836, 220, 848, 219, 851, 224, 851, 231, 855, 239, 855, 250, 854, 250, 852, 257, 847, 262, 843, 263, 840, 261, 839, 253, 838, 252, 836, 253, 834, 248, 827, 247, 827, 246, 813, 245, 807, 242, 800, 235, 797, 229, 797, 226, 796, 226, 796, 216, 797, 216, 797, 212, 799, 209, 798, 205, 802, 204, 805, 196, 803, 198, 801, 197, 800, 200, 796, 202, 797, 204, 794, 203, 794, 205, 792, 204, 790, 206)
+
+[node name="staff" type="Polygon2D" parent="."]
+position = Vector2(75.5, 16.8182)
+texture = ExtResource("sheet")
+polygon = PackedVector2Array(-24.5, -29, -25.5, -30, -25.5, -40, -24.5, -40, -24.5, -44, -21.5, -50, -14.5, -57, -4.5, -60, -4.5, -61, 3.5, -61, 3.5, -60, 7.5, -61, 6.5, -59, 10.5, -60, 9.5, -58, 13.5, -57, 20.5, -50, 20.5, -48, 22.5, -47, 24.5, -43, 25.5, -31, 24.5, -31, 23.5, -24, 14.5, -14, 11.5, -13, 12.5, -12, 11.5, -6, 5.5, 0, 5.5, 3, 7.5, 5, 7.5, 14, 0.5, 20, -3.5, 55, -6.5, 61, -13.5, 61, -14.5, 59, -18.5, 57, -17.5, 37, -16.5, 37, -16.5, 31, -15.5, 31, -15.5, 19, -14.5, 18, -19.5, 11, -19.5, 6, -15.5, 0, -16.5, -1, -15.5, -4, -17.5, -7, -16.5, -16, -21.5, -20, -24.5, -26)
+uv = PackedVector2Array(857, 179, 856, 178, 856, 168, 857, 168, 857, 164, 860, 158, 867, 151, 877, 148, 877, 147, 885, 147, 885, 148, 889, 147, 888, 149, 892, 148, 891, 150, 895, 151, 902, 158, 902, 160, 904, 161, 906, 165, 907, 177, 906, 177, 905, 184, 896, 194, 893, 195, 894, 196, 893, 202, 887, 208, 887, 211, 889, 213, 889, 222, 882, 228, 878, 263, 875, 269, 868, 269, 867, 267, 863, 265, 864, 245, 865, 245, 865, 239, 866, 239, 866, 227, 867, 226, 862, 219, 862, 214, 866, 208, 865, 207, 866, 204, 864, 201, 865, 192, 860, 188, 857, 182)
+
+[node name="hand_l" type="Polygon2D" parent="."]
+position = Vector2(-61.5, 48.8182)
+texture = ExtResource("sheet")
+polygon = PackedVector2Array(-9.5, 31, -18.5, 28, -25.5, 20, -27.5, 13, -28.5, 13, -29.5, -8, -26.5, -12, -23.5, -13, -23.5, -15, -21.5, -14, -22.5, -15, -21.5, -17, -20.5, -16, -17.5, -17, -15.5, -20, -13.5, -20, -10.5, -24, -8.5, -24, -2.5, -30, 8.5, -31, 16.5, -27, 20.5, -22, 24.5, -20, 24.5, -18, 28.5, -14, 29.5, -7, 25.5, 0, 21.5, 17, 15.5, 26, 8.5, 27, 4.5, 25, 3.5, 19, 2.5, 19, 1.5, 28, -2.5, 31)
+uv = PackedVector2Array(675, 323, 666, 320, 659, 312, 657, 305, 656, 305, 655, 284, 658, 280, 661, 279, 661, 277, 663, 278, 662, 277, 663, 275, 664, 276, 667, 275, 669, 272, 671, 272, 674, 268, 676, 268, 682, 262, 693, 261, 701, 265, 705, 270, 709, 272, 709, 274, 713, 278, 714, 285, 710, 292, 706, 309, 700, 318, 693, 319, 689, 317, 688, 311, 687, 311, 686, 320, 682, 323)
+
+[node name="hand_r" type="Polygon2D" parent="."]
+position = Vector2(79.5, 52.3182)
+texture = ExtResource("sheet")
+polygon = PackedVector2Array(21.5, -11.5, 25.5, -7.5, 27.5, 3.5, 26.5, 3.5, 26.5, 10.5, 23.5, 15.5, 23.5, 18.5, 16.5, 26.5, 11.5, 27.5, 11.5, 28.5, 2.5, 28.5, -1.5, 25.5, -2.5, 22.5, -5.5, 22.5, -7.5, 24.5, -12.5, 24.5, -17.5, 20.5, -22.5, 1.5, -27.5, -5.5, -27.5, -12.5, -20.5, -21.5, -18.5, -21.5, -17.5, -23.5, -15.5, -23.5, -14.5, -25.5, -10.5, -27.5, -5.5, -28.5, -5.5, -27.5, -1.5, -27.5, 6.5, -23.5, 8.5, -20.5, 16.5, -16.5)
+uv = PackedVector2Array(881, 284, 885, 288, 887, 299, 886, 299, 886, 306, 883, 311, 883, 314, 876, 322, 871, 323, 871, 324, 862, 324, 858, 321, 857, 318, 854, 318, 852, 320, 847, 320, 842, 316, 837, 297, 832, 290, 832, 283, 839, 274, 841, 274, 842, 272, 844, 272, 845, 270, 849, 268, 854, 267, 854, 268, 858, 268, 866, 272, 868, 275, 876, 279)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("library")

@@ -53,7 +53,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_button_pressed() -> void:
 	if Settings.INPUT_MODE != "touch": return
 	selected.emit()
-	get_viewport().set_input_as_handled()
 
 func _on_area_2d_mouse_entered() -> void:
 	set_hovered(true)

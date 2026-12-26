@@ -30,7 +30,6 @@ static func generate_raw_positions() -> Array[Vector2i]:
 		for x: int in Config.max_board_size:
 			var val := noise.get_noise_2d(x * Config.tile_generation_noise_scale, y * Config.tile_generation_noise_scale)
 			val = (val + 1) / 2
-			# val should be boosted depending on how close it is to the center
 			var dist := Vector2(x, y).distance_to(Vector2.ONE * Config.max_board_size / 2)
 			var normalized_dist := dist / (Config.max_board_size * sqrt(2) / 2)
 			val = val * (1 - normalized_dist)

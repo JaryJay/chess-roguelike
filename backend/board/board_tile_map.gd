@@ -20,7 +20,7 @@ func set_tiles(tile_positions: Array[Vector2i]) -> void:
 		_tiles[y] = []
 		_tiles[y].resize(Config.max_board_size)
 		_tiles[y].fill(false)
-	
+
 	for tile_pos: Vector2i in tile_positions:
 		_tiles[tile_pos.y][tile_pos.x] = true
 		_cached_tile_count += 1

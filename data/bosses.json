@@ -1,0 +1,176 @@
+[
+	{
+		"id": "boss_01",
+		"name": "The Warden",
+		"avatar": "res://frontend/boss/warden_avatar.tscn",
+		"eval_randomness_override": 0.1,
+		"enemy_credits_multiplier": 1.2,
+		"dialogue": {
+			"game_start": [
+				"Halt. None pass while I hold the gate.",
+				"Another challenger. State your business, then fall.",
+				"I've guarded this board since before you learned to castle."
+			],
+			"game_win": [
+				"The gate holds. As always.",
+				"Turn back, and train harder.",
+				"You fought bravely. Not well, but bravely."
+			],
+			"game_lose": [
+				"The gate... is breached.",
+				"My watch ends. Yours begins.",
+				"Well struck. Go on, before I change my mind."
+			],
+			"game_draw": [
+				"Neither yields. So be it.",
+				"A standoff. I can stand here longer than you."
+			],
+			"player_in_check": [
+				"Check. Yield, trespasser.",
+				"Your king stands exposed.",
+				"Kneel."
+			],
+			"ai_in_check": [
+				"You strike at my liege?",
+				"Hah! My shield still holds.",
+				"A bold charge."
+			],
+			"player_loses_piece": [
+				"One intruder fewer.",
+				"Your line breaks.",
+				"To the dungeon with that one."
+			],
+			"ai_loses_piece": [
+				"A good soldier, lost.",
+				"You will answer for that.",
+				"Close ranks!"
+			],
+			"player_blunders": [
+				"You leave your gate wide open.",
+				"Did no one teach you to guard your flank?",
+				"An honorable foe would not make that so easy."
+			],
+			"ai_blunders": [
+				"My guard slipped.",
+				"This armor is heavy, you know.",
+				"A lapse. It will not happen twice."
+			]
+		}
+	},
+	{
+		"id": "boss_02",
+		"name": "The Moon Witch",
+		"avatar": "res://frontend/boss/moon_witch_avatar.tscn",
+		"eval_randomness_override": 0.05,
+		"enemy_credits_multiplier": 1.3,
+		"dialogue": {
+			"game_start": [
+				"The moon told me you'd come. It also told me how you lose.",
+				"Sit, sit. I've already seen how this ends.",
+				"Such pretty little pieces. May I keep them?"
+			],
+			"game_win": [
+				"Just as the moon foretold.",
+				"Sweet dreams, little king.",
+				"Into the cauldron with the lot of you."
+			],
+			"game_lose": [
+				"That... was not in the stars.",
+				"The moon lied to me!",
+				"Hmph. Even witches have off nights."
+			],
+			"game_draw": [
+				"The omens are cloudy tonight.",
+				"Neither of us wins? How very dull."
+			],
+			"player_in_check": [
+				"Feel that chill? That's check.",
+				"Run, little king.",
+				"I see you."
+			],
+			"ai_in_check": [
+				"Careful. I curse people for less.",
+				"Ooh, a clever one.",
+				"Shoo!"
+			],
+			"player_loses_piece": [
+				"Poof. Gone.",
+				"That one will make a lovely toad.",
+				"Another for my collection."
+			],
+			"ai_loses_piece": [
+				"I was fond of that one!",
+				"Seven years of bad luck for you.",
+				"You'll pay for that in newts."
+			],
+			"player_blunders": [
+				"Did my hex work already?",
+				"Oh, you poor dear. You didn't see it?",
+				"The stars are laughing at you."
+			],
+			"ai_blunders": [
+				"Wrong spell.",
+				"Ignore that. You saw nothing.",
+				"My crystal ball is smudged."
+			]
+		}
+	},
+	{
+		"id": "boss_03",
+		"name": "The Hollow King",
+		"avatar": "res://frontend/boss/hollow_king_avatar.tscn",
+		"eval_randomness_override": 0.0,
+		"enemy_credits_multiplier": 1.4,
+		"dialogue": {
+			"game_start": [
+				"Kneel. You stand before the last king who matters.",
+				"I have ruled this board for a thousand years. Most of them dead.",
+				"So. The little pretender has reached my throne."
+			],
+			"game_win": [
+				"Long live the king.",
+				"Join my court. You'll have plenty of time to practice.",
+				"Your crown will look fine among my others."
+			],
+			"game_lose": [
+				"My crown... take it, then.",
+				"At last... I may rest.",
+				"A thousand years, undone by you."
+			],
+			"game_draw": [
+				"A truce? I have eternity to break it.",
+				"Two kings, and neither falls."
+			],
+			"player_in_check": [
+				"Check. I remember how that feels.",
+				"Your reign ends soon.",
+				"The grave is patient. I am not."
+			],
+			"ai_in_check": [
+				"You dare? I have no heart to stop.",
+				"Treason.",
+				"I have died before. It did not take."
+			],
+			"player_loses_piece": [
+				"Another subject for my court.",
+				"Dust to dust.",
+				"They serve me now."
+			],
+			"ai_loses_piece": [
+				"It will rise again. Eventually.",
+				"Impudence!",
+				"That was my favorite bone."
+			],
+			"player_blunders": [
+				"Even my jester plays better.",
+				"You throw your army into the grave.",
+				"Hollow. Your plan is hollow."
+			],
+			"ai_blunders": [
+				"My skull is empty today.",
+				"A king does not err. You imagined it.",
+				"Centuries of rot take their toll."
+			]
+		}
+	}
+]

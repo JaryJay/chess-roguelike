@@ -6,6 +6,7 @@ class AIConfig:
 	var max_moves_to_consider: int
 
 static var max_board_size: int
+static var boss_max_board_size: int
 static var tile_generation_threshold: float
 static var tile_generation_noise_scale: float
 static var ai: AIConfig = AIConfig.new()
@@ -32,6 +33,7 @@ static func load_config() -> void:
 	
 	max_board_size = config["max_board_size"]
 	assert(max_board_size > 0, "Max board size must be a positive integer")
+	boss_max_board_size = config.get("boss_max_board_size", 12)
 	tile_generation_threshold = config["tile_generation_threshold"]
 	tile_generation_noise_scale = config["tile_generation_noise_scale"]
 	ai.max_moves_to_consider = config["ai"]["max_moves_to_consider"]

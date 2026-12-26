@@ -1,6 +1,9 @@
 class_name BoardNode extends Node2D
 
 signal game_over(game_result: Match.Result)
+signal move_performed(mover_team: Team, move: Move, board_after: Board)
+signal boss_checkmate_complete
+signal boss_intro_finished
 
 enum BoardNodeState {
 	NOT_INITIALIZED,
@@ -10,6 +13,7 @@ enum InputState {
 	NONE,
 	CHOOSING_PROMOTION,
 	DRAGGING,
+	INTRO,
 }
 
 const DRAG_THRESHOLD := 4.0
@@ -36,6 +40,9 @@ var _suppress_click_signals: bool = false
 var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
+var is_boss_fight: bool = false
+## Set while a panel covers the board
+var input_locked: bool = false
 
 func init_with_game_setup(game_setup: GameSetup) -> void:
 	assert(Config.loaded, "Config not loaded!")
@@ -45,20 +52,30 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 		init_randomly()
 		return
 
-	ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+	is_boss_fight = game_setup.is_boss_fight
 	_reset_board_state()
-	
-	# Generate board with tiles and pieces
-	if game_setup.classic_mode:
+
+	if game_setup.is_boss_fight:
+		var boss_data := Bosses.get_boss(game_setup.boss_index)
+		ai_thread2.init(ABSearchAIV5.new(boss_data.eval_randomness_override))
+		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
+		b = BossTilesGenerator.generate_boss_board()
+		b = PiecesGenerator.populate_board_with_player_types(b, game_setup.piece_types, boss_credits)
+	elif game_setup.classic_mode:
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
 		b = TilesGenerator.generate_classic_board()
 		b = PiecesGenerator.populate_classic_board(b)
 	else:
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+		# Generate board with tiles and pieces
 		var min_tiles := maxi(20, floori(game_setup.piece_types.size() * 2.25))
 		b = TilesGenerator.generate_board_with_tiles(min_tiles)
 		b = PiecesGenerator.populate_board_with_player_types(b, game_setup.piece_types, game_setup.enemy_credits)
 	
 	_create_board_ui()
 	state = BoardNodeState.INITIALIZED
+	if is_boss_fight:
+		_play_boss_intro()
 
 	# Trigger AI's first move
 	if ai_vs_ai_mode:
@@ -82,7 +99,8 @@ func init_randomly() -> void:
 func _input(event: InputEvent) -> void:
 	if ai_vs_ai_mode or state != BoardNodeState.INITIALIZED:
 		return
-	if input_state == InputState.CHOOSING_PROMOTION:
+	# Releases still go through, or the pointer that opened the picker stays "down"
+	if _is_input_blocked() and not event.is_released():
 		return
 	
 	if event is InputEventScreenTouch:
@@ -195,6 +213,11 @@ func _finish_drag(world_pos: Vector2) -> void:
 	_is_dragging = false
 	_drag_piece_node = null
 	
+	# A panel may have appeared, or the match ended, while the piece was held
+	if input_locked or b.is_match_over():
+		dragged_piece.end_drag(true)
+		return
+	
 	if b.team_to_move != player_team and Settings.premoving_enabled and _can_premove_to(dragged_piece, target_pos):
 		dragged_piece.end_drag(true)
 		_set_premove(dragged_piece, target_pos)
@@ -232,7 +255,13 @@ func _get_player_piece_at_world_pos(world_pos: Vector2) -> PieceNode:
 		return null
 	return piece_nodes.get_piece_node_by_pos(board_pos)
 
+func _is_input_blocked() -> bool:
+	return input_locked or input_state in [InputState.CHOOSING_PROMOTION, InputState.INTRO]
+
 func _on_piece_node_selected(piece_node: PieceNode) -> void:
+	if _is_input_blocked():
+		return # Leave the tap unhandled so it reaches whatever is drawn over the board
+	get_viewport().set_input_as_handled()
 	if _suppress_click_signals:
 		return
 	
@@ -251,12 +280,14 @@ func _on_piece_node_selected(piece_node: PieceNode) -> void:
 			return
 	
 	if _can_select(piece_node):
-		promotion_ui.hide()
 		_select_piece_node(piece_node)
 	else:
 		_select_piece_node(null)
 
 func _on_tile_node_selected(tile_node: TileNode) -> void:
+	if _is_input_blocked():
+		return # Leave the tap unhandled so it reaches whatever is drawn over the board
+	get_viewport().set_input_as_handled()
 	if _suppress_click_signals:
 		return
 	
@@ -273,7 +304,6 @@ func _on_tile_node_selected(tile_node: TileNode) -> void:
 			_set_premove(selected_piece_node, tile_node.pos())
 			return
 	
-	promotion_ui.hide()
 	_select_piece_node(null)
 
 func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:
@@ -347,21 +377,57 @@ func _on_game_over(game_result: Match.Result) -> void:
 	if game_result == Match.Result.WIN or game_result == Match.Result.LOSE:
 		var defeated_team: Team = b.team_to_move
 		var defeated_king_node: PieceNode = piece_nodes.get_king_node(defeated_team)
-		
-		var particles: OneShotParticles = load("res://frontend/vfx/capture_particles.tscn").instantiate()
-		particles.position = defeated_king_node.position
-		get_tree().root.add_child(particles)
 
-		for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
-			var distance := tile_node.pos().distance_to(defeated_king_node.piece().pos)
-			tile_node.animate_flash(1.2, 0.4, distance * 0.10)
-		
-		GameCamera.get_instance().shake(0.5, 3)
+		if is_boss_fight and game_result == Match.Result.WIN:
+			_play_boss_checkmate_animation(defeated_king_node)
+		else:
+			var particles: OneShotParticles = load("res://frontend/vfx/capture_particles.tscn").instantiate()
+			particles.position = defeated_king_node.position
+			get_tree().root.add_child(particles)
+
+			for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+				var distance := tile_node.pos().distance_to(defeated_king_node.piece().pos)
+				tile_node.animate_flash(1.2, 0.4, distance * 0.10)
+
+			GameCamera.get_instance().shake(0.5, 3)
 	else:
 		GameCamera.get_instance().shake(0.3, 2)
 
+func _play_boss_checkmate_animation(defeated_king_node: PieceNode) -> void:
+	var cam := GameCamera.get_instance()
+	var original_zoom := cam.zoom
+	var original_pos := cam.position
+	var king_world_pos := defeated_king_node.global_position
 
-func _on_ai_thread_move_found(move: Move) -> void:
+	# Zoom into the king over 0.6s
+	var zoom_tw := cam.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	zoom_tw.tween_property(cam, "zoom", original_zoom * 2.5, 0.6)
+	zoom_tw.parallel().tween_property(cam, "position", king_world_pos, 0.6)
+
+	# After zoom settles: topple the king then shake, then zoom back out
+	var tw := create_tween()
+	tw.tween_interval(0.7)
+	tw.tween_callback(func():
+		var topple := defeated_king_node.visual_pivot.create_tween()
+		topple.tween_property(defeated_king_node.visual_pivot, "rotation_degrees", 90.0, 0.4) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		topple.parallel().tween_property(defeated_king_node.visual_pivot, "modulate:a", 0.0, 0.5) \
+			.set_delay(0.2)
+	)
+	tw.tween_interval(0.5)
+	tw.tween_callback(func(): cam.shake(0.6, 6))
+	# Zoom back out
+	tw.tween_interval(0.3)
+	tw.tween_callback(func():
+		var zoom_back := cam.create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		zoom_back.tween_property(cam, "zoom", original_zoom, 0.5)
+		zoom_back.parallel().tween_property(cam, "position", original_pos, 0.5)
+	)
+	tw.tween_interval(0.6)
+	tw.tween_callback(boss_checkmate_complete.emit)
+
+
+func _on_ai_thread_move_found(move: Move, _evaluation: float = 0.0) -> void:
 	var from := move.from
 	var to := move.to
 	var from_node := piece_nodes.get_piece_node_by_pos(from)
@@ -607,6 +673,7 @@ func perform_move_action(move_action: MoveAction) -> void:
 	
 	var piece_node: PieceNode = piece_nodes.get_piece_node(move_action.piece_id)
 	var prev_team_to_move := b.team_to_move
+	var from := piece_node.piece().pos
 	var captured_piece_node: PieceNode = _resolve_captured_piece_node(move_action, piece_node)
 
 	# For castling, capture the rook's node and destination before the board
@@ -701,6 +768,9 @@ func perform_move_action(move_action: MoveAction) -> void:
 	if not _is_premove_still_valid():
 		_clear_premove()
 
+	var emitted_info := move_action.info | (Move.CAPTURE if captured_piece_node != null else 0)
+	move_performed.emit(prev_team_to_move, Move.new(from, move_action.to, emitted_info, move_action.promo_info), b)
+
 func start_ai_vs_ai() -> void:
 	ai_vs_ai_mode = true
 	ai_thread1.process_board(b)
@@ -734,15 +804,86 @@ func _reset_board_state() -> void:
 		tile_nodes.clear_premove_highlight()
 
 func _create_board_ui() -> void:
-	# Create UI elements
-	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles())
+	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
 	var pieces := b.piece_map.get_all_pieces()
 	for piece in pieces:
-		var piece_node := piece_nodes.spawn_piece(piece, true)
+		# The boss's army arrives in _play_boss_intro instead
+		var in_boss_army := is_boss_fight and piece.team == Team.ENEMY_AI
+		var piece_node := piece_nodes.spawn_piece(piece, not in_boss_army, is_boss_fight)
+		if in_boss_army:
+			piece_node.modulate.a = 0.0
 		assert(b.piece_map.has_piece(piece_node.piece().pos))
 		assert(b.piece_map.get_piece(piece_node.piece().pos) == piece_node.piece())
-	
 	assert(piece_nodes.get_all_piece_nodes().size() == pieces.size(), "Did not spawn all pieces")
+	_fit_camera_to_board()
+
+func _play_boss_intro() -> void:
+	input_state = InputState.INTRO
+	var army := piece_nodes.get_all_piece_nodes().filter(
+		func(p: PieceNode): return p.piece().team == Team.ENEMY_AI)
+	var king := piece_nodes.get_king_node(Team.ENEMY_AI)
+	army.erase(king)
+	army.sort_custom(func(a: PieceNode, c: PieceNode): return a.piece().pos.x < c.piece().pos.x)
+
+	var tw := create_tween()
+	tw.tween_interval(0.9) # The board has rippled in by now
+	for piece_node: PieceNode in army:
+		tw.tween_callback(_drop_piece.bind(piece_node, 1.0))
+		tw.tween_interval(minf(0.16, 1.2 / army.size()))
+	tw.tween_interval(0.35)
+	tw.tween_callback(_drop_piece.bind(king, 2.0))
+	tw.tween_interval(0.5)
+	tw.tween_callback(func():
+		input_state = InputState.NONE
+		boss_intro_finished.emit()
+	)
+
+func _drop_piece(piece_node: PieceNode, weight: float) -> void:
+	var landing := piece_node.calculate_target_position()
+	piece_node.position = landing + Vector2(0, -90) * weight
+	piece_node.modulate = Color.WHITE
+	piece_node.scale = Vector2(0.8, 1.35) * (0.7 + 0.3 * weight)
+	var tw := piece_node.create_tween()
+	tw.tween_property(piece_node, "position", landing, 0.12 + 0.08 * weight).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(_on_boss_piece_landed.bind(piece_node, weight))
+	tw.tween_property(piece_node, "scale", Vector2(1.3, 0.7), 0.06)
+	tw.tween_property(piece_node, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _on_boss_piece_landed(piece_node: PieceNode, weight: float) -> void:
+	var dust: Node2D = preload("res://frontend/vfx/dust_particles.tscn").instantiate()
+	add_child(dust)
+	dust.position = piece_node.position + Vector2(0, 8)
+	GameCamera.get_instance().shake(0.12 * weight, 0.7 * weight * weight)
+	var landed_on := piece_node.piece().pos
+	tile_nodes.get_tile_node(landed_on).animate_flash(1.3)
+	if weight > 1.0:
+		for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+			tile_node.animate_flash(1.2, 0.4, tile_node.pos().distance_to(landed_on) * 0.06)
+
+func _fit_camera_to_board() -> void:
+	var cam := GameCamera.get_instance()
+	if cam == null:
+		return
+	const TILE_PX := 16.0
+	const PADDING_PX := 100.0
+	# Boss fights keep both sides clear for the portrait while staying centered
+	var side_padding := 320.0 if is_boss_fight else PADDING_PX
+	var half := Config.max_board_size * 0.5
+	var min_world := Vector2(INF, INF)
+	var max_world := Vector2(-INF, -INF)
+	for tile in b.tile_map.get_all_tiles():
+		var wp := (Vector2(tile) - Vector2(half, half)) * TILE_PX - Vector2.ONE * TILE_PX * 0.5
+		min_world = min_world.min(wp)
+		max_world = max_world.max(wp + Vector2(TILE_PX, TILE_PX))
+	var board_size := max_world - min_world
+	var board_center := (min_world + max_world) * 0.5
+	var viewport_size := get_viewport_rect().size
+	var zoom_fit := minf(
+		(viewport_size.x - side_padding * 2.0) / board_size.x,
+		(viewport_size.y - PADDING_PX * 2.0) / board_size.y
+	)
+	cam.zoom = Vector2(zoom_fit, zoom_fit)
+	cam.position = board_center
 
 func _trigger_ai_move() -> void:
 	if b.team_to_move == Team.PLAYER:
