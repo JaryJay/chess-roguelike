@@ -123,8 +123,11 @@ func _on_pressed(screen_pos: Vector2) -> void:
 	_pointer_down = true
 	_pointer_start_pos = screen_pos
 	_is_dragging = false
+	var pressed_piece := _get_player_piece_at_world_pos(_screen_to_world(screen_pos))
 	_on_square_tapped(board_pos)
-	_press_piece_node = _get_player_piece_at_world_pos(_screen_to_world(screen_pos))
+	# Only a press that left its own piece selected can turn into a drag, never one that moved
+	# something or opened the promotion picker
+	_press_piece_node = pressed_piece if pressed_piece and pressed_piece == selected_piece_node else null
 
 func _on_released(screen_pos: Vector2) -> void:
 	if _is_dragging:
@@ -147,21 +150,13 @@ func _reset_pointer() -> void:
 		_try_execute_premove()
 
 func _handle_pointer_motion(screen_pos: Vector2) -> void:
-	if not _pointer_down:
-		return
-	
-	var drag_piece := selected_piece_node
-	if _press_piece_node and is_instance_valid(_press_piece_node) and not _press_piece_node.is_moving():
-		drag_piece = _press_piece_node
-	if not drag_piece or drag_piece.is_moving():
+	if not is_instance_valid(_press_piece_node) or _press_piece_node.is_moving():
 		return
 	
 	if not _is_dragging:
 		if screen_pos.distance_to(_pointer_start_pos) < DRAG_THRESHOLD:
 			return
-		if drag_piece != selected_piece_node:
-			_select_piece_node(drag_piece)
-		if not selected_piece_node:
+		if _press_piece_node != selected_piece_node:
 			return
 		_start_drag()
 	

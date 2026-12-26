@@ -71,6 +71,7 @@ text = "Settings"
 
 [node name="Modal" type="Control" parent="GameOverLayer"]
 visible = false
+mouse_filter = 2
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
