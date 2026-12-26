@@ -17,6 +17,8 @@ var saved_game_result: Match.Result
 var fight_number: int = 1
 var stats := RunStats.new()
 var _run_over: bool = false
+## True between a win or loss and whatever follows it, when conceding must not change the result
+var _result_pending: bool = false
 const BOSS_INTERVAL := 5
 const NUM_BOSSES := 3
 const WIN_DELAY := 0.6
@@ -64,12 +66,14 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 	saved_game_result = game_result
 	match game_result:
 		Match.Result.WIN:
+			_result_pending = true
 			stats.fights_won += 1
 			# Boss fights move on once the checkmate animation is over
 			if not game_setup.is_boss_fight:
 				_after(WIN_DELAY, _advance_after_win)
 			return
 		Match.Result.LOSE:
+			_result_pending = true
 			var subtitle := "Checkmated on fight %d" % fight_number
 			if game_setup.is_boss_fight:
 				subtitle = "%s stopped you on fight %d" % [Bosses.get_boss(game_setup.boss_index).name, fight_number]
@@ -100,6 +104,7 @@ func _after(delay: float, action: Callable) -> void:
 	)
 
 func _advance_after_win() -> void:
+	_result_pending = false
 	_clear_board()
 	fight_number += 1
 	game_setup.enemy_credits += game_setup.difficulty.enemy_credit_increment
@@ -153,12 +158,18 @@ func _update_board_lock() -> void:
 
 func _on_concede_button_pressed() -> void:
 	settings_rect.hide()
+	if _result_pending:
+		_update_board_lock()
+		return
 	_end_run("Run over", "Conceded on fight %d" % fight_number)
 
 func _on_reward_select_ui_finished() -> void:
 	recreate_board()
 
 func recreate_board() -> void:
+	# A reward still animating when the run was conceded ends up here
+	if _run_over:
+		return
 	_apply_boss_setup_if_needed()
 	board = load("res://frontend/board/board_node.tscn").instantiate()
 	add_child(board)

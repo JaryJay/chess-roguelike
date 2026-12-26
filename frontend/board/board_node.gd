@@ -213,6 +213,11 @@ func _finish_drag(world_pos: Vector2) -> void:
 	_is_dragging = false
 	_drag_piece_node = null
 	
+	# A panel may have appeared, or the match ended, while the piece was held
+	if input_locked or b.is_match_over():
+		dragged_piece.end_drag(true)
+		return
+	
 	if b.team_to_move != player_team and Settings.premoving_enabled and _can_premove_to(dragged_piece, target_pos):
 		dragged_piece.end_drag(true)
 		_set_premove(dragged_piece, target_pos)
