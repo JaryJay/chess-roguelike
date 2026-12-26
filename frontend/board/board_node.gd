@@ -93,7 +93,8 @@ func init_randomly() -> void:
 func _input(event: InputEvent) -> void:
 	if ai_vs_ai_mode or state != BoardNodeState.INITIALIZED:
 		return
-	if input_state == InputState.CHOOSING_PROMOTION:
+	# Releases still go through, or the pointer that opened the picker stays "down"
+	if input_state == InputState.CHOOSING_PROMOTION and not event.is_released():
 		return
 	
 	if event is InputEventScreenTouch:
@@ -244,6 +245,9 @@ func _get_player_piece_at_world_pos(world_pos: Vector2) -> PieceNode:
 	return piece_nodes.get_piece_node_by_pos(board_pos)
 
 func _on_piece_node_selected(piece_node: PieceNode) -> void:
+	if input_state == InputState.CHOOSING_PROMOTION:
+		return # Leave the tap unhandled so it reaches the picker
+	get_viewport().set_input_as_handled()
 	if _suppress_click_signals:
 		return
 	
@@ -262,12 +266,14 @@ func _on_piece_node_selected(piece_node: PieceNode) -> void:
 			return
 	
 	if _can_select(piece_node):
-		promotion_ui.hide()
 		_select_piece_node(piece_node)
 	else:
 		_select_piece_node(null)
 
 func _on_tile_node_selected(tile_node: TileNode) -> void:
+	if input_state == InputState.CHOOSING_PROMOTION:
+		return # Leave the tap unhandled so it reaches the picker
+	get_viewport().set_input_as_handled()
 	if _suppress_click_signals:
 		return
 	
@@ -284,7 +290,6 @@ func _on_tile_node_selected(tile_node: TileNode) -> void:
 			_set_premove(selected_piece_node, tile_node.pos())
 			return
 	
-	promotion_ui.hide()
 	_select_piece_node(null)
 
 func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:

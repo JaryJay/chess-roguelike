@@ -80,7 +80,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("primary") && is_hovered:
 		selected.emit()
-		get_viewport().set_input_as_handled()
 	elif event.is_action_released("primary"):
 		is_selected = false
 
@@ -88,7 +87,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_button_pressed() -> void:
 	if Settings.INPUT_MODE != "touch": return
 	selected.emit()
-	get_viewport().set_input_as_handled()
 
 func _on_area_2d_mouse_entered() -> void:
 	if Settings.INPUT_MODE != "mouse_and_keyboard": return
