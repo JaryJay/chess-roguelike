@@ -1,7 +1,5 @@
 class_name TileNodes extends Node2D
 
-signal tile_node_selected(tile_node: TileNode)
-
 const tile_node_scene := preload("res://frontend/tile/tile_node.tscn")
 
 var _tile_nodes: Array[Array]
@@ -37,7 +35,6 @@ func create_tile_nodes(tile_positions: Array[Vector2i], ripple: bool = false) ->
 		var tile_node: TileNode = tile_node_scene.instantiate()
 		add_child(tile_node)
 		tile_node.init(tile_pos)
-		tile_node.selected.connect(_on_tile_node_selected.bind(tile_node))
 		_tile_nodes[tile_pos.y][tile_pos.x] = tile_node
 		_cached_tile_count += 1
 
@@ -113,6 +110,3 @@ func has_tile_node(coord: Vector2i) -> bool:
 
 func num_tile_nodes() -> int:
 	return _cached_tile_count
-
-func _on_tile_node_selected(tile_node: TileNode) -> void:
-	tile_node_selected.emit(tile_node)

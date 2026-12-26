@@ -1,10 +1,10 @@
 class_name Game extends Node2D
 
 @onready var board: BoardNode = $BoardNode
-@onready var game_over_label: Label = $GameOverLayer/Rect/H/Label
-@onready var game_over_rect: Control = $GameOverLayer/Rect
-@onready var settings_rect: Control = $SettingsLayer/Rect
-@onready var premoving_checkbox: CheckButton = $SettingsLayer/Rect/H/PremovingCheckBox
+@onready var game_over_label: Label = $GameOverLayer/Modal/Rect/H/Label
+@onready var game_over_rect: Control = $GameOverLayer/Modal
+@onready var settings_rect: Control = $SettingsLayer/Modal
+@onready var premoving_checkbox: CheckButton = $SettingsLayer/Modal/Rect/H/PremovingCheckBox
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
 @onready var ui_layer: CanvasLayer = $UILayer
@@ -127,7 +127,7 @@ func _show_game_over_ui() -> void:
 	var tw := create_tween()
 	tw.tween_interval(0.05)
 	tw.tween_callback(game_over_rect.show)
-	tw.tween_callback(_update_board_lock)
+	tw.tween_callback(_cancel_board_pointer)
 	tw.tween_interval(0.4)
 	tw.tween_property(game_over_rect, "modulate:a", 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
 
@@ -151,15 +151,13 @@ func _clear_board() -> void:
 	settings_rect.hide()
 	boss_face_node.hide()
 
-# The board's touch buttons take taps through any panel drawn over them
-func _update_board_lock() -> void:
+func _cancel_board_pointer() -> void:
 	if is_instance_valid(board):
-		board.input_locked = settings_rect.visible or game_over_rect.visible
+		board.cancel_pointer()
 
 func _on_concede_button_pressed() -> void:
 	settings_rect.hide()
 	if _result_pending:
-		_update_board_lock()
 		return
 	_end_run("Run over", "Conceded on fight %d" % fight_number)
 
@@ -191,7 +189,7 @@ func _on_quit_button_pressed() -> void:
 
 func _open_settings() -> void:
 	settings_rect.show()
-	_update_board_lock()
+	_cancel_board_pointer()
 	settings_rect.modulate.a = 0.0
 	var tw := create_tween()
 	tw.tween_property(settings_rect, "modulate:a", 1.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
@@ -200,7 +198,6 @@ func _close_settings() -> void:
 	var tw := create_tween()
 	tw.tween_property(settings_rect, "modulate:a", 0.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
 	tw.tween_callback(settings_rect.hide)
-	tw.tween_callback(_update_board_lock)
 
 func _on_settings_button_pressed() -> void:
 	_open_settings()
