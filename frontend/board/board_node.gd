@@ -45,7 +45,7 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 		init_randomly()
 		return
 
-	ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+	ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
 	_reset_board_state()
 	
 	# Generate board with tiles and pieces

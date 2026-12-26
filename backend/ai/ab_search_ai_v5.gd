@@ -5,6 +5,8 @@ const MAX_DEPTH := 20
 ## better piece positions
 const CAPTURE_MARGIN := 1.0
 
+## How many board states to search per move
+var max_states: int
 var eval_randomness: float
 var strength_estimation_randomness: float
 
@@ -13,7 +15,8 @@ var _deadline_ms: int
 ## Maps position hashes to the best move found by the previous, shallower search
 var _best_moves: Dictionary[int, Move] = {}
 
-func _init(_eval_randomness: float = 0, _strength_randomness: float = 0) -> void:
+func _init(_max_states: int = 1000, _eval_randomness: float = 0, _strength_randomness: float = 0) -> void:
+	max_states = _max_states
 	eval_randomness = _eval_randomness
 	strength_estimation_randomness = _strength_randomness
 
@@ -39,7 +42,7 @@ func get_move(board: Board) -> Move:
 	return best_move
 
 func _is_out_of_budget() -> bool:
-	return _states_searched >= Config.ai.max_states or Time.get_ticks_msec() >= _deadline_ms
+	return _states_searched >= max_states or Time.get_ticks_msec() >= _deadline_ms
 
 ## If the budget runs out, returns the best result so far, or null if there is none
 func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Result:
