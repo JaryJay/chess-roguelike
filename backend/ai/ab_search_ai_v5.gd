@@ -12,6 +12,7 @@ var strength_estimation_randomness: float
 
 var _states_searched: int
 var _deadline_ms: int
+var _is_first_pass: bool
 ## Maps position hashes to the best move found by the previous, shallower search
 var _best_moves: Dictionary[int, Move] = {}
 
@@ -32,6 +33,7 @@ func get_move(board: Board) -> Move:
 	
 	var best_move: Move = moves[0]
 	for depth in range(1, MAX_DEPTH + 1):
+		_is_first_pass = depth == 1
 		var result := _get_best_result(board, depth, -INF, INF)
 		# A partial result is safe to use, since the previous best move is
 		# searched first
@@ -42,6 +44,9 @@ func get_move(board: Board) -> Move:
 	return best_move
 
 func _is_out_of_budget() -> bool:
+	# Always finish the first pass, so that every considered move gets a score
+	if _is_first_pass:
+		return false
 	return _states_searched >= max_states or Time.get_ticks_msec() >= _deadline_ms
 
 ## If the budget runs out, returns the best result so far, or null if there is none
