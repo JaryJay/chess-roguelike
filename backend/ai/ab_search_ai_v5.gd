@@ -34,7 +34,7 @@ func get_move(board: Board) -> Move:
 	var best_move: Move = moves[0]
 	for depth in range(1, MAX_DEPTH + 1):
 		_is_first_pass = depth == 1
-		var result := _get_best_result(board, depth, -INF, INF)
+		var result := _get_best_result(board, depth, -INF, INF, true)
 		# A partial result is safe to use, since the previous best move is
 		# searched first
 		if result:
@@ -50,7 +50,7 @@ func _is_out_of_budget() -> bool:
 	return _states_searched >= max_states or Time.get_ticks_msec() >= _deadline_ms
 
 ## If the budget runs out, returns the best result so far, or null if there is none
-func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Result:
+func _get_best_result(board: Board, depth: int, alpha: float, beta: float, is_root := false) -> Result:
 	_states_searched += 1
 	if board.is_match_over():
 		return Result.new(evaluate(board), null)
@@ -66,7 +66,9 @@ func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Re
 	if _best_moves.has(position_hash):
 		_move_to_front(moves, _best_moves[position_hash])
 	
-	moves = moves.slice(0, Config.ai.max_moves_to_consider)
+	# Never overlook one of the AI's own options
+	if not is_root:
+		moves = moves.slice(0, Config.ai.max_moves_to_consider)
 	
 	var is_player: bool = board.team_to_move == Team.PLAYER
 	var best_result: Result = null
