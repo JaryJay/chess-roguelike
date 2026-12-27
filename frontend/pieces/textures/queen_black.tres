@@ -5,5 +5,5 @@ load_path = "res://.godot/imported/pieces_sprite_sheet.png-b320056e40fecbe295f2b
 
 [resource]
 atlas = SubResource("CompressedTexture2D_b4jrf")
-region = Rect2(458, 330, 119, 136)
-margin = Rect2(0, 18, 0, 18)
+region = Rect2(1176, 882, 275, 303)
+margin = Rect2(0, 93, 0, 93)

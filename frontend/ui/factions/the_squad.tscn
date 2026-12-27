@@ -8,7 +8,8 @@
 [node name="Pawn" type="Sprite2D" parent="." unique_id=1713374327]
 self_modulate = Color(0.588235, 0.588235, 0.588235, 1)
 position = Vector2(-72, -208)
-scale = Vector2(3, 3)
+texture_filter = 4
+scale = Vector2(1.171875, 1.171875)
 texture = ExtResource("1_avqds")
 region_rect = Rect2(48, 40, 13, 16)
 script = ExtResource("2_1t6w6")
@@ -17,7 +18,8 @@ metadata/_custom_type_script = "uid://fw7gwivhmbco"
 
 [node name="Pawn2" type="Sprite2D" parent="." unique_id=1620529693]
 position = Vector2(72, -192)
-scale = Vector2(3, 3)
+texture_filter = 4
+scale = Vector2(1.171875, 1.171875)
 texture = ExtResource("1_avqds")
 region_rect = Rect2(48, 40, 13, 16)
 script = ExtResource("2_1t6w6")

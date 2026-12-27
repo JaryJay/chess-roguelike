@@ -19,6 +19,7 @@ static func create(_piece_type: Piece.Type, icon_size: Vector2) -> PieceIcon:
 	var icon := PieceIcon.new()
 	icon.piece_type = _piece_type
 	icon.texture = texture_for(_piece_type)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.custom_minimum_size = icon_size
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
