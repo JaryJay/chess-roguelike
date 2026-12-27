@@ -1,7 +1,5 @@
 class_name TileNode extends Node2D
 
-signal selected
-
 const LIGHT_COLOR := Color("c7c5c3")
 const DARK_COLOR := Color("2f3350")
 
@@ -9,8 +7,6 @@ var _pos: Vector2i
 var _base_square_color: Color
 var _is_drag_hovered: bool = false
 var _is_premove_highlighted: bool = false
-var is_hovered: bool = false
-var is_pressed: bool = false
 var is_selected: bool = false
 #var show_dot: bool = false
 
@@ -40,32 +36,8 @@ func animate_flash(intensity: float = 1.2, duration: float = 0.4, delay: float =
 	tw.tween_property(self, "modulate", Color(intensity, intensity, intensity, 1), duration * 0.5)
 	tw.tween_property(self, "modulate", Color.WHITE, duration * 0.5)
 
-# This only works for mouse_and_keyboard
-func _unhandled_input(event: InputEvent) -> void:
-	if Settings.INPUT_MODE != "mouse_and_keyboard": return
-	
-	if event.is_action_pressed("primary") && is_hovered:
-		selected.emit()
-	elif event.is_action_released("primary"):
-		is_pressed = false
-
-# This only works for touch
-func _on_button_pressed() -> void:
-	if Settings.INPUT_MODE != "touch": return
-	selected.emit()
-	get_viewport().set_input_as_handled()
-
-func _on_area_2d_mouse_entered() -> void:
-	set_hovered(true)
-
-func _on_area_2d_mouse_exited() -> void:
-	set_hovered(false)
-
 func pos() -> Vector2i:
 	return _pos
-
-func set_hovered(new_hovered: bool) -> void:
-	is_hovered = new_hovered
 
 func set_selected(new_selected: bool) -> void:
 	is_selected = new_selected

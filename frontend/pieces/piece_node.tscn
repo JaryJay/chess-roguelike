@@ -3,12 +3,6 @@
 [ext_resource type="Script" uid="uid://608wmmxqw80c" path="res://frontend/pieces/piece_node.gd" id="1_flxqp"]
 [ext_resource type="Script" uid="uid://fw7gwivhmbco" path="res://frontend/pieces/piece_sprite_2d.gd" id="2_2n7nr"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_25au2"]
-size = Vector2(16, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_q5l1u"]
-size = Vector2(16, 16)
-
 [node name="PieceNode" type="Node2D" unique_id=1333541789 groups=["piece_nodes"]]
 script = ExtResource("1_flxqp")
 
@@ -20,17 +14,3 @@ position = Vector2(0, -5)
 scale = Vector2(0.15, 0.15)
 script = ExtResource("2_2n7nr")
 metadata/_custom_type_script = "uid://fw7gwivhmbco"
-
-[node name="Area2D" type="Area2D" parent="." unique_id=1761541108]
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=533108907]
-shape = SubResource("RectangleShape2D_25au2")
-debug_color = Color(0, 0.6, 0.701961, 0.211765)
-
-[node name="Button" type="TouchScreenButton" parent="." unique_id=2114905748]
-shape = SubResource("RectangleShape2D_q5l1u")
-
-[connection signal="mouse_entered" from="Area2D" to="." method="_on_area_2d_mouse_entered"]
-[connection signal="mouse_exited" from="Area2D" to="." method="_on_area_2d_mouse_exited"]
-[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

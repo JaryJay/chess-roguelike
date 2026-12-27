@@ -39,6 +39,7 @@ func get_move(board: Board) -> Move:
 		# searched first
 		if result:
 			best_move = result.move
+			last_evaluation = result.evaluation
 		if _is_out_of_budget() or is_inf(result.evaluation):
 			break
 	return best_move
@@ -276,10 +277,10 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 				break
 			forward_pos += forward_dir
 			distance_from_end += 1
-		var position_multiplier := 0.02 if is_blocked else 0.3
+		var position_multiplier := 0.16 if is_blocked else 2.4
 		var end_game_multiplier := 0.4 if is_early_game else 2.0 if only_king_left else 0.8
 		var blocked_multiplier := 0.2 if is_blocked else 1.0
-		var position_bonus := maxf(0, (8 - distance_from_end) * position_multiplier * end_game_multiplier * blocked_multiplier)
+		var position_bonus := _get_closeness(distance_from_end) * position_multiplier * end_game_multiplier * blocked_multiplier
 		worth += position_bonus
 	elif piece.type == Piece.Type.BEROLINA:
 		# Berolinas move diagonally, so a piece directly in front doesn't block
@@ -291,7 +292,7 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 			forward_pos += forward_dir
 			distance_from_end += 1
 		var end_game_multiplier := 0.4 if is_early_game else 2.0 if only_king_left else 0.8
-		worth += maxf(0, (8 - distance_from_end) * 0.3 * end_game_multiplier)
+		worth += _get_closeness(distance_from_end) * 2.4 * end_game_multiplier
 	elif piece.type == Piece.Type.KNIGHT: # Incentivize knights and bishops to have more places to move
 		var available_moves := piece.get_available_moves(board)
 		# Note that this includes illegal moves, which is intended -- we just want there to be lots of possible squares for the piece to go to
@@ -306,15 +307,19 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 		var distance := piece.pos.distance_to(enemy_king.pos)
 		var proximity_bonus: float
 		if piece.type == Piece.Type.KING:
-			proximity_bonus = maxf(8 - distance, 0) * 0.08
+			proximity_bonus = _get_closeness(distance) * 0.64
 		else:
-			proximity_bonus = maxf(8 - distance, 0) * 0.01
+			proximity_bonus = _get_closeness(distance) * 0.08
 		worth += proximity_bonus
 	
 	var piece_existence_bonus := 0.05
 	worth += piece_existence_bonus
 	
 	return worth
+
+## 1 when the distance is zero, down to 0 at a full board length away
+func _get_closeness(distance: float) -> float:
+	return maxf(0, 1 - distance / Config.max_board_size)
 
 func calculate_king_mobility_penalty(board: Board, team: Team) -> float:
 	var team_pieces := board.piece_map.get_team_pieces(team)

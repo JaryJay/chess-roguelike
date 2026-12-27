@@ -1,19 +1,16 @@
 class_name PieceNodes extends Node2D
 
-signal piece_node_selected(piece_node: PieceNode)
-
 ## Dictionary from int to PieceNode
 var _piece_nodes: Dictionary[int, PieceNode] = {}
 ## Dictionary from Team to PieceNode
 var _cached_king_positions: Dictionary[Team, PieceNode] = {}
 
-func spawn_piece(piece: Piece, animate: bool = false) -> PieceNode:
+func spawn_piece(piece: Piece, animate: bool = false, ripple: bool = false) -> PieceNode:
 	var piece_node := create_piece_node(piece)
 	piece_node.gen_id()
 	piece_node.name = "PN_%s_%s_%d" % [Piece.type_to_string(piece.type), piece.team, piece_node.id()]
 	assert(!has_piece_node(piece_node.id()))
 	add_child(piece_node)
-	piece_node.selected.connect(_on_piece_node_selected.bind(piece_node))
 	var target_position := piece_node.calculate_target_position()
 	piece_node.position = target_position
 	_piece_nodes[piece_node.id()] = piece_node
@@ -25,7 +22,8 @@ func spawn_piece(piece: Piece, animate: bool = false) -> PieceNode:
 		piece_node.rotation = randf_range(-0.4, 0.4)
 		var tw := piece_node.create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
 		var n := piece.pos.x + piece.pos.y
-		tw.tween_interval(pow(n / 14.0, 3) * 0.8 + n * 0.05 + 0.15)
+		var delay := TileNodes.ripple_delay(piece.pos) if ripple else pow(n / 14.0, 3) * 0.8 + n * 0.05
+		tw.tween_interval(delay + 0.15)
 		tw.chain().tween_property(piece_node, "scale", Vector2.ONE, 0.2)
 		tw.tween_property(piece_node, "modulate", Color.WHITE, 0.1)
 		tw.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BOUNCE)
@@ -72,9 +70,6 @@ func get_all_piece_nodes() -> Array[PieceNode]:
 	var piece_nodes: Array[PieceNode] = []
 	piece_nodes.append_array(get_tree().get_nodes_in_group("piece_nodes"))
 	return piece_nodes
-
-func _on_piece_node_selected(piece_node: PieceNode) -> void:
-	piece_node_selected.emit(piece_node)
 
 const piece_node_scene := preload("res://frontend/pieces/piece_node.tscn")
 

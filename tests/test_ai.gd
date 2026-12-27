@@ -397,7 +397,7 @@ K.......
 	print("En passant no-double-push passed")
 
 func _create_ai() -> AbstractAI:
-	return ABSearchAIV5.new(1000, 1.0)
+	return ABSearchAIV5.new()
 
 # Takes a string grid representation of a chess board and returns a Board object
 # Example input:

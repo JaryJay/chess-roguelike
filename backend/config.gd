@@ -32,7 +32,7 @@ static func load_config() -> void:
 	var config := json.data as Dictionary
 	
 	max_board_size = config["max_board_size"]
-	assert(max_board_size > 0, "Max board size must be a positive integer")
+	assert(max_board_size >= 8 and max_board_size <= 16, "Max board size must fit a classic board, and Board.hash() supports up to 16")
 	tile_generation_threshold = config["tile_generation_threshold"]
 	tile_generation_noise_scale = config["tile_generation_noise_scale"]
 	ai.max_moves_to_consider = config["ai"]["max_moves_to_consider"]
