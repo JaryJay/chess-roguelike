@@ -26,6 +26,7 @@ func run_tests() -> void:
 	test_obvious_recapture()
 	test_react_to_forced_checkmate()
 	test_sees_recapture_past_last_depth()
+	test_sees_mating_capture_past_last_depth()
 	test_finishes_first_pass_without_budget()
 	test_lots_of_pieces()
 	test_en_passant_capture()
@@ -229,6 +230,23 @@ func test_sees_recapture_past_last_depth() -> void:
 	var move := ai._get_best_result(b, 1, -INF, INF).move
 	assert(move.to != Vector2i(3,2), "The queen should not take a defended pawn")
 	print("Sees recapture past last depth passed")
+
+func test_sees_mating_capture_past_last_depth() -> void:
+	var b := create_board_from_grid("""
+rnbqkbnr
+pppp.ppp
+........
+.......Q
+..B.....
+........
+PPPP.PPP
+RNB.K.NR
+""")
+	b.team_to_move = Team.PLAYER
+	var ai := ABSearchAIV5.new()
+	ai._deadline_ms = Time.get_ticks_msec() + 5000
+	assert(ai._get_best_result(b, 0, -INF, INF).evaluation == INF, "Qxf7 is checkmate")
+	print("Sees mating capture past last depth passed")
 
 func test_finishes_first_pass_without_budget() -> void:
 	var b := create_board_from_grid("""

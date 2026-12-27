@@ -108,7 +108,8 @@ func _search_captures(board: Board, alpha: float, beta: float) -> float:
 	var captures := board.get_available_captures()
 	_sort_captures(captures, board)
 	for move in captures:
-		if not move.is_promotion():
+		# Checks are never skipped, since they could be checkmate
+		if not move.is_promotion() and not move.is_check():
 			# Skip captures that are too small to change the result
 			var max_gain := _get_captured_worth(move, board) + CAPTURE_MARGIN
 			if (current_evaluation + max_gain <= alpha) if is_player else (current_evaluation - max_gain >= beta):
