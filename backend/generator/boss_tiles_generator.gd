@@ -1,12 +1,13 @@
 class_name BossTilesGenerator
 
 static func generate_boss_board(retries: int = 10) -> Board:
-	var size := Config.boss_max_board_size
-	var half := size / 2
+	var size := Config.max_board_size
+	# Rounded up so that odd sizes include the middle row and column
+	var half := (size + 1) / 2
 	var min_tiles := 40
 
 	for _retry in retries:
-		var quadrant := _generate_quadrant(half)
+		var quadrant := _generate_quadrant(half, size)
 		var full := _reflect_quadrant(quadrant, size)
 		var pruned := TilesGenerator.prune_positions(full)
 
@@ -20,7 +21,7 @@ static func generate_boss_board(retries: int = 10) -> Board:
 	push_error("BossTilesGenerator: failed after %d retries" % retries)
 	return Board.new()
 
-static func _generate_quadrant(half: int) -> Array[Vector2i]:
+static func _generate_quadrant(half: int, size: int) -> Array[Vector2i]:
 	var noise := FastNoiseLite.new()
 	noise.seed = randi()
 	noise.offset = Vector3(0.5, 0.5, 0.5)
@@ -29,9 +30,9 @@ static func _generate_quadrant(half: int) -> Array[Vector2i]:
 	var scale := Config.tile_generation_noise_scale
 	var threshold := Config.tile_generation_threshold
 
-	# The board center sits at the quadrant's bottom-right corner (half-0.5, half-0.5).
+	# The board center sits at the quadrant's bottom-right corner.
 	# Suppress tiles far from center so the board forms an organic blob, not a filled rectangle.
-	var center := Vector2(half - 0.5, half - 0.5)
+	var center := Vector2.ONE * (size - 1) * 0.5
 	var max_dist := center.length()
 
 	for y in half:

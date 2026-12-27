@@ -53,16 +53,16 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 
 	if game_setup.is_boss_fight:
 		var boss_data := Bosses.get_boss(game_setup.boss_index)
-		ai_thread2.init(ABSearchAIV5.new(boss_data.eval_randomness_override))
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, boss_data.eval_randomness_override))
 		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
 		b = BossTilesGenerator.generate_boss_board()
 		b = PiecesGenerator.populate_board_with_player_types(b, game_setup.piece_types, boss_credits)
 	elif game_setup.classic_mode:
-		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
 		b = TilesGenerator.generate_classic_board()
 		b = PiecesGenerator.populate_classic_board(b)
 	else:
-		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
 		# Generate board with tiles and pieces
 		var min_tiles := maxi(20, floori(game_setup.piece_types.size() * 2.25))
 		b = TilesGenerator.generate_board_with_tiles(min_tiles)
