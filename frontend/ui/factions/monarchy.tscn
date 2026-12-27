@@ -9,7 +9,8 @@
 [node name="Queen" type="Sprite2D" parent="." unique_id=1106870532]
 self_modulate = Color(0.589096, 0.589096, 0.589096, 1)
 position = Vector2(88, -208)
-scale = Vector2(3, 3)
+texture_filter = 4
+scale = Vector2(1.171875, 1.171875)
 texture = ExtResource("1_jqifa")
 region_rect = Rect2(48, 83, 13, 21)
 script = ExtResource("2_iaho2")
@@ -18,7 +19,8 @@ metadata/_custom_type_script = "uid://fw7gwivhmbco"
 
 [node name="King" type="Sprite2D" parent="." unique_id=2132324098]
 position = Vector2(-72, -192)
-scale = Vector2(3, 3)
+texture_filter = 4
+scale = Vector2(1.171875, 1.171875)
 texture = ExtResource("4_jqifa")
 region_rect = Rect2(78, 81, 13, 23)
 script = ExtResource("2_iaho2")

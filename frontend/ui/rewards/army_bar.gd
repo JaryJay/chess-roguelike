@@ -2,8 +2,8 @@ class_name ArmyBar extends Node2D
 
 signal piece_pressed(piece: PieceSprite)
 
-const PIECE_SCALE := 0.7
-const ROW_HEIGHT := 137.0 * PIECE_SCALE
+const PIECE_SCALE := 0.2734375
+const ROW_HEIGHT := 303.0 * PIECE_SCALE
 const SPACING := 72.0
 
 var max_width: float = 1000.0:

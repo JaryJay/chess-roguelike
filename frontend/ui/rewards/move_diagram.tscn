@@ -6,9 +6,10 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_knight"]
 atlas = ExtResource("3_sheet")
-region = Rect2(337, 204, 86, 116)
+region = Rect2(867, 527, 212, 289)
 
 [node name="MoveDiagram" type="Control"]
+texture_filter = 4
 custom_minimum_size = Vector2(400, 400)
 layout_mode = 3
 anchors_preset = 0

@@ -49,6 +49,7 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="Swatch" type="TextureRect" parent="Margin/V/Legend/PlaceholderRow"]
+texture_filter = 4
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 texture = ExtResource("3_dot")

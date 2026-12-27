@@ -11,6 +11,7 @@ script = ExtResource("1_flxqp")
 [node name="PieceSprite2D" type="Sprite2D" parent="VisualPivot" unique_id=1961702264]
 editor_description = "This is the node that piece sprites will replace."
 position = Vector2(0, -5)
-scale = Vector2(0.15, 0.15)
+texture_filter = 4
+scale = Vector2(0.05859375, 0.05859375)
 script = ExtResource("2_2n7nr")
 metadata/_custom_type_script = "uid://fw7gwivhmbco"

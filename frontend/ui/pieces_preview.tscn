@@ -12,6 +12,7 @@ theme_override_constants/h_separation = -24
 script = ExtResource("1_kcvj6")
 
 [node name="PieceTextureRectTemplate" type="TextureRect" parent="."]
+texture_filter = 4
 visible = false
 custom_minimum_size = Vector2(100, 128)
 layout_mode = 2

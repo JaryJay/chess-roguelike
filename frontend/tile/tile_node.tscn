@@ -13,10 +13,11 @@ polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
 [node name="Dot" type="Sprite2D" parent="." unique_id=1813078515]
 visible = false
 z_index = 2
-scale = Vector2(0.1, 0.1)
+texture_filter = 4
+scale = Vector2(0.0390625, 0.0390625)
 texture = ExtResource("2_qlk8e")
 region_enabled = true
-region_rect = Rect2(215, 44, 64, 73)
+region_rect = Rect2(547, 110, 171, 194)
 
 [node name="Label" type="Label" parent="." unique_id=1086754764]
 visible = false

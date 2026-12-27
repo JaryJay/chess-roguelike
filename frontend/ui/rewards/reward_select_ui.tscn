@@ -102,52 +102,59 @@ script = ExtResource("2_army")
 
 [node name="Queen" type="Sprite2D" parent="Root/ArmyBar"]
 position = Vector2(-216, 0)
-scale = Vector2(0.7, 0.7)
+texture_filter = 4
+scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(333, 329, 120, 137)
+region_rect = Rect2(856, 882, 275, 303)
 
 [node name="Rook" type="Sprite2D" parent="Root/ArmyBar"]
-position = Vector2(-144, 8.4)
-scale = Vector2(0.7, 0.7)
+position = Vector2(-144, 3.55)
+texture_filter = 4
+scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(553, 60, 86, 113)
+region_rect = Rect2(1419, 161, 211, 277)
 
 [node name="Bishop" type="Sprite2D" parent="Root/ArmyBar"]
-position = Vector2(-72, 8.4)
-scale = Vector2(0.7, 0.7)
+position = Vector2(-72, 3.14)
+texture_filter = 4
+scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(583, 204, 74, 113)
+region_rect = Rect2(1497, 528, 179, 280)
 
 [node name="Knight" type="Sprite2D" parent="Root/ArmyBar"]
-position = Vector2(0, 7.35)
-scale = Vector2(0.7, 0.7)
+position = Vector2(0, 1.91)
+texture_filter = 4
+scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(337, 204, 86, 116)
+region_rect = Rect2(867, 527, 212, 289)
 
 [node name="Pawn" type="Sprite2D" parent="Root/ArmyBar"]
-position = Vector2(72, 12.25)
-scale = Vector2(0.7, 0.7)
+position = Vector2(72, 7.25)
+texture_filter = 4
+scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(352, 71, 70, 102)
+region_rect = Rect2(906, 187, 167, 250)
 
 [node name="Pawn2" type="Sprite2D" parent="Root/ArmyBar"]
-position = Vector2(144, 12.25)
-scale = Vector2(0.7, 0.7)
+position = Vector2(144, 7.25)
+texture_filter = 4
+scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(352, 71, 70, 102)
+region_rect = Rect2(906, 187, 167, 250)
 
 [node name="Berolina" type="Sprite2D" parent="Root/ArmyBar"]
-position = Vector2(216, 9.45)
-scale = Vector2(0.7, 0.7)
+position = Vector2(216, 6.29)
+texture_filter = 4
+scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(348, 500, 74, 110)
+region_rect = Rect2(911, 1313, 153, 257)
 
 [node name="PieceInfoPanel" parent="Root" instance=ExtResource("3_info")]
 unique_name_in_owner = true

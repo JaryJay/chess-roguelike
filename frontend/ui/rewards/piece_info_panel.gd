@@ -67,6 +67,7 @@ func _make_legend_row(flags: int, text: String) -> Control:
 	row.add_theme_constant_override("separation", 12)
 	var swatch := TextureRect.new()
 	swatch.texture = MoveDiagram.marker_texture(flags)
+	swatch.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	swatch.custom_minimum_size = Vector2(22, 22)
 	swatch.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	swatch.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

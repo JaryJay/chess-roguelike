@@ -249,13 +249,15 @@ autowrap_mode = 3
 
 [node name="PawnSprite" type="Sprite2D" parent="BG" unique_id=264545172]
 position = Vector2(1086, 530.00006)
-scale = Vector2(5, 5)
+texture_filter = 4
+scale = Vector2(1.953125, 1.953125)
 texture = ExtResource("2_h2yge")
 region_rect = Rect2(48, 40, 13, 16)
 
 [node name="KingSprite" type="Sprite2D" parent="BG" unique_id=1400261431]
 position = Vector2(1554, 477)
-scale = Vector2(6, 6)
+texture_filter = 4
+scale = Vector2(2.34375, 2.34375)
 texture = ExtResource("3_1bvp3")
 region_rect = Rect2(92, 80, 13, 24)
 

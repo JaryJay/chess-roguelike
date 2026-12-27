@@ -70,6 +70,7 @@ theme_override_constants/separation = 4
 alignment = 1
 
 [node name="Pawn" type="TextureRect" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
+texture_filter = 4
 self_modulate = Color(1, 0.55, 0.55, 1)
 custom_minimum_size = Vector2(48, 62)
 layout_mode = 2
@@ -85,6 +86,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Knight" type="TextureRect" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
+texture_filter = 4
 custom_minimum_size = Vector2(48, 62)
 layout_mode = 2
 texture = ExtResource("3_knight")
