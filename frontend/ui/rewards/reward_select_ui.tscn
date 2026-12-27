@@ -149,12 +149,12 @@ region_enabled = true
 region_rect = Rect2(906, 187, 167, 250)
 
 [node name="Berolina" type="Sprite2D" parent="Root/ArmyBar"]
-position = Vector2(216, 0)
+position = Vector2(216, 6.29)
 texture_filter = 4
 scale = Vector2(0.2734375, 0.2734375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(896, 1269, 178, 303)
+region_rect = Rect2(911, 1313, 153, 257)
 
 [node name="PieceInfoPanel" parent="Root" instance=ExtResource("3_info")]
 unique_name_in_owner = true
