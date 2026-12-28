@@ -18,11 +18,26 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="EnemyIcon" type="TextureRect" parent="."]
 texture_filter = 4
 layout_mode = 0
 offset_right = 80.0
 offset_bottom = 104.0
+pivot_offset = Vector2(40, 52)
+mouse_filter = 2
+texture = ExtResource("2_hourglass")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerIcon" type="TextureRect" parent="."]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -104.0
+offset_right = 80.0
+grow_vertical = 0
 pivot_offset = Vector2(40, 52)
 mouse_filter = 2
 texture = ExtResource("2_hourglass")
