@@ -765,7 +765,8 @@ func _create_board_ui() -> void:
 	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
 	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
 		var pos := tile_node.pos()
-		tile_node.set_is_promotion_tile(b.tile_map.is_promotion_tile(pos, Team.PLAYER) or b.tile_map.is_promotion_tile(pos, Team.ENEMY_AI))
+		if b.tile_map.is_promotion_tile(pos, Team.PLAYER) or b.tile_map.is_promotion_tile(pos, Team.ENEMY_AI):
+			tile_node.show_as_promotion_tile()
 	var pieces := b.piece_map.get_all_pieces()
 	for piece in pieces:
 		# The boss's army arrives in _play_boss_intro instead

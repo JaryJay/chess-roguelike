@@ -4,30 +4,187 @@
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="2_qlk8e"]
 [ext_resource type="Texture2D" uid="uid://dgty26jbun1ji" path="res://assets/tile_sprite_sheet.png" id="3_tiles"]
 
+[sub_resource type="AtlasTexture" id="light_plain"]
+resource_name = "light_plain"
+atlas = ExtResource("3_tiles")
+region = Rect2(46, 46, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_promotion"]
+resource_name = "light_promotion"
+atlas = ExtResource("3_tiles")
+region = Rect2(46, 381, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_cracks"]
+resource_name = "light_cracks"
+atlas = ExtResource("3_tiles")
+region = Rect2(46, 716, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_corner_chip"]
+resource_name = "light_corner_chip"
+atlas = ExtResource("3_tiles")
+region = Rect2(716, 716, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_speckles"]
+resource_name = "light_speckles"
+atlas = ExtResource("3_tiles")
+region = Rect2(1386, 716, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_scratches"]
+resource_name = "light_scratches"
+atlas = ExtResource("3_tiles")
+region = Rect2(46, 1051, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_edge_cracks"]
+resource_name = "light_edge_cracks"
+atlas = ExtResource("3_tiles")
+region = Rect2(716, 1051, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_pebbles"]
+resource_name = "light_pebbles"
+atlas = ExtResource("3_tiles")
+region = Rect2(1386, 1051, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_light_speckles"]
+resource_name = "light_light_speckles"
+atlas = ExtResource("3_tiles")
+region = Rect2(46, 1386, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_long_crack"]
+resource_name = "light_long_crack"
+atlas = ExtResource("3_tiles")
+region = Rect2(716, 1386, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_corner_nicks"]
+resource_name = "light_corner_nicks"
+atlas = ExtResource("3_tiles")
+region = Rect2(1386, 1386, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_veins"]
+resource_name = "light_veins"
+atlas = ExtResource("3_tiles")
+region = Rect2(46, 1721, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_side_chip"]
+resource_name = "light_side_chip"
+atlas = ExtResource("3_tiles")
+region = Rect2(716, 1721, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="light_dents"]
+resource_name = "light_dents"
+atlas = ExtResource("3_tiles")
+region = Rect2(1386, 1721, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_plain"]
+resource_name = "dark_plain"
+atlas = ExtResource("3_tiles")
+region = Rect2(381, 46, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_promotion"]
+resource_name = "dark_promotion"
+atlas = ExtResource("3_tiles")
+region = Rect2(381, 381, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_cracks"]
+resource_name = "dark_cracks"
+atlas = ExtResource("3_tiles")
+region = Rect2(381, 716, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_corner_chip"]
+resource_name = "dark_corner_chip"
+atlas = ExtResource("3_tiles")
+region = Rect2(1051, 716, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_speckles"]
+resource_name = "dark_speckles"
+atlas = ExtResource("3_tiles")
+region = Rect2(1721, 716, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_scratches"]
+resource_name = "dark_scratches"
+atlas = ExtResource("3_tiles")
+region = Rect2(381, 1051, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_edge_cracks"]
+resource_name = "dark_edge_cracks"
+atlas = ExtResource("3_tiles")
+region = Rect2(1051, 1051, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_pebbles"]
+resource_name = "dark_pebbles"
+atlas = ExtResource("3_tiles")
+region = Rect2(1721, 1051, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_light_speckles"]
+resource_name = "dark_light_speckles"
+atlas = ExtResource("3_tiles")
+region = Rect2(381, 1386, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_long_crack"]
+resource_name = "dark_long_crack"
+atlas = ExtResource("3_tiles")
+region = Rect2(1051, 1386, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_corner_nicks"]
+resource_name = "dark_corner_nicks"
+atlas = ExtResource("3_tiles")
+region = Rect2(1721, 1386, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_veins"]
+resource_name = "dark_veins"
+atlas = ExtResource("3_tiles")
+region = Rect2(381, 1721, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_side_chip"]
+resource_name = "dark_side_chip"
+atlas = ExtResource("3_tiles")
+region = Rect2(1051, 1721, 281, 281)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_dents"]
+resource_name = "dark_dents"
+atlas = ExtResource("3_tiles")
+region = Rect2(1721, 1721, 281, 281)
+filter_clip = true
+
 [node name="Tile" type="Node2D" unique_id=957674825 groups=["tile_nodes"]]
 script = ExtResource("1_s47jb")
+light_texture = SubResource("light_plain")
+light_promotion_texture = SubResource("light_promotion")
+light_variants = Array[Texture2D]([SubResource("light_cracks"), SubResource("light_corner_chip"), SubResource("light_speckles"), SubResource("light_scratches"), SubResource("light_edge_cracks"), SubResource("light_pebbles"), SubResource("light_light_speckles"), SubResource("light_long_crack"), SubResource("light_corner_nicks"), SubResource("light_veins"), SubResource("light_side_chip"), SubResource("light_dents")])
+dark_texture = SubResource("dark_plain")
+dark_promotion_texture = SubResource("dark_promotion")
+dark_variants = Array[Texture2D]([SubResource("dark_cracks"), SubResource("dark_corner_chip"), SubResource("dark_speckles"), SubResource("dark_scratches"), SubResource("dark_edge_cracks"), SubResource("dark_pebbles"), SubResource("dark_light_speckles"), SubResource("dark_long_crack"), SubResource("dark_corner_nicks"), SubResource("dark_veins"), SubResource("dark_side_chip"), SubResource("dark_dents")])
 
-[node name="Square" type="Polygon2D" parent="." unique_id=1341889120]
-color = Color(0.184314, 0.2, 0.313726, 1)
-polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
-
-[node name="VariantSquare" type="Sprite2D" parent="."]
-visible = false
+[node name="Square" type="Sprite2D" parent="." unique_id=1341889120]
 texture_filter = 4
 scale = Vector2(0.0569395, 0.0569395)
-texture = ExtResource("3_tiles")
-region_enabled = true
-region_rect = Rect2(46, 716, 281, 281)
-region_filter_clip_enabled = true
-
-[node name="PromotionSquare" type="Sprite2D" parent="."]
-visible = false
-texture_filter = 4
-scale = Vector2(0.0451977, 0.0451977)
-texture = ExtResource("2_qlk8e")
-region_enabled = true
-region_rect = Rect2(81, 765, 354, 354)
-region_filter_clip_enabled = true
+texture = SubResource("light_plain")
 
 [node name="Dot" type="Sprite2D" parent="." unique_id=1813078515]
 visible = false
