@@ -3,6 +3,12 @@ class_name Main extends Node2D
 const PRIVACY_POLICY_URL := "https://jaryjay.github.io/chess-roguelike/privacy/"
 
 @onready var version_label: Label = $UI/Control/VersionLabel
+@onready var continue_button: Button = $UI/Control/VBoxContainer/ContinueButton
+@onready var abandon_modal: Control = $UI/AbandonModal
+
+var _save: RunSave
+## What to do once the player agrees to lose the saved run
+var _after_abandon: Callable
 
 func _ready() -> void:
 	var version: String = ProjectSettings.get_setting("application/config/version")
@@ -12,18 +18,46 @@ func _ready() -> void:
 	PieceRules.load_pieces()
 	Rewards.load_rewards()
 	Bosses.load_bosses()
+	_save = RunSave.read()
+	continue_button.visible = _save != null
+
+func _on_continue_button_pressed() -> void:
+	_add_game().init_with_save(_save)
+	queue_free()
 
 func _on_new_game_button_pressed() -> void:
-	get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
+	_confirm_abandon(_create_new_game)
 
 func _on_classic_game_button_pressed() -> void:
-	var game: Game = load("res://frontend/game.tscn").instantiate()
-	get_tree().root.add_child(game)
+	_confirm_abandon(_start_classic_game)
+
+func _confirm_abandon(action: Callable) -> void:
+	if not _save:
+		action.call()
+		return
+	_after_abandon = action
+	abandon_modal.show()
+
+func _on_abandon_button_pressed() -> void:
+	_after_abandon.call()
+
+func _on_keep_button_pressed() -> void:
+	abandon_modal.hide()
+
+func _create_new_game() -> void:
+	get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
+
+func _start_classic_game() -> void:
 	var setup := GameSetup.new()
 	setup.difficulty = Config.difficulties[-1]
 	setup.classic_mode = true
-	game.init_with_game_setup(setup)
+	_add_game().init_with_game_setup(setup)
 	queue_free()
+
+func _add_game() -> Game:
+	var game: Game = load("res://frontend/game.tscn").instantiate()
+	get_tree().root.add_child(game)
+	return game
 
 func _on_privacy_button_pressed() -> void:
 	OS.shell_open(PRIVACY_POLICY_URL)
