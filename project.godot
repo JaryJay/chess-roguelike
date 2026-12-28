@@ -14,7 +14,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Chess-roguelike"
+config/name="Checkrift"
 config/version="0.4.0"
 config/tags=PackedStringArray("game")
 run/main_scene="res://main.tscn"
@@ -33,7 +33,7 @@ window/handheld/orientation=4
 
 [dotnet]
 
-project/assembly_name="Chess-roguelike"
+project/assembly_name="Checkrift"
 
 [file_customization]
 
