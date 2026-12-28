@@ -125,7 +125,7 @@ static func generate_piece_type(credits: int) -> Piece.Type:
 static func sort_tiles_by_y(a: Vector2i, b: Vector2i) -> bool:
 	return a.y < b.y
 
-## Retries only when a king would start in check
+## Retries when a king would start in check, or when the enemy could checkmate before the player moves
 static func populate_board(board: Board, player_types: Array[Piece.Type], enemy_types: Array[Piece.Type], retries: int = 100) -> Board:
 	for retry in retries:
 		var new_board := board.duplicate()
@@ -142,11 +142,19 @@ static func populate_board(board: Board, player_types: Array[Piece.Type], enemy_
 			assert(new_board.tile_map.has_tile(piece.pos))
 			new_board.piece_map.put_piece(piece.pos, piece)
 			
-		if !new_board.is_team_in_check(Team.PLAYER) and !new_board.is_team_in_check(Team.ENEMY_AI):
+		if !new_board.is_team_in_check(Team.PLAYER) and !new_board.is_team_in_check(Team.ENEMY_AI) and !enemy_can_mate_first(new_board):
 			return new_board
 	
 	push_error("Failed to generate valid board after %d attempts" % retries)
 	return board
+
+static func enemy_can_mate_first(board: Board) -> bool:
+	if Team.PLAYER.is_white():
+		return false
+	var b := board.duplicate()
+	b.team_to_move = Team.ENEMY_AI
+	return b.get_available_moves().any(func(move: Move):
+		return move.is_check() and b.perform_move(move).get_match_result() == Match.Result.LOSE)
 
 static func populate_classic_board(board: Board) -> Board:
 	var new_board := board.duplicate()
