@@ -1,5 +1,7 @@
 class_name Main extends Node2D
 
+const PRIVACY_POLICY_URL := "https://jaryjay.github.io/chess-roguelike/privacy/"
+
 @onready var version_label: Label = $UI/Control/VersionLabel
 
 func _ready() -> void:
@@ -22,6 +24,9 @@ func _on_classic_game_button_pressed() -> void:
 	setup.classic_mode = true
 	game.init_with_game_setup(setup)
 	queue_free()
+
+func _on_privacy_button_pressed() -> void:
+	OS.shell_open(PRIVACY_POLICY_URL)
 
 func _on_exit_button_pressed() -> void:
 	get_tree().quit()
