@@ -8,7 +8,7 @@ var eval_randomness: float
 var max_states: int
 var enemy_credits: int
 var enemy_credit_increment: int
-## Whether each fight has a 50% chance of putting the player on the black side
+## Whether each normal fight has a 50% chance of putting the player on the black side
 var random_side: bool
 
 func _init(

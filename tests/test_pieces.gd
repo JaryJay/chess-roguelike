@@ -469,6 +469,10 @@ func test_board_generation() -> void:
 func test_sides() -> void:
 	var random_sides := Config.difficulties.map(func(d: Difficulty): return d.random_side)
 	_check(random_sides == [false, false, true, true], "sides: only harder difficulties are random", str(random_sides))
+	if not Bosses.loaded:
+		Bosses.load_bosses()
+	var boss_sides := range(Bosses.count()).map(func(i: int): return Bosses.get_boss(i).is_white)
+	_check(boss_sides == [false, false, true], "sides: only the Hollow King plays white", str(boss_sides))
 	for player_is_white: bool in [true, false]:
 		Team.player_is_white = player_is_white
 		var b := PiecesGenerator.populate_classic_board(TilesGenerator.generate_classic_board())

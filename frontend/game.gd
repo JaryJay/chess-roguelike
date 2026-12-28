@@ -55,7 +55,10 @@ func _apply_boss_setup_if_needed() -> void:
 		game_setup.boss_index = -1
 
 func _pick_side() -> void:
-	Team.player_is_white = not game_setup.difficulty.random_side or randf() < 0.5
+	if game_setup.is_boss_fight:
+		Team.player_is_white = not Bosses.get_boss(game_setup.boss_index).is_white
+	else:
+		Team.player_is_white = not game_setup.difficulty.random_side or randf() < 0.5
 	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
 
 func _setup_boss_controller_if_needed() -> void:
