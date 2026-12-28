@@ -20,7 +20,7 @@ static func generate_board(num_pieces: int) -> Board:
 ## Boss boards use the whole grid and are mirrored both ways
 static func generate_boss_board(num_pieces: int) -> Board:
 	var num_tiles := maxi(ceili(num_pieces / (1.0 - Config.boss_empty_squares)), Config.boss_min_tiles)
-	return _board_from(_grow(Vector2i.ONE * Config.boss_max_board_size, num_tiles, true))
+	return _board_from(_grow(Vector2i.ONE * Config.max_board_size, num_tiles, true))
 
 ## Treats the grid as a graph. Lays a path from the top row to the bottom one,
 ## then keeps adding a random neighbour of the board until it has enough tiles.

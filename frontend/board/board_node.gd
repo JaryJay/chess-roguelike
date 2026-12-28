@@ -53,17 +53,17 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 
 	if game_setup.is_boss_fight:
 		var boss_data := Bosses.get_boss(game_setup.boss_index)
-		ai_thread2.init(ABSearchAIV5.new(boss_data.eval_randomness_override))
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, boss_data.eval_randomness_override))
 		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
 		var enemy_types := PiecesGenerator.generate_piece_types(boss_credits)
 		b = TilesGenerator.generate_boss_board(_count_pieces(game_setup.piece_types, enemy_types))
 		b = PiecesGenerator.populate_board(b, game_setup.piece_types, enemy_types)
 	elif game_setup.classic_mode:
-		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
 		b = TilesGenerator.generate_classic_board()
 		b = PiecesGenerator.populate_classic_board(b)
 	else:
-		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.eval_randomness))
+		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
 		var enemy_types := PiecesGenerator.generate_piece_types(game_setup.enemy_credits)
 		b = TilesGenerator.generate_board(_count_pieces(game_setup.piece_types, enemy_types))
 		b = PiecesGenerator.populate_board(b, game_setup.piece_types, enemy_types)

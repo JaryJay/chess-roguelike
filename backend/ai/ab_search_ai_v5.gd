@@ -1,63 +1,166 @@
 class_name ABSearchAIV5 extends AbstractAI
 
+const MAX_DEPTH := 20
+## How much a capture can gain beyond the captured piece's worth, e.g. from
+## better piece positions
+const CAPTURE_MARGIN := 1.0
+
+## How many board states to search per move
+var max_states: int
 var eval_randomness: float
 var strength_estimation_randomness: float
 
-func _init(_eval_randomness: float = 0, _strength_randomness: float = 0) -> void:
+var _states_searched: int
+var _deadline_ms: int
+var _is_first_pass: bool
+## Maps position hashes to the best move found by the previous, shallower search
+var _best_moves: Dictionary[int, Move] = {}
+
+func _init(_max_states: int = 1000, _eval_randomness: float = 0, _strength_randomness: float = 0) -> void:
+	max_states = _max_states
 	eval_randomness = _eval_randomness
 	strength_estimation_randomness = _strength_randomness
 
+## Searches one move deeper at a time until the search budget runs out
 func get_move(board: Board) -> Move:
-	var depth := 3
-	if board.piece_map.get_all_pieces().size() <= 4:
-		depth = 4
+	_states_searched = 0
+	_deadline_ms = Time.get_ticks_msec() + roundi(Config.ai.max_think_seconds * 1000)
+	_best_moves.clear()
+	
+	var moves := board.get_available_moves()
+	if moves.size() == 1:
+		return moves[0]
+	
+	var best_move: Move = moves[0]
+	for depth in range(1, MAX_DEPTH + 1):
+		_is_first_pass = depth == 1
+		var result := _get_best_result(board, depth, -INF, INF, true)
+		# A partial result is safe to use, since the previous best move is
+		# searched first
+		if result:
+			best_move = result.move
+			last_evaluation = result.evaluation
+		if _is_out_of_budget() or is_inf(result.evaluation):
+			break
+	return best_move
 
-	var result := _get_best_result(board, depth, -INF, INF)
-	last_evaluation = result.evaluation
-	return result.move
+func _is_out_of_budget() -> bool:
+	# Always finish the first pass, so that every considered move gets a score
+	if _is_first_pass:
+		return false
+	return _states_searched >= max_states or Time.get_ticks_msec() >= _deadline_ms
 
-func _get_best_result(board: Board, depth: int, alpha: float, beta: float) -> Result:
-	if depth == 0 or board.is_match_over():
+## If the budget runs out, returns the best result so far, or null if there is none
+func _get_best_result(board: Board, depth: int, alpha: float, beta: float, is_root := false) -> Result:
+	_states_searched += 1
+	if board.is_match_over():
 		return Result.new(evaluate(board), null)
+	if depth == 0:
+		return Result.new(_search_captures(board, alpha, beta), null)
 	
 	var moves := board.get_available_moves()
 	
 	assert(!moves.is_empty(), "No moves found, but is_match_over() is false")
 	
 	sort_moves_by_strength_desc(moves, board)
+	var position_hash := board.hash()
+	if _best_moves.has(position_hash):
+		_move_to_front(moves, _best_moves[position_hash])
 	
-	moves = moves.slice(0, Config.ai.max_moves_to_consider)
+	# Never overlook one of the AI's own options
+	if not is_root:
+		moves = moves.slice(0, Config.ai.max_moves_to_consider)
 	
-	if board.team_to_move == Team.PLAYER:
-		var best_result: Result = null
-		for move in moves:
-			var next_board := board.perform_move(move)
-			
-			var result := _get_best_result(next_board, depth - 1, alpha, beta)
-			
-			if !best_result:
-				best_result = Result.new(result.evaluation, move)
-			elif result.evaluation > best_result.evaluation:
-				best_result = Result.new(result.evaluation, move)
-			if best_result.evaluation >= beta:
-				break
-			alpha = maxf(alpha, best_result.evaluation)
-		return best_result
+	var is_player: bool = board.team_to_move == Team.PLAYER
+	var best_result: Result = null
+	for move in moves:
+		var result := _get_best_result(board.perform_move(move), depth - 1, alpha, beta)
+		if _is_out_of_budget():
+			return best_result
+		
+		var evaluation := result.evaluation
+		if !best_result or (evaluation > best_result.evaluation if is_player else evaluation < best_result.evaluation):
+			best_result = Result.new(evaluation, move)
+		
+		if is_player:
+			alpha = maxf(alpha, evaluation)
+		else:
+			beta = minf(beta, evaluation)
+		if alpha >= beta:
+			break
+	
+	_best_moves[position_hash] = best_result.move
+	return best_result
+
+## Quiescence search: plays out captures so that a position isn't scored in the
+## middle of a trade. Either side can stop capturing at any point.
+func _search_captures(board: Board, alpha: float, beta: float) -> float:
+	var current_evaluation := evaluate(board)
+	var best_evaluation := current_evaluation
+	if board.is_match_over():
+		return best_evaluation
+	
+	var is_player: bool = board.team_to_move == Team.PLAYER
+	if is_player:
+		alpha = maxf(alpha, best_evaluation)
 	else:
-		var worst_result: Result = null
-		for move in moves:
-			var next_board := board.perform_move(move)
-			
-			var result := _get_best_result(next_board, depth - 1, alpha, beta)
-			
-			if !worst_result:
-				worst_result = Result.new(result.evaluation, move)
-			elif result.evaluation < worst_result.evaluation:
-				worst_result = Result.new(result.evaluation, move)
-			if worst_result.evaluation <= alpha:
-				break
-			beta = minf(beta, worst_result.evaluation)
-		return worst_result
+		beta = minf(beta, best_evaluation)
+	if alpha >= beta:
+		return best_evaluation
+	
+	var captures := board.get_available_captures()
+	_sort_captures(captures, board)
+	for move in captures:
+		# Checks are never skipped, since they could be checkmate
+		if not move.is_promotion() and not move.is_check():
+			# Skip captures that are too small to change the result
+			var max_gain := _get_captured_worth(move, board) + CAPTURE_MARGIN
+			if (current_evaluation + max_gain <= alpha) if is_player else (current_evaluation - max_gain >= beta):
+				continue
+			if _is_losing_capture(move, board):
+				continue
+		
+		_states_searched += 1
+		var evaluation := _search_captures(board.perform_move(move), alpha, beta)
+		if _is_out_of_budget():
+			break
+		
+		if is_player:
+			best_evaluation = maxf(best_evaluation, evaluation)
+			alpha = maxf(alpha, evaluation)
+		else:
+			best_evaluation = minf(best_evaluation, evaluation)
+			beta = minf(beta, evaluation)
+		if alpha >= beta:
+			break
+	return best_evaluation
+
+## Most valuable captured piece first, then least valuable capturing piece
+func _sort_captures(captures: Array[Move], board: Board) -> void:
+	var scores: Dictionary[Move, float] = {}
+	for move in captures:
+		scores[move] = _get_captured_worth(move, board) * 100 - board.piece_map.get_piece(move.from).get_worth()
+	captures.sort_custom(func(a: Move, b: Move) -> bool: return scores[a] > scores[b])
+
+func _get_captured_worth(move: Move, board: Board) -> float:
+	var captured_pos := Vector2i(move.to.x, move.from.y) if move.is_en_passant() else move.to
+	return board.piece_map.get_piece(captured_pos).get_worth()
+
+## Whether the move captures a defended piece with a more valuable one
+func _is_losing_capture(move: Move, board: Board) -> bool:
+	var piece := board.piece_map.get_piece(move.from)
+	# Trading a bishop for a knight is not considered losing
+	if piece.get_worth() <= _get_captured_worth(move, board) + 0.5:
+		return false
+	return board.is_square_under_attack(move.to, piece.team.opponent())
+
+func _move_to_front(moves: Array[Move], target: Move) -> void:
+	for i in moves.size():
+		var move := moves[i]
+		if move.from == target.from and move.to == target.to and move.promo_info == target.promo_info:
+			moves.remove_at(i)
+			moves.push_front(move)
+			return
 
 func evaluate(board: Board) -> float:
 	if board.is_match_over():
@@ -183,17 +286,17 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 			distance_from_end += 1
 		if not is_blocked:
 			distance_from_end = _rows_to_promotion(piece, board.tile_map)
-		var position_multiplier := 0.02 if is_blocked else 0.3
+		var position_multiplier := 0.16 if is_blocked else 2.4
 		var end_game_multiplier := 0.4 if is_early_game else 2.0 if only_king_left else 0.8
 		var blocked_multiplier := 0.2 if is_blocked else 1.0
-		var position_bonus := maxf(0, (8 - distance_from_end) * position_multiplier * end_game_multiplier * blocked_multiplier)
+		var position_bonus := _get_closeness(distance_from_end) * position_multiplier * end_game_multiplier * blocked_multiplier
 		worth += position_bonus
 	elif piece.type == Piece.Type.BEROLINA:
 		# Berolinas move diagonally, so a piece directly in front doesn't block
 		# them; just reward advancing towards the promotion edge
 		var distance_from_end := _rows_to_promotion(piece, board.tile_map)
 		var end_game_multiplier := 0.4 if is_early_game else 2.0 if only_king_left else 0.8
-		worth += maxf(0, (8 - distance_from_end) * 0.3 * end_game_multiplier)
+		worth += _get_closeness(distance_from_end) * 2.4 * end_game_multiplier
 	elif piece.type == Piece.Type.KNIGHT: # Incentivize knights and bishops to have more places to move
 		var available_moves := piece.get_available_moves(board)
 		# Note that this includes illegal moves, which is intended -- we just want there to be lots of possible squares for the piece to go to
@@ -208,15 +311,19 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 		var distance := piece.pos.distance_to(enemy_king.pos)
 		var proximity_bonus: float
 		if piece.type == Piece.Type.KING:
-			proximity_bonus = maxf(8 - distance, 0) * 0.08
+			proximity_bonus = _get_closeness(distance) * 0.64
 		else:
-			proximity_bonus = maxf(8 - distance, 0) * 0.01
+			proximity_bonus = _get_closeness(distance) * 0.08
 		worth += proximity_bonus
 	
 	var piece_existence_bonus := 0.05
 	worth += piece_existence_bonus
 	
 	return worth
+
+## 1 when the distance is zero, down to 0 at a full board length away
+func _get_closeness(distance: float) -> float:
+	return maxf(0, 1 - distance / Config.max_board_size)
 
 func calculate_king_mobility_penalty(board: Board, team: Team) -> float:
 	var team_pieces := board.piece_map.get_team_pieces(team)
