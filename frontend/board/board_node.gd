@@ -55,18 +55,18 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 		var boss_data := Bosses.get_boss(game_setup.boss_index)
 		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, boss_data.eval_randomness_override))
 		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
-		b = BossTilesGenerator.generate_boss_board()
-		b = PiecesGenerator.populate_board_with_player_types(b, game_setup.piece_types, boss_credits)
+		var enemy_types := PiecesGenerator.generate_piece_types(boss_credits)
+		b = TilesGenerator.generate_boss_board(_count_pieces(game_setup.piece_types, enemy_types))
+		b = PiecesGenerator.populate_board(b, game_setup.piece_types, enemy_types)
 	elif game_setup.classic_mode:
 		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
 		b = TilesGenerator.generate_classic_board()
 		b = PiecesGenerator.populate_classic_board(b)
 	else:
 		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
-		# Generate board with tiles and pieces
-		var min_tiles := maxi(20, floori(game_setup.piece_types.size() * 2.25))
-		b = TilesGenerator.generate_board_with_tiles(min_tiles)
-		b = PiecesGenerator.populate_board_with_player_types(b, game_setup.piece_types, game_setup.enemy_credits)
+		var enemy_types := PiecesGenerator.generate_piece_types(game_setup.enemy_credits)
+		b = TilesGenerator.generate_board(_count_pieces(game_setup.piece_types, enemy_types))
+		b = PiecesGenerator.populate_board(b, game_setup.piece_types, enemy_types)
 	
 	_create_board_ui()
 	state = BoardNodeState.INITIALIZED
@@ -77,13 +77,18 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 	if ai_vs_ai_mode:
 		_trigger_ai_move()
 
+func _count_pieces(player_types: Array[Piece.Type], enemy_types: Array[Piece.Type]) -> int:
+	return player_types.size() + enemy_types.size() + 2 # The kings
+
 func init_randomly() -> void:
 	assert(is_node_ready(), "BoardNode is not added to the tree")
 	_reset_board_state()
 	
 	# Generate board with tiles and pieces
-	b = TilesGenerator.generate_board_with_tiles(20)
-	b = PiecesGenerator.populate_board(b, 1150)  # Use existing credit amount
+	var player_types := PiecesGenerator.generate_piece_types(1150)
+	var enemy_types := PiecesGenerator.generate_piece_types(1150)
+	b = TilesGenerator.generate_board(_count_pieces(player_types, enemy_types))
+	b = PiecesGenerator.populate_board(b, player_types, enemy_types)
 	
 	_create_board_ui()
 	state = BoardNodeState.INITIALIZED
@@ -421,6 +426,12 @@ func _get_available_move_to(target: Vector2i) -> Move:
 			return move
 	return null
 
+func _is_promotion_to(target: Vector2i) -> bool:
+	for move: Move in b.get_available_moves_from(selected_piece_node.piece().pos):
+		if move.to == target and move.is_promotion():
+			return true
+	return false
+
 func _get_castle_move_to(pos: Vector2i) -> Move:
 	if not selected_piece_node:
 		return null
@@ -555,8 +566,9 @@ func _attempt_move_to(target_pos: Vector2i, target_piece_node: PieceNode = null)
 		end_player_turn()
 		return true
 	
+	var is_promotion := _is_promotion_to(target_pos)
 	if target_piece_node and _can_capture(target_piece_node):
-		if b.tile_map.is_promotion_tile(target_piece_node.piece().pos, player_team) and PieceRules.get_rule(selected_piece_node.piece().type).can_promote:
+		if is_promotion:
 			temp_move_action = MoveAction.new(selected_piece_node.id(), target_piece_node.piece().pos, Move.CAPTURE, Piece.Type.UNSET, target_piece_node.id())
 			input_state = InputState.CHOOSING_PROMOTION
 			promotion_ui.show()
@@ -570,7 +582,7 @@ func _attempt_move_to(target_pos: Vector2i, target_piece_node: PieceNode = null)
 		return false
 	
 	var target_move := _get_available_move_to(target_pos)
-	if b.tile_map.is_promotion_tile(target_pos, player_team) and PieceRules.get_rule(selected_piece_node.piece().type).can_promote:
+	if is_promotion:
 		temp_move_action = MoveAction.new(selected_piece_node.id(), target_pos, 0, Piece.Type.UNSET)
 		input_state = InputState.CHOOSING_PROMOTION
 		promotion_ui.show()
@@ -751,6 +763,9 @@ func _reset_board_state() -> void:
 
 func _create_board_ui() -> void:
 	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
+	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+		var pos := tile_node.pos()
+		tile_node.set_is_promotion_tile(b.tile_map.is_promotion_tile(pos, Team.PLAYER) or b.tile_map.is_promotion_tile(pos, Team.ENEMY_AI))
 	var pieces := b.piece_map.get_all_pieces()
 	for piece in pieces:
 		# The boss's army arrives in _play_boss_intro instead

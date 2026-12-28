@@ -1,5 +1,7 @@
 class_name PiecesGenerator
 
+const MIN_PAWN_RUNWAY := 4
+
 ## Only the types that can be generated
 ## Note that the king is not included here
 const PIECE_TYPES := [
@@ -12,13 +14,10 @@ const PIECE_TYPES := [
 	Piece.Type.BERSERKER,
 ]
 
-static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Team) -> void:
+## `tiles` must be sorted from the top row to the bottom one
+static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Team, tiles: Array[Vector2i]) -> void:
 	var army_size := pieces.size()
 	assert(board.tile_map.num_tiles() >= army_size, "Board does not have enough tiles")
-	
-	# Get all tiles and sort by y
-	var tiles := board.tile_map.get_all_tiles()
-	tiles.sort_custom(sort_tiles_by_y)
 	
 	# Determine back row(s) for the team
 	var king: Piece = null
@@ -51,33 +50,53 @@ static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Te
 	var available_tiles := tiles.duplicate()
 	available_tiles.erase(king.pos)
 	
-	# Arrange rest of pieces
-	var non_king_pieces := pieces.filter(func(p: Piece): return p != king)
-	var first_few_tiles := available_tiles.slice(0, non_king_pieces.size()) if team.is_enemy() else available_tiles.slice(-non_king_pieces.size())
-	first_few_tiles.shuffle()
-	for i: int in non_king_pieces.size():
-		non_king_pieces[i].pos = first_few_tiles[i]
+	# Arrange the rest in this team's half, closest to home first
+	if team.is_player():
+		available_tiles.reverse()
+	var own_half := available_tiles.slice(0, available_tiles.size() / 2)
+	_place_pieces(board, pieces, king, own_half, team)
 
-static func generate_army_randomly(credits: int, b: Board, team: Team) -> Array[Piece]:
-	var army: Array[Piece] = []
+## Pieces fill the squares closest to home, and pawns line up in front of them.
+## Pawns prefer squares with enough room ahead that also shield a piece, then any
+## with enough room, then whichever have the most room.
+static func _place_pieces(board: Board, pieces: Array[Piece], king: Piece, own_half: Array[Vector2i], team: Team) -> void:
+	var pawns := pieces.filter(func(p: Piece): return PieceRules.get_rule(p.type).can_promote)
+	var others := pieces.filter(func(p: Piece): return p != king and not PieceRules.get_rule(p.type).can_promote)
 	
-	# Placeholder position
-	army.append(Piece.new(Piece.Type.KING, team, Vector2i(0, 0)))
+	var piece_tiles := own_half.slice(0, others.size())
+	piece_tiles.shuffle()
+	for i: int in others.size():
+		others[i].pos = piece_tiles[i]
 	
-	# Generate pieces
-	var remaining_credits := credits
-	while remaining_credits > 0:
-		var piece_type := generate_piece_type(remaining_credits)
+	var backward := Vector2i(0, -board.tile_map.forward_y(team))
+	var shielding: Array[Vector2i] = []
+	var roomy: Array[Vector2i] = []
+	var cramped: Array[Vector2i] = []
+	for tile: Vector2i in own_half.slice(others.size()):
+		if board.tile_map.runway(tile, team) < MIN_PAWN_RUNWAY:
+			cramped.append(tile)
+		elif tile + backward == king.pos or piece_tiles.has(tile + backward):
+			shielding.append(tile)
+		else:
+			roomy.append(tile)
+	cramped.sort_custom(func(a: Vector2i, b: Vector2i):
+		return board.tile_map.runway(a, team) > board.tile_map.runway(b, team))
+	
+	var pawn_tiles := shielding + roomy + cramped
+	for i: int in pawns.size():
+		pawns[i].pos = pawn_tiles[i]
+
+## Random piece types worth up to `credits`, without the king
+static func generate_piece_types(credits: int) -> Array[Piece.Type]:
+	var types: Array[Piece.Type] = []
+	while true:
+		var piece_type := generate_piece_type(credits)
 		if piece_type == Piece.Type.UNSET: break
-		
-		remaining_credits -= PieceRules.get_rule(piece_type).credit_cost
-		army.append(Piece.new(piece_type, team, Vector2i(0, 0)))
-	
-	arrange_piece_positions(b, army, team)
-	
-	return army
+		credits -= PieceRules.get_rule(piece_type).credit_cost
+		types.append(piece_type)
+	return types
 
-static func generate_army_with_types(piece_types: Array[Piece.Type],b: Board, team: Team) -> Array[Piece]:
+static func generate_army(piece_types: Array[Piece.Type], b: Board, team: Team, tiles: Array[Vector2i]) -> Array[Piece]:
 	var army: Array[Piece] = []
 	
 	# Placeholder position
@@ -85,7 +104,7 @@ static func generate_army_with_types(piece_types: Array[Piece.Type],b: Board, te
 	for piece_type in piece_types:
 		army.append(Piece.new(piece_type, team, Vector2i(0, 0)))
 	
-	arrange_piece_positions(b, army, team)
+	arrange_piece_positions(b, army, team, tiles)
 	
 	return army
 
@@ -106,23 +125,19 @@ static func generate_piece_type(credits: int) -> Piece.Type:
 static func sort_tiles_by_y(a: Vector2i, b: Vector2i) -> bool:
 	return a.y < b.y
 
-static func populate_board(board: Board, credits: int, retries: int = 100) -> Board:
+## Retries only when a king would start in check
+static func populate_board(board: Board, player_types: Array[Piece.Type], enemy_types: Array[Piece.Type], retries: int = 100) -> Board:
 	for retry in retries:
 		var new_board := board.duplicate()
 		new_board.piece_map = BoardPieceMap.new()
 		
-		# Generate both armies
-		var player_army := generate_army_randomly(credits, new_board, Team.PLAYER)
-		var enemy_army := generate_army_randomly(credits, new_board, Team.ENEMY_AI)
-		var pieces := player_army + enemy_army
-		var num_pieces := pieces.size()
+		# Shuffled so that pieces don't bunch up on one side of a partly filled row.
+		# Both armies share the order, which keeps their halves from overlapping.
+		var tiles := board.tile_map.get_all_tiles()
+		tiles.shuffle()
+		tiles.sort_custom(sort_tiles_by_y)
 		
-		if num_pieces >= new_board.tile_map.num_tiles():
-			print("There are more pieces than tiles, retrying")
-			continue
-		
-		# Place all pieces
-		for piece in pieces:
+		for piece in generate_army(player_types, new_board, Team.PLAYER, tiles) + generate_army(enemy_types, new_board, Team.ENEMY_AI, tiles):
 			assert(not new_board.piece_map.has_piece(piece.pos))
 			assert(new_board.tile_map.has_tile(piece.pos))
 			new_board.piece_map.put_piece(piece.pos, piece)
@@ -162,30 +177,3 @@ static func populate_classic_board(board: Board) -> Board:
 		new_board.piece_map.put_piece(piece.pos, piece)
 
 	return new_board
-
-static func populate_board_with_player_types(board: Board, player_types: Array[Piece.Type], credits: int, retries: int = 100) -> Board:
-	for retry in retries:
-		var new_board := board.duplicate()
-		new_board.piece_map = BoardPieceMap.new()
-		
-		# Generate both armies
-		var player_army := generate_army_with_types(player_types, new_board, Team.PLAYER)
-		var enemy_army := generate_army_randomly(credits, new_board, Team.ENEMY_AI)
-		var pieces := player_army + enemy_army
-		var num_pieces := pieces.size()
-		
-		if num_pieces >= new_board.tile_map.num_tiles():
-			print("There are more pieces than tiles, retrying")
-			continue
-		
-		# Place all pieces
-		for piece in pieces:
-			assert(not new_board.piece_map.has_piece(piece.pos))
-			assert(new_board.tile_map.has_tile(piece.pos))
-			new_board.piece_map.put_piece(piece.pos, piece)
-
-		if !new_board.is_team_in_check(Team.PLAYER) and !new_board.is_team_in_check(Team.ENEMY_AI):
-			return new_board
-	
-	push_error("Failed to generate valid board after %d attempts" % retries)
-	return board

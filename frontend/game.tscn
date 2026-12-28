@@ -32,6 +32,15 @@ script = ExtResource("1_qfs6o")
 [node name="DecorLayer" type="CanvasLayer" parent="." unique_id=106059161]
 layer = -1
 
+[node name="Backdrop" type="ColorRect" parent="DecorLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.167, 0.177, 0.236, 1)
+
 [node name="GPUParticles2D" type="GPUParticles2D" parent="DecorLayer" unique_id=1815685001]
 position = Vector2(-99, 202)
 amount = 14

@@ -214,11 +214,20 @@ func _pawn_get_additional_moves(b: Board) -> Array[Move]:
 		if b.piece_map.has_piece(square) and b.piece_map.get_piece(square).team.is_hostile_to(team):
 			available_moves.append(Move.new(pos, square, Move.CAPTURE))
 	
+	var en_passant_moves := _pawn_get_en_passant_moves(b)
+	
+	# Pawns can step diagonally around holes, unless en passant captures onto the same square
+	if b.tile_map.is_dead_end(pos, team):
+		for side: Vector2i in PAWN_SIDES:
+			var square := pos + side + facing_dir
+			if not en_passant_moves.any(func(m: Move): return m.to == square):
+				available_moves.append_array(_get_moves_along_rays([side + facing_dir], b, 1, false))
+	
 	var moves_including_promotion := _expand_promotions(available_moves, b)
 	
 	# En passant is appended after promotion handling: it captures onto an empty
 	# square that is never a promotion tile in standard play.
-	moves_including_promotion.append_array(_pawn_get_en_passant_moves(b))
+	moves_including_promotion.append_array(en_passant_moves)
 	
 	return moves_including_promotion
 

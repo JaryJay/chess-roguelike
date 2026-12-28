@@ -27,6 +27,8 @@ func _ready() -> void:
 	test_reward_outcomes()
 	test_reward_pick()
 	test_move_patterns()
+	test_promotion_zone()
+	test_board_generation()
 
 	print("TestPieces: %d passed, %d failed" % [_passed, _failed])
 	_grid_helper.free()
@@ -375,3 +377,106 @@ func test_move_patterns() -> void:
 	# King: castling isn't shown
 	var king := MovePattern.compute(Piece.Type.KING)
 	_check(king.squares.size() == 8, "king diagram: 8 neighbours", str(king.squares))
+
+## An 8x8 board with the given tiles missing. Kings sit in opposite corners.
+func _board_with_holes(holes: Array[Vector2i], pawn: Piece) -> Board:
+	var tiles: Array[Vector2i] = []
+	for y in 8:
+		for x in 8:
+			if not holes.has(Vector2i(x, y)):
+				tiles.append(Vector2i(x, y))
+	var b := Board.new()
+	b.tile_map.set_tiles(tiles)
+	for piece: Piece in [pawn, Piece.new(Piece.Type.KING, Team.PLAYER, Vector2i(7, 7)), Piece.new(Piece.Type.KING, Team.ENEMY_AI, Vector2i(7, 0))]:
+		b.piece_map.put_piece(piece.pos, piece)
+	b.team_to_move = pawn.team
+	return b
+
+func _promo_count(b: Board, from: Vector2i, to: Vector2i) -> int:
+	return b.get_available_moves_from(from).filter(func(m): return m.to == to and m.is_promotion()).size()
+
+func test_promotion_zone() -> void:
+	# A dead end inside the last 3 rows promotes, one row earlier doesn't
+	for case: Array in [[1, 4], [2, 0]]:
+		for team: Team in [Team.PLAYER, Team.ENEMY_AI]:
+			var forward := Vector2i.UP if team.is_player() else Vector2i.DOWN
+			var hole := Vector2i(2, case[0] if team.is_player() else 7 - case[0])
+			var pawn := Piece.new(Piece.Type.PAWN, team, hole - forward * 2, Piece.MOVED)
+			var b := _board_with_holes([hole], pawn)
+			_check(_promo_count(b, pawn.pos, hole - forward) == case[1], "promotion zone: dead end on row %d (%s)" % [case[0] + 2, team])
+
+	# A pawn facing a hole can step diagonally past it, but not onto a piece
+	var blocked := Vector2i(2, 4)
+	var b := _board_with_holes([blocked], Piece.new(Piece.Type.PAWN, Team.PLAYER, Vector2i(2, 5), Piece.MOVED))
+	_check(_same(_dests(b.get_available_moves_from(Vector2i(2, 5))), [Vector2i(1, 4), Vector2i(3, 4)]), "pawn: steps around a hole")
+	b.piece_map.put_piece(Vector2i(1, 4), Piece.new(Piece.Type.KNIGHT, Team.PLAYER, Vector2i(1, 4)))
+	_check(_same(_dests(b.get_available_moves_from(Vector2i(2, 5))), [Vector2i(3, 4)]), "pawn: can't step around a hole onto a friendly piece")
+
+	# En passant replaces the step onto the same square
+	b = _board_with_holes([Vector2i(3, 2)], Piece.new(Piece.Type.PAWN, Team.PLAYER, Vector2i(3, 3), Piece.MOVED))
+	b.piece_map.put_piece(Vector2i(4, 1), Piece.new(Piece.Type.PAWN, Team.ENEMY_AI, Vector2i(4, 1)))
+	b.team_to_move = Team.ENEMY_AI
+	b = b.perform_move(Move.new(Vector2i(4, 1), Vector2i(4, 3)))
+	var moves := b.get_available_moves_from(Vector2i(3, 3))
+	_check(_same(_dests(moves), [Vector2i(2, 2), Vector2i(4, 2)]), "pawn: en passant next to a hole keeps both squares", str(moves))
+	_check(moves.size() == 2 and moves.any(func(m): return m.to == Vector2i(4, 2) and m.is_en_passant()), "pawn: en passant beats stepping around a hole", str(moves))
+
+func test_board_generation() -> void:
+	var problems: Dictionary[String, int] = {}
+	var pawns := 0
+	var cramped := 0
+	for i in 300:
+		var is_boss := i % 3 == 0
+		var player_types := Config.factions[i % 4].piece_types.duplicate()
+		var enemy_types := PiecesGenerator.generate_piece_types(800 + i * 12)
+		var num_pieces := player_types.size() + enemy_types.size() + 2
+		var b := TilesGenerator.generate_boss_board(num_pieces) if is_boss else TilesGenerator.generate_board(num_pieces)
+		var tiles := b.tile_map.get_all_tiles()
+		var empty := 1.0 - float(num_pieces) / tiles.size()
+		if empty < (Config.boss_empty_squares if is_boss else Config.min_empty_squares) - 0.001 and tiles.size() < 120:
+			problems["too crowded"] = problems.get("too crowded", 0) + 1
+		if tiles.size() < (Config.boss_min_tiles if is_boss else Config.min_tiles):
+			problems["too small"] = problems.get("too small", 0) + 1
+		if tiles[-1].y - tiles[0].y + 1 < TilesGenerator.MIN_ROWS:
+			problems["too short"] = problems.get("too short", 0) + 1
+		if _count_connected(b, tiles[0]) != tiles.size():
+			problems["disconnected"] = problems.get("disconnected", 0) + 1
+		if is_boss and tiles.any(func(t: Vector2i): return not b.tile_map.has_tile(Vector2i(11 - t.x, t.y)) or not b.tile_map.has_tile(Vector2i(t.x, 11 - t.y))):
+			problems["not mirrored"] = problems.get("not mirrored", 0) + 1
+		if is_boss and range(12).any(func(y: int): return not b.tile_map.has_tile(Vector2i(5, y))):
+			problems["split in two"] = problems.get("split in two", 0) + 1
+
+		b = PiecesGenerator.populate_board(b, player_types, enemy_types)
+		if b.piece_map.get_all_pieces().size() != num_pieces:
+			problems["not populated"] = problems.get("not populated", 0) + 1
+		for piece in b.piece_map.get_all_pieces():
+			if PieceRules.get_rule(piece.type).can_promote:
+				pawns += 1
+				if b.tile_map.runway(piece.pos, piece.team) < PiecesGenerator.MIN_PAWN_RUNWAY:
+					cramped += 1
+		if not _pawns_are_in_front(b):
+			problems["pawn behind a piece"] = problems.get("pawn behind a piece", 0) + 1
+	_check(problems.is_empty(), "boards: big enough, connected and populated", str(problems))
+	_check(cramped < pawns * 0.03, "boards: pawns start with room", "%d of %d cramped" % [cramped, pawns])
+
+func _pawns_are_in_front(b: Board) -> bool:
+	for team: Team in [Team.PLAYER, Team.ENEMY_AI]:
+		var pawn_rows: Array[int] = []
+		var piece_rows: Array[int] = []
+		for piece in b.piece_map.get_team_pieces(team):
+			var rows := pawn_rows if PieceRules.get_rule(piece.type).can_promote else piece_rows
+			rows.append(b.tile_map.rows_to_far_edge(piece.pos, team))
+		if not pawn_rows.is_empty() and pawn_rows.max() > piece_rows.min():
+			return false
+	return true
+
+func _count_connected(b: Board, start: Vector2i) -> int:
+	var seen: Dictionary[Vector2i, bool] = {start: true}
+	var queue: Array[Vector2i] = [start]
+	while not queue.is_empty():
+		var pos: Vector2i = queue.pop_back()
+		for dir in TilesGenerator.DIRECTIONS:
+			if b.tile_map.has_tile(pos + dir) and not seen.has(pos + dir):
+				seen[pos + dir] = true
+				queue.append(pos + dir)
+	return seen.size()
