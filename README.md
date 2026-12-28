@@ -1,4 +1,4 @@
-# Chess Roguelike
+# Checkrift: Chess Roguelike
 
 
 

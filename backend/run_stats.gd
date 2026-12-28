@@ -6,6 +6,11 @@ var moves := 0
 var captured := 0
 var lost := 0
 var promotions := 0
+## Random and different for every run, so it says nothing about the player
+var run_id := Crypto.new().generate_random_bytes(16).hex_encode()
+var _event_count := 0
+var _fight_start_moves := 0
+var _fight_start_seconds := 0
 var _started_at := Time.get_ticks_msec()
 
 func record_move(mover: Team, move: Move) -> void:
@@ -20,6 +25,20 @@ func record_move(mover: Team, move: Move) -> void:
 		else:
 			lost += 1
 
+func start_fight() -> void:
+	_fight_start_moves = moves
+	_fight_start_seconds = seconds()
+
+func fight_moves() -> int:
+	return moves - _fight_start_moves
+
+func fight_seconds() -> int:
+	return seconds() - _fight_start_seconds
+
+func next_event_seq() -> int:
+	_event_count += 1
+	return _event_count - 1
+
 func seconds() -> int:
 	return int((Time.get_ticks_msec() - _started_at) / 1000.0)
 
@@ -32,6 +51,10 @@ func to_dict() -> Dictionary:
 		"lost": lost,
 		"promotions": promotions,
 		"seconds": seconds(),
+		"run_id": run_id,
+		"event_count": _event_count,
+		"fight_start_moves": _fight_start_moves,
+		"fight_start_seconds": _fight_start_seconds,
 	}
 
 static func from_dict(data: Dictionary) -> RunStats:
@@ -43,4 +66,9 @@ static func from_dict(data: Dictionary) -> RunStats:
 	stats.lost = data["lost"]
 	stats.promotions = data["promotions"]
 	stats._started_at -= data["seconds"] * 1000
+	# Missing from older saves
+	stats.run_id = data.get("run_id", stats.run_id)
+	stats._event_count = data.get("event_count", 0)
+	stats._fight_start_moves = data.get("fight_start_moves", 0)
+	stats._fight_start_seconds = data.get("fight_start_seconds", 0)
 	return stats

@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/settings/data_consent.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="2_panel"]
+
+[sub_resource type="LabelSettings" id="title"]
+font_size = 80
+
+[node name="DataConsent" type="CanvasLayer"]
+layer = 9
+script = ExtResource("1_script")
+
+[node name="Modal" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Rect" type="NinePatchRect" parent="Modal"]
+self_modulate = Color(0, 0, 0, 0.85)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 100.0
+offset_top = 100.0
+offset_right = -100.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_panel")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24
+
+[node name="V" type="VBoxContainer" parent="Modal/Rect"]
+custom_minimum_size = Vector2(1100, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="Label" type="Label" parent="Modal/Rect/V"]
+layout_mode = 2
+text = "Help balance the game?"
+label_settings = SubResource("title")
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Modal/Rect/V"]
+layout_mode = 2
+text = "You can share anonymous data about your runs, such as the armies you use, the rewards you pick and the fights you win or lose. It never includes who you are, and you can change this in the settings at any time."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Modal/Rect/V"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="DeclineButton" type="Button" parent="Modal/Rect/V/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "No Thanks"
+
+[node name="ShareButton" type="Button" parent="Modal/Rect/V/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Share"
+
+[node name="PrivacyButton" type="Button" parent="Modal/Rect/V"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Privacy Policy"
+flat = true
+
+[connection signal="pressed" from="Modal/Rect/V/Buttons/DeclineButton" to="." method="_on_decline_button_pressed"]
+[connection signal="pressed" from="Modal/Rect/V/Buttons/ShareButton" to="." method="_on_share_button_pressed"]
+[connection signal="pressed" from="Modal/Rect/V/PrivacyButton" to="." method="_on_privacy_button_pressed"]

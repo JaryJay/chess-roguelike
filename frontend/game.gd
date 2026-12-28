@@ -19,6 +19,7 @@ var saved_game_result: Match.Result
 var fight_number: int = 1
 var stats := RunStats.new()
 var _run_over: bool = false
+var _offered_rewards: Array[Reward] = []
 ## True between a win or loss and whatever follows it, when conceding must not change the result
 var _result_pending: bool = false
 const GEAR_WHITE := preload("res://assets/ui/gear_white.png")
@@ -34,6 +35,7 @@ const BOSS_DELAY := 2.8
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
 	_init_settings_ui()
+	_track("run_started")
 	_start_fight()
 
 func init_with_save(save: RunSave) -> void:
@@ -58,6 +60,7 @@ func _start_fight(saved_board: Board = null) -> void:
 	_apply_boss_setup_if_needed()
 	if not saved_board:
 		_pick_side()
+		stats.start_fight()
 	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
 	_bind_board()
 	board.init_with_game_setup(game_setup, saved_board)
@@ -77,6 +80,19 @@ func _save_run(current_board: Board, rewards: Array[Reward] = []) -> void:
 	save.board = current_board
 	save.rewards = rewards
 	save.write()
+
+# Has to come before saving the run, which includes how many events it has sent
+func _track(event_name: String, data: Dictionary = {}) -> void:
+	if _run_over:
+		return
+	data.merge({
+		"mode": "classic" if game_setup.classic_mode else "roguelike",
+		"faction": game_setup.faction.name if game_setup.faction else "",
+		"difficulty": game_setup.difficulty.name,
+		"fight": fight_number,
+		"army": game_setup.piece_types.map(func(t: Piece.Type): return Piece.TYPE_TO_STRING[t]),
+	})
+	Telemetry.track(event_name, stats, data)
 
 func init_randomly() -> void:
 	board.init_randomly()
@@ -120,6 +136,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_board_node_game_over(game_result: Match.Result) -> void:
 	saved_game_result = game_result
+	_track("fight_ended", {
+		"result": Match.Result.find_key(game_result).to_lower(),
+		"boss": Bosses.get_boss(game_setup.boss_index).name if game_setup.is_boss_fight else "",
+		"player_is_white": Team.player_is_white,
+		"enemy_credits": game_setup.enemy_credits,
+		"moves": stats.fight_moves(),
+		"seconds": stats.fight_seconds(),
+	})
 	match game_result:
 		Match.Result.WIN:
 			_result_pending = true
@@ -133,7 +157,7 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 			var subtitle := "Checkmated on fight %d" % fight_number
 			if game_setup.is_boss_fight:
 				subtitle = "%s stopped you on fight %d" % [Bosses.get_boss(game_setup.boss_index).name, fight_number]
-			_after(BOSS_DELAY if game_setup.is_boss_fight else LOSS_DELAY, _end_run.bind("Defeat", subtitle))
+			_after(BOSS_DELAY if game_setup.is_boss_fight else LOSS_DELAY, _end_run.bind("defeat", "Defeat", subtitle))
 			return
 		Match.Result.DRAW_STALEMATE:
 			game_over_label.text = "Stalemate!"
@@ -147,7 +171,7 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 func _on_boss_defeated() -> void:
 	stats.bosses_defeated += 1
 	if game_setup.boss_index == NUM_BOSSES - 1:
-		_after(BOSS_DELAY, _end_run.bind("Victory!", "All three bosses have fallen."))
+		_after(BOSS_DELAY, _end_run.bind("victory", "Victory!", "All three bosses have fallen."))
 	else:
 		_after(BOSS_DELAY, _advance_after_win)
 
@@ -170,16 +194,32 @@ func _advance_after_win() -> void:
 		_offer_rewards(Rewards.pick(game_setup, REWARD_COUNT))
 
 func _offer_rewards(rewards: Array[Reward]) -> void:
+	_offered_rewards = rewards
 	_save_run(null, rewards)
 	ui_layer.hide()
 	reward_select_ui.open(game_setup, rewards)
 
-func _on_reward_select_ui_reward_applied() -> void:
+func _on_reward_select_ui_reward_applied(reward: Reward, outcome: int) -> void:
+	_track("reward_chosen", {
+		"offered": _offered_rewards.map(func(r: Reward): return r.display_name),
+		"chosen": reward.display_name,
+		"outcome": outcome,
+	})
 	_save_run(null)
 
-func _end_run(title: String, subtitle: String) -> void:
+func _end_run(result: String, title: String, subtitle: String) -> void:
 	if _run_over:
 		return
+	_track("run_ended", {
+		"result": result,
+		"fights_won": stats.fights_won,
+		"bosses_defeated": stats.bosses_defeated,
+		"moves": stats.moves,
+		"captured": stats.captured,
+		"lost": stats.lost,
+		"promotions": stats.promotions,
+		"seconds": stats.seconds(),
+	})
 	_run_over = true
 	RunSave.delete()
 	_clear_board()
@@ -225,7 +265,7 @@ func _on_concede_button_pressed() -> void:
 	pause_menu.hide()
 	if _result_pending:
 		return
-	_end_run("Run over", "Conceded on fight %d" % fight_number)
+	_end_run("conceded", "Run over", "Conceded on fight %d" % fight_number)
 
 func _on_reward_select_ui_finished() -> void:
 	recreate_board()

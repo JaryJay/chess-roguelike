@@ -60,9 +60,16 @@ layout_mode = 2
 text = "Premoving"
 alignment = 1
 
+[node name="ShareDataCheckBox" type="CheckButton" parent="Modal/Rect/H"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Share anonymous gameplay data"
+alignment = 1
+
 [node name="BackButton" type="Button" parent="Modal/Rect/H"]
 layout_mode = 2
 text = "Back"
 
 [connection signal="toggled" from="Modal/Rect/H/PremovingCheckBox" to="." method="_on_premoving_checkbox_toggled"]
+[connection signal="toggled" from="Modal/Rect/H/ShareDataCheckBox" to="." method="_on_share_data_checkbox_toggled"]
 [connection signal="pressed" from="Modal/Rect/H/BackButton" to="." method="_on_back_button_pressed"]
