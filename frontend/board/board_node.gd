@@ -68,14 +68,14 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 		b = TilesGenerator.generate_board(_count_pieces(game_setup.piece_types, enemy_types))
 		b = PiecesGenerator.populate_board(b, game_setup.piece_types, enemy_types)
 	
+	b.team_to_move = Team.white()
+	promotion_ui.update_icons()
 	_create_board_ui()
 	state = BoardNodeState.INITIALIZED
 	if is_boss_fight:
 		_play_boss_intro()
-
-	# Trigger AI's first move
-	if ai_vs_ai_mode:
-		_trigger_ai_move()
+	elif b.team_to_move != player_team:
+		_start_ai_turn_after_spawn()
 
 func _count_pieces(player_types: Array[Piece.Type], enemy_types: Array[Piece.Type]) -> int:
 	return player_types.size() + enemy_types.size() + 2 # The kings
@@ -797,7 +797,18 @@ func _play_boss_intro() -> void:
 	tw.tween_callback(func():
 		input_state = InputState.NONE
 		boss_intro_finished.emit()
+		if b.team_to_move != player_team:
+			end_player_turn()
 	)
+
+# Moving a piece while it is still spawning in would leave it in the wrong place
+func _start_ai_turn_after_spawn() -> void:
+	var delay := 0.0
+	for tile: Vector2i in b.tile_map.get_all_tiles():
+		delay = maxf(delay, TileNodes.spawn_delay(tile, false))
+	var tw := create_tween()
+	tw.tween_interval(delay + 0.6)
+	tw.tween_callback(end_player_turn)
 
 func _drop_piece(piece_node: PieceNode, weight: float) -> void:
 	var landing := piece_node.calculate_target_position()

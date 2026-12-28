@@ -3,11 +3,13 @@ class_name Game extends Node2D
 @onready var board: BoardNode = $BoardNode
 @onready var game_over_label: Label = $GameOverLayer/Modal/Rect/H/Label
 @onready var game_over_rect: Control = $GameOverLayer/Modal
-@onready var settings_rect: Control = $SettingsLayer/Modal
-@onready var premoving_checkbox: CheckButton = $SettingsLayer/Modal/Rect/H/PremovingCheckBox
+@onready var pause_menu: Control = $PauseLayer/Modal
+@onready var premoving_checkbox: CheckButton = $PauseLayer/Modal/Rect/H/PremovingCheckBox
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
 @onready var ui_layer: CanvasLayer = $UILayer
+@onready var pause_button: TextureButton = $UILayer/PauseButton
+@onready var turn_indicator: TurnIndicator = $UILayer/TurnIndicator
 @onready var boss_face_node: BossFaceNode = $BossFaceNode
 @onready var boss_fight_controller: BossFightController = $BossFightController
 
@@ -19,6 +21,8 @@ var stats := RunStats.new()
 var _run_over: bool = false
 ## True between a win or loss and whatever follows it, when conceding must not change the result
 var _result_pending: bool = false
+const GEAR_WHITE := preload("res://assets/ui/gear_white.png")
+const GEAR_BLACK := preload("res://assets/ui/gear_black.png")
 const BOSS_INTERVAL := 5
 const NUM_BOSSES := 3
 const WIN_DELAY := 0.6
@@ -30,12 +34,14 @@ func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
 	premoving_checkbox.button_pressed = Settings.premoving_enabled
 	# Phone apps aren't expected to quit themselves
-	$SettingsLayer/Modal/Rect/H/QuitButton.visible = not OS.has_feature("mobile")
+	$PauseLayer/Modal/Rect/H/QuitButton.visible = not OS.has_feature("mobile")
 	_apply_boss_setup_if_needed()
+	_pick_side()
 	# Note: initial board's game_over signal is connected via the scene file
 	_bind_board()
 	board.init_with_game_setup(game_setup)
 	_setup_boss_controller_if_needed()
+	_show_first_turn()
 
 func init_randomly() -> void:
 	board.init_randomly()
@@ -48,6 +54,10 @@ func _apply_boss_setup_if_needed() -> void:
 		game_setup.is_boss_fight = false
 		game_setup.boss_index = -1
 
+func _pick_side() -> void:
+	Team.player_is_white = not game_setup.difficulty.random_side or randf() < 0.5
+	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
+
 func _setup_boss_controller_if_needed() -> void:
 	if game_setup.is_boss_fight:
 		var boss_data := Bosses.get_boss(game_setup.boss_index)
@@ -56,12 +66,19 @@ func _setup_boss_controller_if_needed() -> void:
 	else:
 		boss_face_node.hide()
 
+func _show_first_turn() -> void:
+	# Nobody can move during a boss's intro
+	if game_setup.is_boss_fight:
+		board.boss_intro_finished.connect(func(): turn_indicator.show_turn(board.b))
+	else:
+		turn_indicator.show_turn(board.b)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_settings"):
-		if settings_rect.visible:
-			_close_settings()
+		if pause_menu.visible:
+			_close_pause_menu()
 		else:
-			_open_settings()
+			_open_pause_menu()
 		get_viewport().set_input_as_handled()
 
 func _on_board_node_game_over(game_result: Match.Result) -> void:
@@ -113,6 +130,7 @@ func _advance_after_win() -> void:
 	if game_setup.classic_mode:
 		recreate_board()
 	else:
+		ui_layer.hide()
 		reward_select_ui.open(game_setup)
 
 func _end_run(title: String, subtitle: String) -> void:
@@ -150,15 +168,16 @@ func _clear_board() -> void:
 	for tile_node: TileNode in get_tree().get_nodes_in_group("tile_nodes"):
 		tile_node.remove_from_group("tile_nodes")
 	game_over_rect.hide()
-	settings_rect.hide()
+	pause_menu.hide()
 	boss_face_node.hide()
+	turn_indicator.hide()
 
 func _cancel_board_pointer() -> void:
 	if is_instance_valid(board):
 		board.cancel_pointer()
 
 func _on_concede_button_pressed() -> void:
-	settings_rect.hide()
+	pause_menu.hide()
 	if _result_pending:
 		return
 	_end_run("Run over", "Conceded on fight %d" % fight_number)
@@ -170,17 +189,22 @@ func recreate_board() -> void:
 	# A reward still animating when the run was conceded ends up here
 	if _run_over:
 		return
+	ui_layer.show()
 	_apply_boss_setup_if_needed()
+	_pick_side()
 	board = load("res://frontend/board/board_node.tscn").instantiate()
 	add_child(board)
 	board.game_over.connect(_on_board_node_game_over)
 	_bind_board()
 	board.init_with_game_setup(game_setup)
 	_setup_boss_controller_if_needed()
+	_show_first_turn()
 
 func _bind_board() -> void:
 	board.move_performed.connect(
-		func(mover: Team, move: Move, _after_board: Board): stats.record_move(mover, move))
+		func(mover: Team, move: Move, after_board: Board):
+			stats.record_move(mover, move)
+			turn_indicator.show_turn(after_board))
 
 func _on_run_summary_closed() -> void:
 	get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
@@ -189,23 +213,23 @@ func _on_run_summary_closed() -> void:
 func _on_quit_button_pressed() -> void:
 	get_tree().quit()
 
-func _open_settings() -> void:
-	settings_rect.show()
+func _open_pause_menu() -> void:
+	pause_menu.show()
 	_cancel_board_pointer()
-	settings_rect.modulate.a = 0.0
+	pause_menu.modulate.a = 0.0
 	var tw := create_tween()
-	tw.tween_property(settings_rect, "modulate:a", 1.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
+	tw.tween_property(pause_menu, "modulate:a", 1.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
 
-func _close_settings() -> void:
+func _close_pause_menu() -> void:
 	var tw := create_tween()
-	tw.tween_property(settings_rect, "modulate:a", 0.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
-	tw.tween_callback(settings_rect.hide)
+	tw.tween_property(pause_menu, "modulate:a", 0.0, 0.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
+	tw.tween_callback(pause_menu.hide)
 
-func _on_settings_button_pressed() -> void:
-	_open_settings()
+func _on_pause_button_pressed() -> void:
+	_open_pause_menu()
 
-func _on_back_button_pressed() -> void:
-	_close_settings()
+func _on_resume_button_pressed() -> void:
+	_close_pause_menu()
 
 func _on_premoving_checkbox_toggled(enabled: bool) -> void:
 	Settings.save_premoving_enabled(enabled)

@@ -3,6 +3,9 @@ class_name Team extends Resource
 static var PLAYER = Team.new(15)
 static var ENEMY_AI = Team.new(20)
 
+## Changes between fights, see Game._pick_side()
+static var player_is_white := true
+
 var _key: int
 
 func _init(key: int) -> void:
@@ -13,6 +16,13 @@ func is_player() -> bool:
 
 func is_enemy() -> bool:
 	return self == ENEMY_AI
+
+## The team that moves first
+static func white() -> Team:
+	return PLAYER if player_is_white else ENEMY_AI
+
+func is_white() -> bool:
+	return self == white()
 
 func is_hostile_to(t: Team) -> bool:
 	assert(t != null)

@@ -24,6 +24,12 @@ func get_all_tile_nodes() -> Array[TileNode]:
 static func ripple_delay(board_pos: Vector2i) -> float:
 	return Vector2(board_pos).distance_to(Vector2.ONE * (Config.max_board_size - 1) * 0.5) * 0.07
 
+static func spawn_delay(board_pos: Vector2i, ripple: bool) -> float:
+	if ripple:
+		return ripple_delay(board_pos)
+	var n := board_pos.x + board_pos.y
+	return pow(n / 14.0, 3) * 0.8 + n * 0.05
+
 func create_tile_nodes(tile_positions: Array[Vector2i], ripple: bool = false) -> void:
 	_tile_nodes.resize(Config.max_board_size)
 	for y in _tile_nodes.size():
@@ -43,8 +49,7 @@ func create_tile_nodes(tile_positions: Array[Vector2i], ripple: bool = false) ->
 		tile_node.modulate = Color.TRANSPARENT
 		tile_node.position += Vector2(0, -10)
 		var tw := tile_node.create_tween().set_parallel().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
-		var n := tile_pos.x + tile_pos.y
-		tw.tween_interval(ripple_delay(tile_pos) if ripple else pow(n / 14.0, 3) * 0.8 + n * 0.05)
+		tw.tween_interval(spawn_delay(tile_pos, ripple))
 		tw.chain().tween_property(tile_node, "scale", Vector2.ONE, 0.2)
 		tw.tween_property(tile_node, "modulate", Color.WHITE, 0.2)
 		tw.tween_property(tile_node, "position", Vector2(0, 10), 0.2).as_relative()

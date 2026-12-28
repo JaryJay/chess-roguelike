@@ -110,6 +110,7 @@ func _load_config_or_default() -> void:
 
 func _save_config() -> void:
 	var config = ConfigFile.new()
+	config.load("user://settings.cfg") # Keep the other settings
 	config.set_value("settings", "difficulty", game_setup.difficulty.name)
 	config.set_value("settings", "faction", game_setup.faction.name)
 	config.save("user://settings.cfg")

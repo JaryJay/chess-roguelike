@@ -21,9 +21,7 @@ func spawn_piece(piece: Piece, animate: bool = false, ripple: bool = false) -> P
 		piece_node.position += Vector2(0, -10)
 		piece_node.rotation = randf_range(-0.4, 0.4)
 		var tw := piece_node.create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CUBIC)
-		var n := piece.pos.x + piece.pos.y
-		var delay := TileNodes.ripple_delay(piece.pos) if ripple else pow(n / 14.0, 3) * 0.8 + n * 0.05
-		tw.tween_interval(delay + 0.15)
+		tw.tween_interval(TileNodes.spawn_delay(piece.pos, ripple) + 0.15)
 		tw.chain().tween_property(piece_node, "scale", Vector2.ONE, 0.2)
 		tw.tween_property(piece_node, "modulate", Color.WHITE, 0.1)
 		tw.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BOUNCE)

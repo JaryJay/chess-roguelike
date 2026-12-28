@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://bltechx2mha0j" path="res://main.gd" id="1_fdhfs"]
 [ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight_black.tres" id="2_h2yge"]
 [ext_resource type="Texture2D" uid="uid://c3lglntwkebc8" path="res://frontend/pieces/textures/king_white.tres" id="3_1bvp3"]
+[ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="4_gear"]
+[ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="6_gear_script"]
+[ext_resource type="PackedScene" path="res://frontend/settings/settings_menu.tscn" id="5_settings"]
 
 [sub_resource type="Animation" id="Animation_h2yge"]
 length = 0.001
@@ -262,6 +265,25 @@ theme_override_font_sizes/font_size = 28
 text = "Privacy Policy"
 flat = true
 
+[node name="SettingsButton" type="TextureButton" parent="UI/Control"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -128.0
+offset_top = 30.0
+offset_right = -40.0
+offset_bottom = 118.0
+grow_horizontal = 0
+pivot_offset = Vector2(44, 44)
+texture_normal = ExtResource("4_gear")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("6_gear_script")
+
+[node name="SettingsMenu" parent="." instance=ExtResource("5_settings")]
+
 [node name="BG" type="Node2D" parent="." unique_id=351326736]
 
 [node name="PawnSprite" type="Sprite2D" parent="BG" unique_id=264545172]
@@ -283,4 +305,5 @@ position = Vector2(960, 540)
 
 [connection signal="pressed" from="UI/Control/VBoxContainer/NewGameButton" to="." method="_on_new_game_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/ClassicGameButton" to="." method="_on_classic_game_button_pressed"]
+[connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]
 [connection signal="pressed" from="UI/Control/PrivacyButton" to="." method="_on_privacy_button_pressed"]

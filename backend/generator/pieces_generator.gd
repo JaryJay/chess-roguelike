@@ -152,12 +152,15 @@ static func populate_classic_board(board: Board) -> Board:
 	var new_board := board.duplicate()
 	new_board.piece_map = BoardPieceMap.new()
 
-	const back_row = [Piece.Type.ROOK, Piece.Type.KNIGHT, Piece.Type.BISHOP, Piece.Type.QUEEN, Piece.Type.KING, Piece.Type.BISHOP, Piece.Type.KNIGHT, Piece.Type.ROOK]
+	var back_row := [Piece.Type.ROOK, Piece.Type.KNIGHT, Piece.Type.BISHOP, Piece.Type.QUEEN, Piece.Type.KING, Piece.Type.BISHOP, Piece.Type.KNIGHT, Piece.Type.ROOK]
+	# From black's side of the board, the king is left of the queen
+	if not Team.PLAYER.is_white():
+		back_row.reverse()
 
 	# Player pieces
 	for x in range(8):
 		# back row
-		var piece_type = back_row[x]
+		var piece_type: Piece.Type = back_row[x]
 		var piece = Piece.new(piece_type, Team.PLAYER, Vector2i(x, 7))
 		new_board.piece_map.put_piece(piece.pos, piece)
 		# pawns
@@ -168,7 +171,7 @@ static func populate_classic_board(board: Board) -> Board:
 	# Enemy pieces
 	for x in range(8):
 		# back row
-		var piece_type = back_row[x]
+		var piece_type: Piece.Type = back_row[x]
 		var piece = Piece.new(piece_type, Team.ENEMY_AI, Vector2i(x, 0))
 		new_board.piece_map.put_piece(piece.pos, piece)
 		# pawns

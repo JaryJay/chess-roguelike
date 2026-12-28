@@ -44,8 +44,10 @@ static func create(_piece_type: Piece.Type, icon_size: Vector2) -> PieceIcon:
 	icon._glow = glow
 	return icon
 
+## In the color the player currently has
 static func texture_for(_piece_type: Piece.Type) -> Texture2D:
-	return load("res://frontend/pieces/textures/%s_white.tres" % Piece.TYPE_TO_STRING[_piece_type])
+	var color := "white" if Team.PLAYER.is_white() else "black"
+	return load("res://frontend/pieces/textures/%s_%s.tres" % [Piece.TYPE_TO_STRING[_piece_type], color])
 
 static func display_name_for(_piece_type: Piece.Type) -> String:
 	return Piece.TYPE_TO_STRING[_piece_type].capitalize()
