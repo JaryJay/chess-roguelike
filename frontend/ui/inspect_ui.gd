@@ -121,12 +121,7 @@ func _show_piece(piece_type: Piece.Type, team: Team) -> void:
 	_name_label.text = PieceIcon.display_name_for(piece_type)
 
 func _show_notes(pattern: MovePattern) -> void:
-	var notes: PackedStringArray = []
-	if not pattern.unbounded_dirs.is_empty():
-		notes.append("Arrows: keeps going to the edge of the board.")
-	if pattern.promotes:
-		notes.append("Promotes on the far edge.")
-	_notes_label.text = "\n".join(notes)
+	_notes_label.text = "Promotes on the far edge." if pattern.promotes else ""
 
 func _build_legend(pattern: MovePattern) -> void:
 	for child in _legend.get_children():
