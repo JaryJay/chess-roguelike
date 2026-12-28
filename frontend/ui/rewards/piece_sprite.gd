@@ -1,15 +1,10 @@
 class_name PieceSprite extends Node2D
 
 var piece_type: Piece.Type
-var selected: bool = false:
-	set(value):
-		selected = value
-		_glow.visible = value
 var size: Vector2
 var row_height: float
 
 var _tap_tween: Tween
-var _glow: Sprite2D
 
 static func create(_piece_type: Piece.Type, pixel_scale: float, _row_height: float) -> PieceSprite:
 	var piece := PieceSprite.new()
@@ -31,12 +26,6 @@ static func create(_piece_type: Piece.Type, pixel_scale: float, _row_height: flo
 	piece.size = region_size * pixel_scale
 	sprite.position.y = _row_height / 2.0 - piece.size.y / 2.0
 
-	piece._glow = Sprite2D.new()
-	piece._glow.texture = PieceIcon.GLOW_TEXTURE
-	piece._glow.scale = Vector2.ONE * piece.size.y * PieceIcon.GLOW_SCALE / PieceIcon.GLOW_TEXTURE.get_height()
-	piece._glow.position = sprite.position
-	piece._glow.visible = false
-	piece.add_child(piece._glow)
 	piece.add_child(sprite)
 	return piece
 
