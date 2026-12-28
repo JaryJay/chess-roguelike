@@ -175,7 +175,7 @@ func _on_hold_timer_timeout() -> void:
 	# Letting go of the pointer may have played a premove that ended the match
 	if b.is_match_over():
 		return
-	inspect_ui.open(piece.type, piece.team)
+	inspect_ui.open(piece.type, piece.team, piece.team.is_white())
 	_inspect_hint.hide()
 	if not Settings.has_inspected:
 		Settings.save_has_inspected()

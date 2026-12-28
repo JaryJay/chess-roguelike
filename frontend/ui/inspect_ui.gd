@@ -55,12 +55,12 @@ func _input(event: InputEvent) -> void:
 	if is_back or (is_press and button.button_index == MOUSE_BUTTON_LEFT):
 		close()
 
-func open(piece_type: Piece.Type, team: Team = Team.PLAYER) -> void:
+func open(piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true) -> void:
 	shown_type = piece_type
 	is_open = true
 	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
-	_show_piece(piece_type, team)
-	_diagram.set_piece(piece_type, team)
+	_show_piece(piece_type, is_white)
+	_diagram.set_piece(piece_type, team, is_white)
 	_show_notes(_diagram.pattern)
 	_build_legend(_diagram.pattern)
 	show()
@@ -110,8 +110,8 @@ func _set_blur(amount: float) -> void:
 func _get_blur() -> float:
 	return (_blur.material as ShaderMaterial).get_shader_parameter("amount")
 
-func _show_piece(piece_type: Piece.Type, team: Team) -> void:
-	var texture := PieceIcon.texture_for(piece_type, team) as AtlasTexture
+func _show_piece(piece_type: Piece.Type, is_white: bool) -> void:
+	var texture := PieceIcon.texture_for(piece_type, is_white) as AtlasTexture
 	_piece_sprite.texture = texture.atlas
 	_piece_sprite.region_rect = texture.region
 	var height := texture.region.size.y

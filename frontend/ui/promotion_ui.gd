@@ -4,10 +4,11 @@ signal promotion_chosen(promotion_type: Piece.Type)
 signal cancelled
 
 func update_icons() -> void:
-	$Center/Panel/Choices/QueenButton.icon = PieceIcon.texture_for(Piece.Type.QUEEN)
-	$Center/Panel/Choices/RookButton.icon = PieceIcon.texture_for(Piece.Type.ROOK)
-	$Center/Panel/Choices/BishopButton.icon = PieceIcon.texture_for(Piece.Type.BISHOP)
-	$Center/Panel/Choices/KnightButton.icon = PieceIcon.texture_for(Piece.Type.KNIGHT)
+	var is_white := Team.PLAYER.is_white()
+	$Center/Panel/Choices/QueenButton.icon = PieceIcon.texture_for(Piece.Type.QUEEN, is_white)
+	$Center/Panel/Choices/RookButton.icon = PieceIcon.texture_for(Piece.Type.ROOK, is_white)
+	$Center/Panel/Choices/BishopButton.icon = PieceIcon.texture_for(Piece.Type.BISHOP, is_white)
+	$Center/Panel/Choices/KnightButton.icon = PieceIcon.texture_for(Piece.Type.KNIGHT, is_white)
 
 # Only presses on the dimmed area get this far; the panel stops the rest
 func _gui_input(event: InputEvent) -> void:
