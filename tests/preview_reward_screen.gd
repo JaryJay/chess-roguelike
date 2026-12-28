@@ -34,7 +34,7 @@ func _open() -> void:
 	_setup = GameSetup.new()
 	for piece_name in ARMY:
 		_setup.piece_types.append(Piece.STRING_TO_TYPE[piece_name])
-	_ui.open(_setup)
+	_ui.open(_setup, Rewards.pick(_setup, 3))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_R:

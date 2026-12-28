@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="4_gear"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="6_gear_script"]
 [ext_resource type="PackedScene" path="res://frontend/settings/settings_menu.tscn" id="5_settings"]
+[ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="4_panel"]
 
 [sub_resource type="Animation" id="Animation_h2yge"]
 length = 0.001
@@ -199,6 +200,10 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 20
 
+[node name="ContinueButton" type="Button" parent="UI/Control/VBoxContainer"]
+layout_mode = 2
+text = "Continue"
+
 [node name="NewGameButton" type="Button" parent="UI/Control/VBoxContainer" unique_id=490614322]
 layout_mode = 2
 text = "New Game"
@@ -284,6 +289,65 @@ script = ExtResource("6_gear_script")
 
 [node name="SettingsMenu" parent="." instance=ExtResource("5_settings")]
 
+[node name="AbandonModal" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rect" type="NinePatchRect" parent="UI/AbandonModal"]
+self_modulate = Color(0, 0, 0, 0.85)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 100.0
+offset_top = 100.0
+offset_right = -100.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+texture = ExtResource("4_panel")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24
+
+[node name="V" type="VBoxContainer" parent="UI/AbandonModal/Rect"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+
+[node name="Label" type="Label" parent="UI/AbandonModal/Rect/V"]
+layout_mode = 2
+text = "Start over?"
+label_settings = SubResource("LabelSettings_wu52y")
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="UI/AbandonModal/Rect/V"]
+layout_mode = 2
+text = "This will replace your saved game."
+horizontal_alignment = 1
+
+[node name="AbandonButton" type="Button" parent="UI/AbandonModal/Rect/V"]
+layout_mode = 2
+text = "Start Over"
+
+[node name="KeepButton" type="Button" parent="UI/AbandonModal/Rect/V"]
+layout_mode = 2
+text = "Back"
+
 [node name="BG" type="Node2D" parent="." unique_id=351326736]
 
 [node name="PawnSprite" type="Sprite2D" parent="BG" unique_id=264545172]
@@ -303,6 +367,9 @@ region_rect = Rect2(92, 80, 13, 24)
 [node name="Camera2D" type="Camera2D" parent="BG" unique_id=1118894938]
 position = Vector2(960, 540)
 
+[connection signal="pressed" from="UI/AbandonModal/Rect/V/AbandonButton" to="." method="_on_abandon_button_pressed"]
+[connection signal="pressed" from="UI/AbandonModal/Rect/V/KeepButton" to="." method="_on_keep_button_pressed"]
+[connection signal="pressed" from="UI/Control/VBoxContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/NewGameButton" to="." method="_on_new_game_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/ClassicGameButton" to="." method="_on_classic_game_button_pressed"]
 [connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]

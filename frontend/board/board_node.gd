@@ -48,7 +48,8 @@ var _held_piece: Piece = null
 var _tap_on_release: bool = false
 var is_boss_fight: bool = false
 
-func init_with_game_setup(game_setup: GameSetup) -> void:
+## Generates a new board unless given one to continue from
+func init_with_game_setup(game_setup: GameSetup, saved_board: Board = null) -> void:
 	assert(Config.loaded, "Config not loaded!")
 	if ai_vs_ai_mode:
 		ai_thread1.init(ABSearchAIV4.new())
@@ -59,31 +60,41 @@ func init_with_game_setup(game_setup: GameSetup) -> void:
 	is_boss_fight = game_setup.is_boss_fight
 	_reset_board_state()
 
-	if game_setup.is_boss_fight:
-		var boss_data := Bosses.get_boss(game_setup.boss_index)
-		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, boss_data.eval_randomness_override))
-		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
-		var enemy_types := PiecesGenerator.generate_piece_types(boss_credits)
-		b = TilesGenerator.generate_boss_board(_count_pieces(game_setup.piece_types, enemy_types))
-		b = PiecesGenerator.populate_board(b, game_setup.piece_types, enemy_types)
-	elif game_setup.classic_mode:
-		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
-		b = TilesGenerator.generate_classic_board()
-		b = PiecesGenerator.populate_classic_board(b)
-	else:
-		ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, game_setup.difficulty.eval_randomness))
-		var enemy_types := PiecesGenerator.generate_piece_types(game_setup.enemy_credits)
-		b = TilesGenerator.generate_board(_count_pieces(game_setup.piece_types, enemy_types))
-		b = PiecesGenerator.populate_board(b, game_setup.piece_types, enemy_types)
-	
-	b.team_to_move = Team.white()
+	var eval_randomness := game_setup.difficulty.eval_randomness
+	if is_boss_fight:
+		eval_randomness = Bosses.get_boss(game_setup.boss_index).eval_randomness_override
+	ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, eval_randomness))
+	b = saved_board if saved_board else _generate_board(game_setup)
+
 	promotion_ui.update_icons()
 	_create_board_ui()
 	state = BoardNodeState.INITIALIZED
 	if is_boss_fight:
 		_play_boss_intro()
-	elif b.team_to_move != player_team:
+	elif _starts_without_player():
 		_start_ai_turn_after_spawn()
+
+func _generate_board(game_setup: GameSetup) -> Board:
+	var board: Board
+	if game_setup.is_boss_fight:
+		var boss_data := Bosses.get_boss(game_setup.boss_index)
+		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
+		var enemy_types := PiecesGenerator.generate_piece_types(boss_credits)
+		board = TilesGenerator.generate_boss_board(_count_pieces(game_setup.piece_types, enemy_types))
+		board = PiecesGenerator.populate_board(board, game_setup.piece_types, enemy_types)
+	elif game_setup.classic_mode:
+		board = TilesGenerator.generate_classic_board()
+		board = PiecesGenerator.populate_classic_board(board)
+	else:
+		var enemy_types := PiecesGenerator.generate_piece_types(game_setup.enemy_credits)
+		board = TilesGenerator.generate_board(_count_pieces(game_setup.piece_types, enemy_types))
+		board = PiecesGenerator.populate_board(board, game_setup.piece_types, enemy_types)
+	board.team_to_move = Team.white()
+	return board
+
+# A continued match can already be over, if the game was closed before its result was handled
+func _starts_without_player() -> bool:
+	return b.team_to_move != player_team or b.is_match_over()
 
 func _count_pieces(player_types: Array[Piece.Type], enemy_types: Array[Piece.Type]) -> int:
 	return player_types.size() + enemy_types.size() + 2 # The kings
@@ -853,7 +864,7 @@ func _play_boss_intro() -> void:
 	tw.tween_callback(func():
 		input_state = InputState.NONE
 		boss_intro_finished.emit()
-		if b.team_to_move != player_team:
+		if _starts_without_player():
 			end_player_turn()
 	)
 

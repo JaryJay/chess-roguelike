@@ -225,4 +225,5 @@ script = ExtResource("6_bossctrl")
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ConcedeButton" to="." method="_on_concede_button_pressed"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/QuitButton" to="." method="_on_quit_button_pressed"]
 [connection signal="finished" from="RewardSelectUI" to="." method="_on_reward_select_ui_finished"]
+[connection signal="reward_applied" from="RewardSelectUI" to="." method="_on_reward_select_ui_reward_applied"]
 [connection signal="closed" from="RunSummary" to="." method="_on_run_summary_closed"]

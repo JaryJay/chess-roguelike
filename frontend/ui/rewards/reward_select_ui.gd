@@ -1,5 +1,6 @@
 class_name RewardSelectUI extends CanvasLayer
 
+signal reward_applied
 signal finished
 
 const CARD_SCENE: PackedScene = preload("res://frontend/ui/rewards/reward_card.tscn")
@@ -39,7 +40,7 @@ func _fit_army_bar() -> void:
 	_army_bar.global_position = _army_area.global_position + _army_area.size / 2.0
 	_army_bar.max_width = _army_area.size.x
 
-func open(game_setup: GameSetup, count: int = 3) -> void:
+func open(game_setup: GameSetup, rewards: Array[Reward]) -> void:
 	assert(is_node_ready(), "RewardSelectUI must be ready before opening")
 	_game_setup = game_setup
 	_busy = false
@@ -53,7 +54,6 @@ func open(game_setup: GameSetup, count: int = 3) -> void:
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.3)
 
-	var rewards := Rewards.pick(game_setup, count)
 	if rewards.is_empty():
 		_title_label.text = "No upgrades available"
 		_busy = true
@@ -113,9 +113,11 @@ func _on_card_chosen(card: RewardCard) -> void:
 	var reward := card.reward
 	_title_label.text = "Rolling..." if reward.get_outcome_count() > 1 else reward.display_name
 	var outcome := reward.roll_outcome()
+	# Before the roll is shown, so that it can't be undone by closing the game
+	reward.apply(_game_setup, outcome)
+	reward_applied.emit()
 	await card.play_roll(outcome)
 	_title_label.text = reward.display_name
-	reward.apply(_game_setup, outcome)
 	await _army_bar.animate_to(_game_setup.piece_types)
 
 	await get_tree().create_timer(RESULT_HOLD_TIME).timeout

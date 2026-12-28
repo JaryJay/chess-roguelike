@@ -25,6 +25,7 @@ const GEAR_WHITE := preload("res://assets/ui/gear_white.png")
 const GEAR_BLACK := preload("res://assets/ui/gear_black.png")
 const BOSS_INTERVAL := 5
 const NUM_BOSSES := 3
+const REWARD_COUNT := 3
 const WIN_DELAY := 0.6
 const LOSS_DELAY := 1.2
 # Long enough to read the boss's last line
@@ -32,16 +33,50 @@ const BOSS_DELAY := 2.8
 
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
+	_init_settings_ui()
+	_start_fight()
+
+func init_with_save(save: RunSave) -> void:
+	game_setup = save.game_setup
+	fight_number = save.fight_number
+	stats = save.stats
+	Team.player_is_white = save.player_is_white
+	_init_settings_ui()
+	if save.rewards.is_empty():
+		_start_fight(save.board)
+	else:
+		_clear_board()
+		_offer_rewards(save.rewards)
+
+func _init_settings_ui() -> void:
 	premoving_checkbox.button_pressed = Settings.premoving_enabled
 	# Phone apps aren't expected to quit themselves
 	$PauseLayer/Modal/Rect/H/QuitButton.visible = not OS.has_feature("mobile")
+
+# Note: initial board's game_over signal is connected via the scene file
+func _start_fight(saved_board: Board = null) -> void:
 	_apply_boss_setup_if_needed()
-	_pick_side()
-	# Note: initial board's game_over signal is connected via the scene file
+	if not saved_board:
+		_pick_side()
+	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
 	_bind_board()
-	board.init_with_game_setup(game_setup)
+	board.init_with_game_setup(game_setup, saved_board)
+	_result_pending = board.b.get_match_result() in [Match.Result.WIN, Match.Result.LOSE]
 	_setup_boss_controller_if_needed()
 	_show_first_turn()
+	_save_run(board.b)
+
+func _save_run(current_board: Board, rewards: Array[Reward] = []) -> void:
+	if _run_over:
+		return
+	var save := RunSave.new()
+	save.game_setup = game_setup
+	save.fight_number = fight_number
+	save.stats = stats
+	save.player_is_white = Team.player_is_white
+	save.board = current_board
+	save.rewards = rewards
+	save.write()
 
 func init_randomly() -> void:
 	board.init_randomly()
@@ -59,7 +94,6 @@ func _pick_side() -> void:
 		Team.player_is_white = not Bosses.get_boss(game_setup.boss_index).is_white
 	else:
 		Team.player_is_white = not game_setup.difficulty.random_side or randf() < 0.5
-	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
 
 func _setup_boss_controller_if_needed() -> void:
 	if game_setup.is_boss_fight:
@@ -133,13 +167,21 @@ func _advance_after_win() -> void:
 	if game_setup.classic_mode:
 		recreate_board()
 	else:
-		ui_layer.hide()
-		reward_select_ui.open(game_setup)
+		_offer_rewards(Rewards.pick(game_setup, REWARD_COUNT))
+
+func _offer_rewards(rewards: Array[Reward]) -> void:
+	_save_run(null, rewards)
+	ui_layer.hide()
+	reward_select_ui.open(game_setup, rewards)
+
+func _on_reward_select_ui_reward_applied() -> void:
+	_save_run(null)
 
 func _end_run(title: String, subtitle: String) -> void:
 	if _run_over:
 		return
 	_run_over = true
+	RunSave.delete()
 	_clear_board()
 	ui_layer.hide()
 	reward_select_ui.hide()
@@ -193,21 +235,17 @@ func recreate_board() -> void:
 	if _run_over:
 		return
 	ui_layer.show()
-	_apply_boss_setup_if_needed()
-	_pick_side()
 	board = load("res://frontend/board/board_node.tscn").instantiate()
 	add_child(board)
 	board.game_over.connect(_on_board_node_game_over)
-	_bind_board()
-	board.init_with_game_setup(game_setup)
-	_setup_boss_controller_if_needed()
-	_show_first_turn()
+	_start_fight()
 
 func _bind_board() -> void:
 	board.move_performed.connect(
 		func(mover: Team, move: Move, after_board: Board):
 			stats.record_move(mover, move)
-			turn_indicator.show_turn(after_board))
+			turn_indicator.show_turn(after_board)
+			_save_run(after_board))
 
 func _on_run_summary_closed() -> void:
 	get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
