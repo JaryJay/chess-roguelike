@@ -1,2 +1,0 @@
-pyfastnoiselite==0.0.6
-numpy>=2.2.3
