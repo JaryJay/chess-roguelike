@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://frontend/ui/rewards/reward_select_ui.gd" id="1_ui"]
 [ext_resource type="Script" path="res://frontend/ui/rewards/army_bar.gd" id="2_army"]
-[ext_resource type="PackedScene" path="res://frontend/ui/rewards/piece_info_panel.tscn" id="3_info"]
+[ext_resource type="PackedScene" path="res://frontend/ui/inspect_ui.tscn" id="3_inspect"]
 [ext_resource type="PackedScene" path="res://frontend/ui/rewards/reward_card.tscn" id="4_card"]
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="5_sheet"]
 
@@ -33,7 +33,7 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.03
 anchor_top = 0.05
-anchor_right = 0.69
+anchor_right = 0.97
 anchor_bottom = 0.15
 theme_override_font_sizes/font_size = 56
 text = "Choose an upgrade"
@@ -46,13 +46,13 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.03
 anchor_top = 0.16
-anchor_right = 0.69
+anchor_right = 0.97
 anchor_bottom = 0.77
 mouse_filter = 2
 
 [node name="Cards" type="Node2D" parent="Root"]
 unique_name_in_owner = true
-position = Vector2(691, 502)
+position = Vector2(960, 502)
 scale = Vector2(0.94, 0.94)
 
 [node name="PlaceholderCard1" parent="Root/Cards" instance=ExtResource("4_card")]
@@ -70,7 +70,7 @@ layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.03
 anchor_top = 0.79
-anchor_right = 0.69
+anchor_right = 0.97
 anchor_bottom = 0.965
 
 [node name="Margin" type="MarginContainer" parent="Root/ArmyPanel"]
@@ -87,7 +87,7 @@ layout_mode = 2
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Your army"
+text = "Your army  ·  Tap any piece to see how it moves"
 
 [node name="ArmyArea" type="Control" parent="Root/ArmyPanel/Margin/V"]
 unique_name_in_owner = true
@@ -97,7 +97,7 @@ mouse_filter = 2
 
 [node name="ArmyBar" type="Node2D" parent="Root"]
 unique_name_in_owner = true
-position = Vector2(691, 962)
+position = Vector2(960, 962)
 script = ExtResource("2_army")
 
 [node name="Queen" type="Sprite2D" parent="Root/ArmyBar"]
@@ -156,17 +156,5 @@ texture = ExtResource("5_sheet")
 region_enabled = true
 region_rect = Rect2(911, 1313, 153, 257)
 
-[node name="PieceInfoPanel" parent="Root" instance=ExtResource("3_info")]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.72
-anchor_top = 0.16
-anchor_right = 0.97
-anchor_bottom = 0.965
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="InspectUI" parent="." instance=ExtResource("3_inspect")]
+visible = false

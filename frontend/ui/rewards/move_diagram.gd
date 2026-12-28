@@ -9,10 +9,12 @@ const MOVE_ONLY_COLOR := Color(0.45, 0.85, 1.0)
 const CAPTURE_ONLY_COLOR := Color(1.0, 0.35, 0.3)
 const FIRST_MOVE_ALPHA := 0.4
 
-static var _pattern_cache: Dictionary[Piece.Type, MovePattern] = {}
+static var _player_patterns: Dictionary[Piece.Type, MovePattern] = {}
+static var _enemy_patterns: Dictionary[Piece.Type, MovePattern] = {}
 
 var piece_type: Piece.Type = Piece.Type.UNSET
 var pattern: MovePattern
+var _reveal_tween: Tween
 
 @onready var _grid: GridContainer = $Grid
 @onready var _piece: TextureRect = %Piece
@@ -24,10 +26,11 @@ func _ready() -> void:
 		var is_light := (i % MovePattern.SIZE + i / MovePattern.SIZE) % 2 == 0
 		square.color = TileNode.LIGHT_COLOR if is_light else TileNode.DARK_COLOR
 
-static func get_pattern(_piece_type: Piece.Type) -> MovePattern:
-	if not _pattern_cache.has(_piece_type):
-		_pattern_cache[_piece_type] = MovePattern.compute(_piece_type)
-	return _pattern_cache[_piece_type]
+static func get_pattern(_piece_type: Piece.Type, team: Team = Team.PLAYER) -> MovePattern:
+	var cache := _player_patterns if team.is_player() else _enemy_patterns
+	if not cache.has(_piece_type):
+		cache[_piece_type] = MovePattern.compute(_piece_type, team)
+	return cache[_piece_type]
 
 static func marker_color(flags: int) -> Color:
 	var color := MOVE_AND_CAPTURE_COLOR
@@ -46,12 +49,12 @@ static func marker_texture(flags: int) -> Texture2D:
 		return RING_TEXTURE
 	return DOT_TEXTURE
 
-func set_piece(_piece_type: Piece.Type) -> void:
+func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER) -> void:
 	piece_type = _piece_type
-	pattern = get_pattern(_piece_type)
+	pattern = get_pattern(_piece_type, team)
 
 	# Drop the textures' board-placement margin so the piece fills its square
-	var texture := PieceIcon.texture_for(_piece_type)
+	var texture := PieceIcon.texture_for(_piece_type, team)
 	if texture is AtlasTexture:
 		texture = texture.duplicate()
 		texture.margin = Rect2()
@@ -74,3 +77,17 @@ func set_piece(_piece_type: Piece.Type) -> void:
 		var arrow := _arrows.get_node_or_null("Arrow_%d_%d" % [dir.x, dir.y]) as Node2D
 		if arrow:
 			arrow.visible = true
+
+## Pops the markers in, spreading out from the piece
+func reveal_markers(delay: float) -> void:
+	if _reveal_tween:
+		_reveal_tween.kill()
+	_reveal_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	for offset: Vector2i in pattern.squares:
+		var square := offset + MovePattern.CENTER
+		var marker := _grid.get_child(square.y * MovePattern.SIZE + square.x).get_node("Marker") as TextureRect
+		marker.pivot_offset_ratio = Vector2(0.5, 0.5)
+		marker.scale = Vector2.ZERO
+		_reveal_tween.tween_property(marker, "scale", Vector2.ONE, 0.25).set_delay(delay + offset.length() * 0.05)
+	_arrows.modulate.a = 0.0
+	_reveal_tween.tween_property(_arrows, "modulate:a", 1.0, 0.2).set_delay(delay + MovePattern.CENTER.x * 0.07)
