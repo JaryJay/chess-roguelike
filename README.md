@@ -4,8 +4,6 @@ A procedurally generated chess dungeon crawler for mobile. Pick a faction, fight
 
 Coming soon to Google Play and the App Store. See the [website](https://jaryjay.github.io/chess-roguelike/).
 
-https://github.com/user-attachments/assets/5930ae58-650e-414a-9a91-b714346dfd5b
-
 ## How a run works
 
 1. Choose a faction (your starting army) and a difficulty.
