@@ -1,0 +1,107 @@
+:root {
+	color-scheme: light dark;
+	--background: #f5f5f4;
+	--foreground: #20233a;
+	--muted: #5b5e73;
+	--border: #d6d6d6;
+	--button: #2e3250;
+	--button-text: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--background: #1b1d2e;
+		--foreground: #f4f1ee;
+		--muted: #a9acc0;
+		--border: #3a3e5c;
+		--button: #f4f1ee;
+		--button-text: #20233a;
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--background);
+	color: var(--foreground);
+	font: 1.0625rem/1.65 system-ui, sans-serif;
+}
+
+main,
+footer {
+	width: 100%;
+	max-width: 42rem;
+	margin: 0 auto;
+	padding: 2rem 1.25rem;
+}
+
+main {
+	flex: 1;
+}
+
+h1 {
+	margin: 0 0 0.5rem;
+	font-size: clamp(2rem, 8vw, 2.75rem);
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+h2 {
+	margin: 2rem 0 0.25rem;
+	font-size: 1.25rem;
+}
+
+p {
+	margin: 0 0 1rem;
+}
+
+a {
+	color: inherit;
+	text-underline-offset: 0.2em;
+}
+
+.muted,
+footer {
+	color: var(--muted);
+}
+
+.home {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+}
+
+.logo {
+	width: 8rem;
+	height: 8rem;
+	margin-bottom: 1.5rem;
+	border-radius: 1.25rem;
+	image-rendering: pixelated;
+}
+
+.button {
+	display: inline-block;
+	margin-top: 0.5rem;
+	padding: 0.65rem 1.25rem;
+	border-radius: 0.5rem;
+	background: var(--button);
+	color: var(--button-text);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	border-top: 1px solid var(--border);
+	padding-block: 1.25rem;
+	font-size: 0.9375rem;
+}
