@@ -7,169 +7,169 @@
 [sub_resource type="AtlasTexture" id="light_plain"]
 resource_name = "light_plain"
 atlas = ExtResource("3_tiles")
-region = Rect2(46, 46, 281, 281)
+region = Rect2(23, 23, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_promotion"]
 resource_name = "light_promotion"
 atlas = ExtResource("3_tiles")
-region = Rect2(46, 381, 281, 281)
+region = Rect2(23, 191, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_cracks"]
 resource_name = "light_cracks"
 atlas = ExtResource("3_tiles")
-region = Rect2(46, 716, 281, 281)
+region = Rect2(23, 358, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_corner_chip"]
 resource_name = "light_corner_chip"
 atlas = ExtResource("3_tiles")
-region = Rect2(716, 716, 281, 281)
+region = Rect2(358, 358, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_speckles"]
 resource_name = "light_speckles"
 atlas = ExtResource("3_tiles")
-region = Rect2(1386, 716, 281, 281)
+region = Rect2(693, 358, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_scratches"]
 resource_name = "light_scratches"
 atlas = ExtResource("3_tiles")
-region = Rect2(46, 1051, 281, 281)
+region = Rect2(23, 526, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_edge_cracks"]
 resource_name = "light_edge_cracks"
 atlas = ExtResource("3_tiles")
-region = Rect2(716, 1051, 281, 281)
+region = Rect2(358, 526, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_pebbles"]
 resource_name = "light_pebbles"
 atlas = ExtResource("3_tiles")
-region = Rect2(1386, 1051, 281, 281)
+region = Rect2(693, 526, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_light_speckles"]
 resource_name = "light_light_speckles"
 atlas = ExtResource("3_tiles")
-region = Rect2(46, 1386, 281, 281)
+region = Rect2(23, 693, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_long_crack"]
 resource_name = "light_long_crack"
 atlas = ExtResource("3_tiles")
-region = Rect2(716, 1386, 281, 281)
+region = Rect2(358, 693, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_corner_nicks"]
 resource_name = "light_corner_nicks"
 atlas = ExtResource("3_tiles")
-region = Rect2(1386, 1386, 281, 281)
+region = Rect2(693, 693, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_veins"]
 resource_name = "light_veins"
 atlas = ExtResource("3_tiles")
-region = Rect2(46, 1721, 281, 281)
+region = Rect2(23, 861, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_side_chip"]
 resource_name = "light_side_chip"
 atlas = ExtResource("3_tiles")
-region = Rect2(716, 1721, 281, 281)
+region = Rect2(358, 861, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_dents"]
 resource_name = "light_dents"
 atlas = ExtResource("3_tiles")
-region = Rect2(1386, 1721, 281, 281)
+region = Rect2(693, 861, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_plain"]
 resource_name = "dark_plain"
 atlas = ExtResource("3_tiles")
-region = Rect2(381, 46, 281, 281)
+region = Rect2(191, 23, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_promotion"]
 resource_name = "dark_promotion"
 atlas = ExtResource("3_tiles")
-region = Rect2(381, 381, 281, 281)
+region = Rect2(191, 191, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_cracks"]
 resource_name = "dark_cracks"
 atlas = ExtResource("3_tiles")
-region = Rect2(381, 716, 281, 281)
+region = Rect2(191, 358, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_corner_chip"]
 resource_name = "dark_corner_chip"
 atlas = ExtResource("3_tiles")
-region = Rect2(1051, 716, 281, 281)
+region = Rect2(526, 358, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_speckles"]
 resource_name = "dark_speckles"
 atlas = ExtResource("3_tiles")
-region = Rect2(1721, 716, 281, 281)
+region = Rect2(861, 358, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_scratches"]
 resource_name = "dark_scratches"
 atlas = ExtResource("3_tiles")
-region = Rect2(381, 1051, 281, 281)
+region = Rect2(191, 526, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_edge_cracks"]
 resource_name = "dark_edge_cracks"
 atlas = ExtResource("3_tiles")
-region = Rect2(1051, 1051, 281, 281)
+region = Rect2(526, 526, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_pebbles"]
 resource_name = "dark_pebbles"
 atlas = ExtResource("3_tiles")
-region = Rect2(1721, 1051, 281, 281)
+region = Rect2(861, 526, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_light_speckles"]
 resource_name = "dark_light_speckles"
 atlas = ExtResource("3_tiles")
-region = Rect2(381, 1386, 281, 281)
+region = Rect2(191, 693, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_long_crack"]
 resource_name = "dark_long_crack"
 atlas = ExtResource("3_tiles")
-region = Rect2(1051, 1386, 281, 281)
+region = Rect2(526, 693, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_corner_nicks"]
 resource_name = "dark_corner_nicks"
 atlas = ExtResource("3_tiles")
-region = Rect2(1721, 1386, 281, 281)
+region = Rect2(861, 693, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_veins"]
 resource_name = "dark_veins"
 atlas = ExtResource("3_tiles")
-region = Rect2(381, 1721, 281, 281)
+region = Rect2(191, 861, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_side_chip"]
 resource_name = "dark_side_chip"
 atlas = ExtResource("3_tiles")
-region = Rect2(1051, 1721, 281, 281)
+region = Rect2(526, 861, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_dents"]
 resource_name = "dark_dents"
 atlas = ExtResource("3_tiles")
-region = Rect2(1721, 1721, 281, 281)
+region = Rect2(861, 861, 140, 140)
 filter_clip = true
 
 [node name="Tile" type="Node2D" unique_id=957674825 groups=["tile_nodes"]]
@@ -183,7 +183,7 @@ dark_variants = Array[Texture2D]([SubResource("dark_cracks"), SubResource("dark_
 
 [node name="Square" type="Sprite2D" parent="." unique_id=1341889120]
 texture_filter = 4
-scale = Vector2(0.0569395, 0.0569395)
+scale = Vector2(0.1142857, 0.1142857)
 texture = SubResource("light_plain")
 
 [node name="Dot" type="Sprite2D" parent="." unique_id=1813078515]
