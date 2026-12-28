@@ -49,12 +49,12 @@ static func marker_texture(flags: int) -> Texture2D:
 		return RING_TEXTURE
 	return DOT_TEXTURE
 
-func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER) -> void:
+func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true) -> void:
 	piece_type = _piece_type
 	pattern = get_pattern(_piece_type, team)
 
 	# Drop the textures' board-placement margin so the piece fills its square
-	var texture := PieceIcon.texture_for(_piece_type, team)
+	var texture := PieceIcon.texture_for(_piece_type, is_white)
 	if texture is AtlasTexture:
 		texture = texture.duplicate()
 		texture.margin = Rect2()

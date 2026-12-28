@@ -60,6 +60,7 @@ static func load_config() -> void:
 			difficulty["max_states"],
 			difficulty["enemy_credits"],
 			difficulty["enemy_credit_increment"],
+			difficulty["random_side"],
 		))
 
 	loaded = true

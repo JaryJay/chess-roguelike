@@ -29,6 +29,8 @@ func _ready() -> void:
 	test_move_patterns()
 	test_promotion_zone()
 	test_board_generation()
+	test_sides()
+	test_first_move_checkmate()
 
 	print("TestPieces: %d passed, %d failed" % [_passed, _failed])
 	_grid_helper.free()
@@ -464,6 +466,39 @@ func test_board_generation() -> void:
 			problems["pawn behind a piece"] = problems.get("pawn behind a piece", 0) + 1
 	_check(problems.is_empty(), "boards: big enough, connected and populated", str(problems))
 	_check(cramped < pawns * 0.03, "boards: pawns start with room", "%d of %d cramped" % [cramped, pawns])
+
+func test_sides() -> void:
+	var random_sides := Config.difficulties.map(func(d: Difficulty): return d.random_side)
+	_check(random_sides == [false, false, true, true], "sides: only harder difficulties are random", str(random_sides))
+	if not Bosses.loaded:
+		Bosses.load_bosses()
+	var boss_sides := range(Bosses.count()).map(func(i: int): return Bosses.get_boss(i).is_white)
+	_check(boss_sides == [false, false, true], "sides: only the Hollow King plays white", str(boss_sides))
+	for player_is_white: bool in [true, false]:
+		Team.player_is_white = player_is_white
+		var b := PiecesGenerator.populate_classic_board(TilesGenerator.generate_classic_board())
+		_check(Team.white() == (Team.PLAYER if player_is_white else Team.ENEMY_AI), "sides: white moves first")
+		for piece in b.piece_map.get_all_pieces():
+			if piece.type == Piece.Type.QUEEN:
+				var on_light := (piece.pos.x + piece.pos.y) % 2 == 0
+				_check(on_light == piece.team.is_white(), "sides: queens start on their own color")
+	Team.player_is_white = true
+
+func test_first_move_checkmate() -> void:
+	var b := TilesGenerator.generate_classic_board()
+	for piece: Piece in [
+		Piece.new(Piece.Type.KING, Team.PLAYER, Vector2i(0, 7)),
+		Piece.new(Piece.Type.KING, Team.ENEMY_AI, Vector2i(7, 0)),
+		Piece.new(Piece.Type.ROOK, Team.ENEMY_AI, Vector2i(6, 6)),
+		Piece.new(Piece.Type.ROOK, Team.ENEMY_AI, Vector2i(5, 0)),
+	]:
+		b.piece_map.put_piece(piece.pos, piece)
+	_check(not PiecesGenerator.enemy_can_mate_first(b), "first move: no checkmate when the player starts")
+	Team.player_is_white = false
+	_check(PiecesGenerator.enemy_can_mate_first(b), "first move: finds the enemy's checkmate")
+	b.piece_map.remove_piece(Vector2i(6, 6))
+	_check(not PiecesGenerator.enemy_can_mate_first(b), "first move: a plain check is fine")
+	Team.player_is_white = true
 
 func _pawns_are_in_front(b: Board) -> bool:
 	for team: Team in [Team.PLAYER, Team.ENEMY_AI]:

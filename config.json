@@ -72,7 +72,8 @@
 			"eval_randomness": 0.9,
 			"max_states": 150,
 			"enemy_credits": 800,
-			"enemy_credit_increment": 100
+			"enemy_credit_increment": 100,
+			"random_side": false
 		},
 		{
 			"name": "standard",
@@ -81,7 +82,8 @@
 			"eval_randomness": 0.5,
 			"max_states": 400,
 			"enemy_credits": 1400,
-			"enemy_credit_increment": 150
+			"enemy_credit_increment": 150,
+			"random_side": false
 		},
 		{
 			"name": "master",
@@ -90,7 +92,8 @@
 			"eval_randomness": 0.2,
 			"max_states": 1000,
 			"enemy_credits": 1500,
-			"enemy_credit_increment": 175
+			"enemy_credit_increment": 175,
+			"random_side": true
 		},
 		{
 			"name": "grandmaster",
@@ -99,7 +102,8 @@
 			"eval_randomness": 0.0,
 			"max_states": 2000,
 			"enemy_credits": 1500,
-			"enemy_credit_increment": 175
+			"enemy_credit_increment": 175,
+			"random_side": true
 		}
 	]
 }

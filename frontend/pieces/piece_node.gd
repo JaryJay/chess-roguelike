@@ -62,12 +62,7 @@ func init_team_sprites() -> void:
 	piece_sprite_2d.white_texture = white_texture
 	piece_sprite_2d.black_texture = black_texture
 
-	if piece().team.is_player():
-		piece_sprite_2d.color = PieceSprite2D.PieceColor.WHITE
-	elif piece().team.is_enemy():
-		piece_sprite_2d.color = PieceSprite2D.PieceColor.BLACK
-	else:
-		assert(false, "Unknown team %s" % piece().team._key)
+	piece_sprite_2d.color = PieceSprite2D.PieceColor.WHITE if piece().team.is_white() else PieceSprite2D.PieceColor.BLACK
 
 #region movement
 

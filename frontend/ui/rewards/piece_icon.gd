@@ -19,8 +19,9 @@ static func create(_piece_type: Piece.Type, icon_size: Vector2) -> PieceIcon:
 	icon.pivot_offset_ratio = Vector2(0.5, 0.5)
 	return icon
 
-static func texture_for(_piece_type: Piece.Type, team: Team = Team.PLAYER) -> Texture2D:
-	var color := "white" if team.is_player() else "black"
+## White by default, since the player has no side outside of a fight
+static func texture_for(_piece_type: Piece.Type, is_white: bool = true) -> Texture2D:
+	var color := "white" if is_white else "black"
 	return load("res://frontend/pieces/textures/%s_%s.tres" % [Piece.TYPE_TO_STRING[_piece_type], color])
 
 static func display_name_for(_piece_type: Piece.Type) -> String:
