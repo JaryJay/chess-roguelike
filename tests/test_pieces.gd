@@ -412,6 +412,15 @@ func test_promotion_zone() -> void:
 	b.piece_map.put_piece(Vector2i(1, 4), Piece.new(Piece.Type.KNIGHT, Team.PLAYER, Vector2i(1, 4)))
 	_check(_same(_dests(b.get_available_moves_from(Vector2i(2, 5))), [Vector2i(3, 4)]), "pawn: can't step around a hole onto a friendly piece")
 
+	# En passant replaces the step onto the same square
+	b = _board_with_holes([Vector2i(3, 2)], Piece.new(Piece.Type.PAWN, Team.PLAYER, Vector2i(3, 3), Piece.MOVED))
+	b.piece_map.put_piece(Vector2i(4, 1), Piece.new(Piece.Type.PAWN, Team.ENEMY_AI, Vector2i(4, 1)))
+	b.team_to_move = Team.ENEMY_AI
+	b = b.perform_move(Move.new(Vector2i(4, 1), Vector2i(4, 3)))
+	var moves := b.get_available_moves_from(Vector2i(3, 3))
+	_check(_same(_dests(moves), [Vector2i(2, 2), Vector2i(4, 2)]), "pawn: en passant next to a hole keeps both squares", str(moves))
+	_check(moves.size() == 2 and moves.any(func(m): return m.to == Vector2i(4, 2) and m.is_en_passant()), "pawn: en passant beats stepping around a hole", str(moves))
+
 func test_board_generation() -> void:
 	var problems: Dictionary[String, int] = {}
 	var pawns := 0
