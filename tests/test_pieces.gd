@@ -375,6 +375,12 @@ func test_move_patterns() -> void:
 	var bz := MovePattern.compute(Piece.Type.BERSERKER)
 	_check(not bz.squares.has(Vector2i(0, 1)) and not bz.squares.has(Vector2i(1, 1)) and bz.squares.has(Vector2i(0, -3)), "berserker diagram: forward and sideways only")
 
+	# Enemy pieces face down the board
+	var enemy_pawn := MovePattern.compute(Piece.Type.PAWN, Team.ENEMY_AI)
+	_check(_pattern_has(enemy_pawn, Vector2i(0, 1), M) and _pattern_has(enemy_pawn, Vector2i(0, 2), M | F) and _pattern_has(enemy_pawn, Vector2i(1, 1), C) and enemy_pawn.squares.size() == 4, "enemy pawn diagram: faces down", str(enemy_pawn.squares))
+	var enemy_bz := MovePattern.compute(Piece.Type.BERSERKER, Team.ENEMY_AI)
+	_check(not enemy_bz.squares.has(Vector2i(0, -1)) and enemy_bz.squares.has(Vector2i(0, 3)) and enemy_bz.unbounded_dirs.has(Vector2i(0, 1)), "enemy berserker diagram: faces down")
+
 	# King: castling isn't shown
 	var king := MovePattern.compute(Piece.Type.KING)
 	_check(king.squares.size() == 8, "king diagram: 8 neighbours", str(king.squares))

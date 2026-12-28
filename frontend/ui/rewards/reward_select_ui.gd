@@ -14,12 +14,11 @@ const RESULT_HOLD_TIME := 0.1
 @onready var _card_area: Control = %CardArea
 @onready var _army_bar: ArmyBar = %ArmyBar
 @onready var _army_area: Control = %ArmyArea
-@onready var _info_panel: PieceInfoPanel = %PieceInfoPanel
+@onready var _inspect_ui: InspectUI = $InspectUI
 
 var _game_setup: GameSetup
 var _card_nodes: Array[RewardCard] = []
 var _busy: bool = false
-var _selected = null
 
 func _ready() -> void:
 	# Remove the editor placeholders
@@ -50,7 +49,6 @@ func open(game_setup: GameSetup, count: int = 3) -> void:
 
 	_title_label.text = "Choose an upgrade"
 	_army_bar.set_piece_types(game_setup.piece_types)
-	_info_panel.clear()
 	show()
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.3)
@@ -72,11 +70,6 @@ func open(game_setup: GameSetup, count: int = 3) -> void:
 		_card_nodes.append(card)
 		_deal_in(card, i, rewards.size())
 
-	_selected = null
-	var first_types := rewards[0].get_piece_types()
-	if not first_types.is_empty():
-		_info_panel.show_piece(first_types.back())
-
 func _deal_in(card: RewardCard, index: int, total: int) -> void:
 	var target := Vector2((index - (total - 1) / 2.0) * CARD_SPACING, 0)
 	card.position = target + Vector2(0, 600)
@@ -95,11 +88,8 @@ func _deal_in(card: RewardCard, index: int, total: int) -> void:
 
 ## `source` is the tapped PieceIcon or PieceSprite
 func _on_piece_pressed(source) -> void:
-	if is_instance_valid(_selected):
-		_selected.selected = false
-	_selected = source
-	source.selected = true
-	_info_panel.show_piece(source.piece_type)
+	if not _busy:
+		_inspect_ui.open(source.piece_type)
 
 func _on_card_chosen(card: RewardCard) -> void:
 	if _busy:

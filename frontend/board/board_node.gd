@@ -17,6 +17,8 @@ enum InputState {
 }
 
 const DRAG_THRESHOLD := 4.0
+## Fingers wobble, so a hold tolerates more movement than a drag needs to start
+const HOLD_SLOP := 30.0
 
 @export var ai_vs_ai_mode: bool
 
@@ -25,6 +27,9 @@ const DRAG_THRESHOLD := 4.0
 @onready var ai_thread1: AIThread = $AIThread1
 @onready var ai_thread2: AIThread = $AIThread2
 @onready var promotion_ui: PromotionUI = $CanvasLayer/PromotionUI
+@onready var inspect_ui: InspectUI = $InspectUI
+@onready var _inspect_hint: Label = $HintLayer/InspectHint
+@onready var _hold_timer: Timer = $HoldTimer
 var b: Board
 var player_team: Team = Team.PLAYER
 var state: BoardNodeState = BoardNodeState.NOT_INITIALIZED
@@ -38,6 +43,9 @@ var _is_dragging: bool = false
 var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
+var _held_piece: Piece = null
+## A tap that waits for the release, so that holding a piece can inspect it instead
+var _tap_on_release: bool = false
 var is_boss_fight: bool = false
 
 func init_with_game_setup(game_setup: GameSetup) -> void:
@@ -128,6 +136,13 @@ func _on_pressed(screen_pos: Vector2) -> void:
 	_pointer_down = true
 	_pointer_start_pos = screen_pos
 	_is_dragging = false
+	tile_nodes.get_tile_node(board_pos).animate_flash(1.1)
+	if b.piece_map.has_piece(board_pos):
+		_held_piece = b.piece_map.get_piece(board_pos)
+		_hold_timer.start()
+		if not _tap_only_selects(board_pos):
+			_tap_on_release = true
+			return
 	var pressed_piece := _get_player_piece_at_world_pos(_screen_to_world(screen_pos))
 	_on_square_tapped(board_pos)
 	# Only a press that left its own piece selected can turn into a drag, never one that moved
@@ -138,10 +153,41 @@ func _on_released(screen_pos: Vector2) -> void:
 	if _is_dragging:
 		_finish_drag(_screen_to_world(screen_pos))
 		get_viewport().set_input_as_handled()
+	elif _tap_on_release and not b.is_match_over():
+		var board_pos := tile_nodes.world_pos_to_board_pos(_screen_to_world(screen_pos))
+		if board_pos == tile_nodes.world_pos_to_board_pos(_screen_to_world(_pointer_start_pos)):
+			_on_square_tapped(board_pos)
 	_reset_pointer()
+
+func _tap_only_selects(board_pos: Vector2i) -> bool:
+	if b.piece_map.get_piece(board_pos).team != player_team:
+		return false
+	# Premoving onto your own piece plans a recapture
+	return not (selected_piece_node and b.team_to_move != player_team and Settings.premoving_enabled
+		and selected_piece_node.piece().pos != board_pos and _can_premove_to(selected_piece_node, board_pos))
+
+func _on_hold_timer_timeout() -> void:
+	if not _pointer_down or not _held_piece or b.is_match_over():
+		return
+	var piece := _held_piece
+	_abort_drag(true)
+	_reset_pointer()
+	# Letting go of the pointer may have played a premove that ended the match
+	if b.is_match_over():
+		return
+	inspect_ui.open(piece.type, piece.team)
+	_inspect_hint.hide()
+	if not Settings.has_inspected:
+		Settings.save_has_inspected()
+
+func _cancel_hold() -> void:
+	_hold_timer.stop()
+	_held_piece = null
+	_tap_on_release = false
 
 ## Puts back a held piece, for when a panel opens mid-drag
 func cancel_pointer() -> void:
+	inspect_ui.close()
 	if _pointer_down:
 		_abort_drag(true)
 		_reset_pointer()
@@ -150,11 +196,18 @@ func _reset_pointer() -> void:
 	_pointer_down = false
 	_is_dragging = false
 	_press_piece_node = null
+	_cancel_hold()
 	if _pending_premove_execute:
 		_pending_premove_execute = false
-		_try_execute_premove()
+		# The release may have made the player's move already
+		if b.team_to_move != player_team or input_state == InputState.CHOOSING_PROMOTION:
+			_clear_premove()
+		else:
+			_try_execute_premove()
 
 func _handle_pointer_motion(screen_pos: Vector2) -> void:
+	if screen_pos.distance_to(_pointer_start_pos) > HOLD_SLOP:
+		_hold_timer.stop()
 	if not is_instance_valid(_press_piece_node) or _press_piece_node.is_moving():
 		return
 	
@@ -237,7 +290,6 @@ func _get_player_piece_at_world_pos(world_pos: Vector2) -> PieceNode:
 	return piece_nodes.get_piece_node_by_pos(board_pos)
 
 func _on_square_tapped(board_pos: Vector2i) -> void:
-	tile_nodes.get_tile_node(board_pos).animate_flash(1.1)
 	var piece_node: PieceNode = null
 	if b.piece_map.has_piece(board_pos):
 		piece_node = piece_nodes.get_piece_node_by_pos(board_pos)
@@ -326,6 +378,7 @@ func end_ai_turn() -> void:
 			_try_execute_premove()
 
 func _on_game_over(game_result: Match.Result) -> void:
+	inspect_ui.close()
 	game_over.emit(game_result)
 	if game_result == Match.Result.WIN or game_result == Match.Result.LOSE:
 		var defeated_team: Team = b.team_to_move
@@ -759,9 +812,12 @@ func _reset_board_state() -> void:
 		_drag_piece_node = null
 		_press_piece_node = null
 		_pending_premove_execute = false
+		_cancel_hold()
+		inspect_ui.close()
 		tile_nodes.clear_premove_highlight()
 
 func _create_board_ui() -> void:
+	_inspect_hint.visible = not ai_vs_ai_mode and not Settings.has_inspected
 	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
 	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
 		var pos := tile_node.pos()

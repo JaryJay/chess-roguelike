@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://b0v2ttp4dudf4"]
+[gd_scene load_steps=7 format=3 uid="uid://b0v2ttp4dudf4"]
 
 [ext_resource type="Script" uid="uid://ck2cbboi0hid5" path="res://frontend/board/board_node.gd" id="1_btd2a"]
 [ext_resource type="Script" uid="uid://ck84b4nix3hwq" path="res://frontend/board/tile_nodes.gd" id="2_c1it5"]
 [ext_resource type="Script" uid="uid://b6s7umyto2dxc" path="res://frontend/board/piece_nodes.gd" id="3_njbjj"]
 [ext_resource type="Script" uid="uid://xuocme3jgpt5" path="res://frontend/ai/ai_thread.gd" id="4_ymfrq"]
 [ext_resource type="PackedScene" uid="uid://cnvljhd8dw2q7" path="res://frontend/ui/promotion_ui.tscn" id="5_wsxn3"]
+[ext_resource type="PackedScene" path="res://frontend/ui/inspect_ui.tscn" id="6_inspect"]
 
 [node name="BoardNode" type="Node2D"]
 script = ExtResource("1_btd2a")
@@ -22,12 +23,36 @@ script = ExtResource("4_ymfrq")
 [node name="AIThread2" type="Node" parent="."]
 script = ExtResource("4_ymfrq")
 
+[node name="HoldTimer" type="Timer" parent="."]
+wait_time = 0.4
+one_shot = true
+
+[node name="HintLayer" type="CanvasLayer" parent="."]
+
+[node name="InspectHint" type="Label" parent="HintLayer"]
+visible = false
+modulate = Color(1, 1, 1, 0.7)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = -90.0
+offset_bottom = -50.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Hold any piece to see how it moves"
+vertical_alignment = 1
+
 [node name="CanvasLayer" type="CanvasLayer" parent="."]
 layer = 10
 
 [node name="PromotionUI" parent="CanvasLayer" instance=ExtResource("5_wsxn3")]
 visible = false
 
+[node name="InspectUI" parent="." instance=ExtResource("6_inspect")]
+visible = false
+
+[connection signal="timeout" from="HoldTimer" to="." method="_on_hold_timer_timeout"]
 [connection signal="move_found" from="AIThread1" to="." method="_on_ai_thread_move_found"]
 [connection signal="move_found" from="AIThread2" to="." method="_on_ai_thread_move_found"]
 [connection signal="cancelled" from="CanvasLayer/PromotionUI" to="." method="_on_promotion_ui_cancelled"]

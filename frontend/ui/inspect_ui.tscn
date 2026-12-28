@@ -1,0 +1,118 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/ui/inspect_ui.gd" id="1_inspect"]
+[ext_resource type="Shader" path="res://frontend/ui/blur.gdshader" id="2_blur"]
+[ext_resource type="Texture2D" path="res://frontend/ui/rewards/piece_glow.tres" id="3_glow"]
+[ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="4_sheet"]
+[ext_resource type="PackedScene" path="res://frontend/ui/rewards/move_diagram.tscn" id="5_diagram"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+resource_local_to_scene = true
+shader = ExtResource("2_blur")
+shader_parameter/amount = 0.0
+shader_parameter/radius = 14.0
+shader_parameter/tint = Color(0.06, 0.06, 0.12, 0.74)
+
+[node name="InspectUI" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_inspect")
+
+[node name="Blur" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_blur")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Stage" type="Node2D" parent="."]
+position = Vector2(960, 540)
+
+[node name="Pedestal" type="Node2D" parent="Stage"]
+unique_name_in_owner = true
+position = Vector2(-390, 140)
+
+[node name="Glow" type="Sprite2D" parent="Stage/Pedestal"]
+modulate = Color(1, 1, 1, 0.75)
+position = Vector2(0, -250)
+scale = Vector2(6.6, 6.6)
+texture = ExtResource("3_glow")
+
+[node name="Shadow" type="Sprite2D" parent="Stage/Pedestal"]
+modulate = Color(0, 0, 0, 1)
+position = Vector2(0, -8)
+scale = Vector2(3.6, 0.7)
+texture = ExtResource("3_glow")
+
+[node name="PieceSprite" type="Sprite2D" parent="Stage/Pedestal"]
+unique_name_in_owner = true
+texture_filter = 4
+position = Vector2(0, -252.875)
+scale = Vector2(1.75, 1.75)
+texture = ExtResource("4_sheet")
+region_enabled = true
+region_rect = Rect2(867, 527, 212, 289)
+
+[node name="Text" type="VBoxContainer" parent="Stage"]
+unique_name_in_owner = true
+offset_left = -740.0
+offset_top = 180.0
+offset_right = -40.0
+offset_bottom = 420.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="NameLabel" type="Label" parent="Stage/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 88
+text = "Knight"
+horizontal_alignment = 1
+
+[node name="NotesLabel" type="Label" parent="Stage/Text"]
+unique_name_in_owner = true
+modulate = Color(1, 1, 1, 0.8)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Placeholder note, e.g. \"Promotes on the far edge.\""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Moves" type="Control" parent="Stage"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = 60.0
+offset_top = -440.0
+offset_right = 700.0
+offset_bottom = 420.0
+mouse_filter = 2
+
+[node name="MoveDiagram" parent="Stage/Moves" instance=ExtResource("5_diagram")]
+unique_name_in_owner = true
+layout_mode = 0
+scale = Vector2(1.6, 1.6)
+
+[node name="Legend" type="VBoxContainer" parent="Stage/Moves"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 52.0
+offset_top = 660.0
+offset_right = 588.0
+offset_bottom = 860.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="CloseHint" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.6)
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -64.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Tap anywhere to close"
+horizontal_alignment = 1
