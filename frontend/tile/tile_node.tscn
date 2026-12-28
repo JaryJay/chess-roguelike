@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://6ntr6a0ov4gp" path="res://frontend/tile/tile_node.gd" id="1_s47jb"]
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="2_qlk8e"]
+[ext_resource type="Texture2D" uid="uid://dgty26jbun1ji" path="res://assets/tile_sprite_sheet.png" id="3_tiles"]
 
 [node name="Tile" type="Node2D" unique_id=957674825 groups=["tile_nodes"]]
 script = ExtResource("1_s47jb")
@@ -9,6 +10,15 @@ script = ExtResource("1_s47jb")
 [node name="Square" type="Polygon2D" parent="." unique_id=1341889120]
 color = Color(0.184314, 0.2, 0.313726, 1)
 polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
+
+[node name="VariantSquare" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 4
+scale = Vector2(0.0569395, 0.0569395)
+texture = ExtResource("3_tiles")
+region_enabled = true
+region_rect = Rect2(46, 716, 281, 281)
+region_filter_clip_enabled = true
 
 [node name="PromotionSquare" type="Sprite2D" parent="."]
 visible = false
