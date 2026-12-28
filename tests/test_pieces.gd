@@ -30,6 +30,7 @@ func _ready() -> void:
 	test_promotion_zone()
 	test_board_generation()
 	test_sides()
+	test_first_move_checkmate()
 
 	print("TestPieces: %d passed, %d failed" % [_passed, _failed])
 	_grid_helper.free()
@@ -481,6 +482,22 @@ func test_sides() -> void:
 			if piece.type == Piece.Type.QUEEN:
 				var on_light := (piece.pos.x + piece.pos.y) % 2 == 0
 				_check(on_light == piece.team.is_white(), "sides: queens start on their own color")
+	Team.player_is_white = true
+
+func test_first_move_checkmate() -> void:
+	var b := TilesGenerator.generate_classic_board()
+	for piece: Piece in [
+		Piece.new(Piece.Type.KING, Team.PLAYER, Vector2i(0, 7)),
+		Piece.new(Piece.Type.KING, Team.ENEMY_AI, Vector2i(7, 0)),
+		Piece.new(Piece.Type.ROOK, Team.ENEMY_AI, Vector2i(6, 6)),
+		Piece.new(Piece.Type.ROOK, Team.ENEMY_AI, Vector2i(5, 0)),
+	]:
+		b.piece_map.put_piece(piece.pos, piece)
+	_check(not PiecesGenerator.enemy_can_mate_first(b), "first move: no checkmate when the player starts")
+	Team.player_is_white = false
+	_check(PiecesGenerator.enemy_can_mate_first(b), "first move: finds the enemy's checkmate")
+	b.piece_map.remove_piece(Vector2i(6, 6))
+	_check(not PiecesGenerator.enemy_can_mate_first(b), "first move: a plain check is fine")
 	Team.player_is_white = true
 
 func _pawns_are_in_front(b: Board) -> bool:
