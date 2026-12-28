@@ -37,16 +37,16 @@ __pycache__/
 .DS_Store
 *.pck
 *.ipa
-/ios/chess-roguelike-ios.xcarchive/dSYMs/chess-roguelike-ios.app.dSYM/Contents
-/ios/chess-roguelike-ios.xcarchive/Products/Applications/chess-roguelike-ios.app
-/ios/chess-roguelike-ios.xcframework/ios-arm64
-/ios/chess-roguelike-ios.xcframework/ios-arm64_x86_64-simulator
-/ios/chess-roguelike-ios.xcodeproj/project.xcworkspace/xcuserdata
+/ios/checkrift-ios.xcarchive/dSYMs/checkrift-ios.app.dSYM/Contents
+/ios/checkrift-ios.xcarchive/Products/Applications/checkrift-ios.app
+/ios/checkrift-ios.xcframework/ios-arm64
+/ios/checkrift-ios.xcframework/ios-arm64_x86_64-simulator
+/ios/checkrift-ios.xcodeproj/project.xcworkspace/xcuserdata
 /ios/MoltenVK.xcframework/ios-arm64_x86_64-maccatalyst
 /ios/MoltenVK.xcframework/ios-arm64_x86_64-simulator
 /ios/MoltenVK.xcframework/ios-arm64
-/ios/chess-roguelike-ios/Images.xcassets
-/ios/chess-roguelike-ios.xcarchive
+/ios/checkrift-ios/Images.xcassets
+/ios/checkrift-ios.xcarchive
 /ios
 
 android/.build_version
