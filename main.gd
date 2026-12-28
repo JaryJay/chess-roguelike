@@ -20,6 +20,9 @@ func _ready() -> void:
 	Bosses.load_bosses()
 	_save = RunSave.read()
 	continue_button.visible = _save != null
+	if Telemetry.is_available() and not Settings.asked_to_share_data:
+		$DataConsent.show()
+	Telemetry.flush()
 
 func _on_continue_button_pressed() -> void:
 	_add_game().init_with_save(_save)

@@ -1,0 +1,21 @@
+name = "checkrift-telemetry"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+# Logs could include IP addresses, which the privacy policy says are not kept
+[observability]
+enabled = false
+
+[triggers]
+crons = ["0 4 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "checkrift-telemetry"
+# Printed by `npx wrangler d1 create checkrift-telemetry`
+database_id = "cab61ee1-5f49-4509-8542-312ff4cd5883"
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 60, period = 60 }

@@ -1,6 +1,6 @@
 class_name RewardSelectUI extends CanvasLayer
 
-signal reward_applied
+signal reward_applied(reward: Reward, outcome: int)
 signal finished
 
 const CARD_SCENE: PackedScene = preload("res://frontend/ui/rewards/reward_card.tscn")
@@ -115,7 +115,7 @@ func _on_card_chosen(card: RewardCard) -> void:
 	var outcome := reward.roll_outcome()
 	# Before the roll is shown, so that it can't be undone by closing the game
 	reward.apply(_game_setup, outcome)
-	reward_applied.emit()
+	reward_applied.emit(reward, outcome)
 	await card.play_roll(outcome)
 	_title_label.text = reward.display_name
 	await _army_bar.animate_to(_game_setup.piece_types)

@@ -30,6 +30,8 @@ Each test is a scene in `tests/`:
 ```bash
 godot --headless --path . res://tests/test_pieces.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_ai.tscn -- --quit-after-tests
+godot --headless --path . res://tests/test_run_save.tscn -- --quit-after-tests
+godot --headless --path . res://tests/test_telemetry.tscn -- --quit-after-tests
 godot --path . res://tests/test_inspect.tscn -- --quit-after-tests
 ```
 
@@ -44,6 +46,7 @@ godot --path . res://tests/test_inspect.tscn -- --quit-after-tests
 | `assets/` | Art and other assets |
 | `tests/` | Test scenes, plus a preview of the reward screen |
 | `docs/` | Website and privacy policy |
+| `server/` | [Receives the anonymous data](server/README.md) that players agree to share |
 | `config.json` | Factions, difficulties, board generation and AI settings |
 | `pieces.json` | How each piece moves and what it costs |
 | `rewards.json` | Rewards offered between fights |

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="4_gear"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="6_gear_script"]
 [ext_resource type="PackedScene" path="res://frontend/settings/settings_menu.tscn" id="5_settings"]
+[ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="7_consent"]
 [ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="4_panel"]
 
 [sub_resource type="Animation" id="Animation_h2yge"]
@@ -289,6 +290,9 @@ script = ExtResource("6_gear_script")
 
 [node name="SettingsMenu" parent="." instance=ExtResource("5_settings")]
 
+[node name="DataConsent" parent="." instance=ExtResource("7_consent")]
+visible = false
+
 [node name="AbandonModal" type="Control" parent="UI"]
 visible = false
 layout_mode = 3
@@ -374,3 +378,4 @@ position = Vector2(960, 540)
 [connection signal="pressed" from="UI/Control/VBoxContainer/ClassicGameButton" to="." method="_on_classic_game_button_pressed"]
 [connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]
 [connection signal="pressed" from="UI/Control/PrivacyButton" to="." method="_on_privacy_button_pressed"]
+[connection signal="privacy_policy_pressed" from="DataConsent" to="." method="_on_privacy_button_pressed"]
