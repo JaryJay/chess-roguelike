@@ -10,6 +10,15 @@ script = ExtResource("1_s47jb")
 color = Color(0.184314, 0.2, 0.313726, 1)
 polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
 
+[node name="PromotionSquare" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 4
+scale = Vector2(0.0451977, 0.0451977)
+texture = ExtResource("2_qlk8e")
+region_enabled = true
+region_rect = Rect2(81, 765, 354, 354)
+region_filter_clip_enabled = true
+
 [node name="Dot" type="Sprite2D" parent="." unique_id=1813078515]
 visible = false
 z_index = 2

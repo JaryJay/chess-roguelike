@@ -154,6 +154,13 @@ func estimate_move_strength(move: Move, board: Board) -> float:
 	
 	return strength + randf_range(-strength_estimation_randomness, strength_estimation_randomness)
 
+func _rows_to_promotion(piece: Piece, tile_map: BoardTileMap) -> int:
+	var steps := tile_map.runway(piece.pos, piece.team)
+	var end := piece.pos + piece._get_pawn_facing_direction() * steps
+	if tile_map.is_promotion_tile(end, piece.team):
+		return steps
+	return tile_map.rows_to_far_edge(piece.pos, piece.team)
+
 func calculate_piece_worth(piece: Piece, board: Board) -> float:
 	var base_worth := piece.get_worth()
 	var worth := base_worth
@@ -174,6 +181,8 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 				break
 			forward_pos += forward_dir
 			distance_from_end += 1
+		if not is_blocked:
+			distance_from_end = _rows_to_promotion(piece, board.tile_map)
 		var position_multiplier := 0.02 if is_blocked else 0.3
 		var end_game_multiplier := 0.4 if is_early_game else 2.0 if only_king_left else 0.8
 		var blocked_multiplier := 0.2 if is_blocked else 1.0
@@ -182,12 +191,7 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 	elif piece.type == Piece.Type.BEROLINA:
 		# Berolinas move diagonally, so a piece directly in front doesn't block
 		# them; just reward advancing towards the promotion edge
-		var distance_from_end := 0
-		var forward_dir: Vector2i = piece._get_pawn_facing_direction()
-		var forward_pos: Vector2i = piece.pos + forward_dir
-		while board.tile_map.has_tile(forward_pos):
-			forward_pos += forward_dir
-			distance_from_end += 1
+		var distance_from_end := _rows_to_promotion(piece, board.tile_map)
 		var end_game_multiplier := 0.4 if is_early_game else 2.0 if only_king_left else 0.8
 		worth += maxf(0, (8 - distance_from_end) * 0.3 * end_game_multiplier)
 	elif piece.type == Piece.Type.KNIGHT: # Incentivize knights and bishops to have more places to move

@@ -7,8 +7,12 @@ class AIConfig:
 
 static var max_board_size: int
 static var boss_max_board_size: int
-static var tile_generation_threshold: float
-static var tile_generation_noise_scale: float
+## Share of squares left empty once both armies are placed
+static var min_empty_squares: float
+static var max_empty_squares: float
+static var boss_empty_squares: float
+static var min_tiles: int
+static var boss_min_tiles: int
 static var ai: AIConfig = AIConfig.new()
 static var factions: Array[Faction] = []
 static var difficulties: Array[Difficulty] = []
@@ -34,8 +38,11 @@ static func load_config() -> void:
 	max_board_size = config["max_board_size"]
 	assert(max_board_size > 0, "Max board size must be a positive integer")
 	boss_max_board_size = config.get("boss_max_board_size", 12)
-	tile_generation_threshold = config["tile_generation_threshold"]
-	tile_generation_noise_scale = config["tile_generation_noise_scale"]
+	min_empty_squares = config["min_empty_squares"]
+	max_empty_squares = config["max_empty_squares"]
+	boss_empty_squares = config["boss_empty_squares"]
+	min_tiles = config["min_tiles"]
+	boss_min_tiles = config["boss_min_tiles"]
 	ai.max_moves_to_consider = config["ai"]["max_moves_to_consider"]
 
 	for faction: Dictionary in config["factions"]:

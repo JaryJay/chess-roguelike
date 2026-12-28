@@ -2,6 +2,11 @@ class_name TileNode extends Node2D
 
 const LIGHT_COLOR := Color("c7c5c3")
 const DARK_COLOR := Color("2f3350")
+const LIGHT_PROMOTION_REGION := Rect2(81, 765, 354, 354)
+const DARK_PROMOTION_REGION := Rect2(441, 765, 354, 354)
+# The middle of each promotion sprite, which is brighter than the board's own colors
+const LIGHT_SPRITE_COLOR := Color("faf5f1")
+const DARK_SPRITE_COLOR := Color("434a76")
 
 var _pos: Vector2i
 var _base_square_color: Color
@@ -13,10 +18,11 @@ var is_selected: bool = false
 @onready var square: Polygon2D = $Square
 
 @onready var dot: Sprite2D = $Dot
+@onready var promotion_square: Sprite2D = $PromotionSquare
 
 func init(new_pos: Vector2i) -> void:
 	_pos = new_pos
-	if (_pos.x + _pos.y) % 2 == 0:
+	if _is_light():
 		_base_square_color = LIGHT_COLOR
 	else:
 		_base_square_color = DARK_COLOR
@@ -24,6 +30,14 @@ func init(new_pos: Vector2i) -> void:
 	name = "Tile_%v" % _pos
 	$Label.text = "%s,%s" % [_pos.x, _pos.y]
 	position = (Vector2(_pos) - Vector2.ONE * Config.max_board_size * 0.5) * 16
+
+func set_is_promotion_tile(new_val: bool) -> void:
+	promotion_square.visible = new_val
+	promotion_square.region_rect = LIGHT_PROMOTION_REGION if _is_light() else DARK_PROMOTION_REGION
+	_apply_square_color()
+
+func _is_light() -> bool:
+	return (_pos.x + _pos.y) % 2 == 0
 
 func animate_flash(intensity: float = 1.2, duration: float = 0.4, delay: float = 0.0) -> void:
 	# Because darker squares are less visible, we need to make them flash brighter
@@ -60,3 +74,5 @@ func _apply_square_color() -> void:
 		square.color = _base_square_color.lerp(Color(0.4, 0.6, 0.9), 0.35)
 	else:
 		square.color = _base_square_color
+	# Blend the sprite in with the squares around it, highlights included
+	promotion_square.self_modulate = square.color / (LIGHT_SPRITE_COLOR if _is_light() else DARK_SPRITE_COLOR)
