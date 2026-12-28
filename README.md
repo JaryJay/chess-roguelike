@@ -1,4 +1,4 @@
-# Chess Roguelike
+# Checkrift
 
 A procedurally generated chess dungeon crawler for mobile. Pick a faction, fight across strange boards, and upgrade your army as you go.
 
