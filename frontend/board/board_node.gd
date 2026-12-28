@@ -199,7 +199,11 @@ func _reset_pointer() -> void:
 	_cancel_hold()
 	if _pending_premove_execute:
 		_pending_premove_execute = false
-		_try_execute_premove()
+		# The release may have made the player's move already
+		if b.team_to_move != player_team or input_state == InputState.CHOOSING_PROMOTION:
+			_clear_premove()
+		else:
+			_try_execute_premove()
 
 func _handle_pointer_motion(screen_pos: Vector2) -> void:
 	if screen_pos.distance_to(_pointer_start_pos) > HOLD_SLOP:

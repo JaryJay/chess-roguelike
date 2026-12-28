@@ -9,6 +9,8 @@ const FIRST_MOVE_TEXT := "Faded: first move only"
 ## Size the stage is laid out for; it scales to fit the screen
 const STAGE_SIZE := Vector2(1560, 1000)
 const PIECE_SCALE := 1.75
+## The king is too tall for PIECE_SCALE
+const MAX_PIECE_HEIGHT := 600.0
 
 @onready var _blur: ColorRect = $Blur
 @onready var _stage: Node2D = $Stage
@@ -45,13 +47,18 @@ func _input(event: InputEvent) -> void:
 	if not is_open:
 		return
 	var button := event as InputEventMouseButton
-	if (button and button.pressed) or event.is_action_pressed("open_settings"):
+	var is_press := button and button.pressed
+	var is_back := event.is_action_pressed("open_settings")
+	if is_press or is_back:
 		get_viewport().set_input_as_handled()
+	# Scrolling arrives as presses of the wheel buttons
+	if is_back or (is_press and button.button_index == MOUSE_BUTTON_LEFT):
 		close()
 
 func open(piece_type: Piece.Type, team: Team = Team.PLAYER) -> void:
 	shown_type = piece_type
 	is_open = true
+	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
 	_show_piece(piece_type, team)
 	_diagram.set_piece(piece_type, team)
 	_show_notes(_diagram.pattern)
@@ -63,6 +70,8 @@ func close() -> void:
 	if not is_open:
 		return
 	is_open = false
+	# Taps reach the game again while this fades out
+	_blur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_restart_tween()
 	_tween.tween_method(_set_blur, _get_blur(), 0.0, 0.18)
 	_tween.tween_property(_stage, "modulate:a", 0.0, 0.12)
@@ -105,8 +114,10 @@ func _show_piece(piece_type: Piece.Type, team: Team) -> void:
 	var texture := PieceIcon.texture_for(piece_type, team) as AtlasTexture
 	_piece_sprite.texture = texture.atlas
 	_piece_sprite.region_rect = texture.region
-	_piece_sprite.scale = Vector2.ONE * PIECE_SCALE
-	_piece_sprite.position.y = -texture.region.size.y * PIECE_SCALE / 2.0
+	var height := texture.region.size.y
+	var piece_scale := minf(PIECE_SCALE, MAX_PIECE_HEIGHT / height)
+	_piece_sprite.scale = Vector2.ONE * piece_scale
+	_piece_sprite.position.y = -height * piece_scale / 2.0
 	_name_label.text = PieceIcon.display_name_for(piece_type)
 
 func _show_notes(pattern: MovePattern) -> void:

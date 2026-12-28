@@ -29,6 +29,9 @@ func _ready() -> void:
 	await _test_wobble_and_drag()
 	await _test_premove_recapture()
 	await _test_cancel()
+	await _test_stale_premove()
+	await _test_closing()
+	await _test_king_fits()
 
 	print("TestInspect: %d passed, %d failed" % [_passed, _failed])
 	if "--quit-after-tests" in OS.get_cmdline_user_args():
@@ -123,6 +126,43 @@ func _test_cancel() -> void:
 	await _wait(0.3)
 	_check(not _board.inspect_ui.is_open, "opening settings closes the screen")
 	_release(Vector2i(2, 2))
+
+func _test_stale_premove() -> void:
+	await _open_board()
+	_board.b.team_to_move = Team.ENEMY_AI
+	_board._set_premove(_node_at(Vector2i(5, 6)), Vector2i(5, 5))
+	_board._select_piece_node(_node_at(Vector2i(3, 5)))
+	_press(Vector2i(3, 2))
+	# The AI's move comes in while the finger is down
+	_board.b.team_to_move = Team.PLAYER
+	_board.end_ai_turn()
+	_release(Vector2i(3, 2))
+	await _wait(0.1)
+	_check(_board.b.piece_map.get_piece(Vector2i(3, 2)).type == Piece.Type.ROOK, "a press held through the AI's move still captures")
+	_check(_board.premove_action == null, "moving on release drops the old premove")
+
+func _test_closing() -> void:
+	await _open_board()
+	_board.inspect_ui.open(Piece.Type.QUEEN)
+	await _wait(0.1)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = _screen(Vector2i(4, 4))
+	get_viewport().push_input(wheel, true)
+	_check(_board.inspect_ui.is_open, "scrolling doesn't close the screen")
+	_tap(Vector2i(4, 4))
+	_tap(Vector2i(3, 5))
+	_check(_board.selected_piece_node == _node_at(Vector2i(3, 5)), "a tap works while the screen fades out")
+	await _wait(0.3)
+
+func _test_king_fits() -> void:
+	await _open_board()
+	_board.inspect_ui.open(Piece.Type.KING, Team.ENEMY_AI)
+	await _wait(HOLD_TIME)
+	await _screenshot("king")
+	var sprite: Sprite2D = _board.inspect_ui.get_node("%PieceSprite")
+	_check((sprite.get_global_transform_with_canvas() * sprite.get_rect()).position.y > 0.0, "the king fits on the screen")
 
 func _open_board() -> void:
 	if _board:
