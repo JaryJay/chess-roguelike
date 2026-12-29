@@ -1,0 +1,307 @@
+extends Node
+
+## Opens every screen at several window sizes to check that nothing is cut off or overlapping, and
+## taps and drags pieces using raw window pixels.
+##
+## User args (after --):
+##   --sizes=1280x576,1600x720  window sizes to test instead of the default ones
+##   --screenshots=<dir>        save a PNG of each screen to <dir>
+##   --quit-after-tests         quit when done
+
+const LONG_SPEECH := "I have ruled this board for a thousand years. Most of them dead."
+const BIG_ARMY: Array[Piece.Type] = [
+	Piece.Type.QUEEN, Piece.Type.QUEEN, Piece.Type.QUEEN, Piece.Type.ROOK, Piece.Type.ROOK,
+	Piece.Type.BISHOP, Piece.Type.BISHOP, Piece.Type.KNIGHT, Piece.Type.KNIGHT, Piece.Type.KNIGHT,
+	Piece.Type.BEROLINA, Piece.Type.BEROLINA, Piece.Type.BERSERKER, Piece.Type.BERSERKER,
+	Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN,
+]
+
+var _sizes: Array[Vector2i] = [
+	Vector2i(1280, 576), Vector2i(1600, 720), Vector2i(1920, 1080), Vector2i(2560, 1600)]
+var _screenshot_dir: String = ""
+var _size: Vector2i
+var _passed := 0
+var _failed := 0
+
+func _ready() -> void:
+	RunSave.path = "user://test_run.save"
+	RunSave.delete()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--screenshots="):
+			_screenshot_dir = arg.trim_prefix("--screenshots=")
+		elif arg.begins_with("--sizes="):
+			_sizes.clear()
+			for size: String in arg.trim_prefix("--sizes=").split(","):
+				_sizes.append(Vector2i(size.get_slice("x", 0).to_int(), size.get_slice("x", 1).to_int()))
+
+	# Games add themselves to the root, which is still busy adding this node
+	await get_tree().process_frame
+	for size in _sizes:
+		_size = size
+		get_window().size = size
+		await _wait(0.5)
+		_check(get_window().size == size, "the window is the requested size", str(get_window().size))
+		await _test_title()
+		await _test_game_creation()
+		await _test_fight()
+		await _test_boss_fight()
+		await _test_rewards()
+		await _test_summary()
+	RunSave.delete()
+
+	print("TestScreenSizes: %d passed, %d failed" % [_passed, _failed])
+	if "--quit-after-tests" in OS.get_cmdline_user_args():
+		get_tree().quit(1 if _failed > 0 else 0)
+
+func _test_title() -> void:
+	Settings.asked_to_share_data = true
+	# The title screen loads these every time, but only expects to be opened once
+	Config.loaded = false
+	Config.factions.clear()
+	Config.difficulties.clear()
+	Bosses.loaded = false
+	var main: Main = load("res://main.tscn").instantiate()
+	add_child(main)
+	main.data_consent.hide()
+	main.continue_button.show()
+	await _check_screen("title", main)
+	main.abandon_modal.show()
+	await _check_screen("abandon", main.abandon_modal)
+	main.abandon_modal.hide()
+	main.settings_menu.open()
+	await _check_screen("settings", main.settings_menu)
+	main.settings_menu.hide()
+	main.data_consent.show()
+	await _check_screen("consent", main.data_consent)
+	main.free()
+
+func _test_game_creation() -> void:
+	var creation: Node2D = load("res://frontend/ui/game_creation.tscn").instantiate()
+	add_child(creation)
+	for i in Config.factions.size():
+		creation.faction_idx = i
+		creation._on_faction_changed()
+		creation._set_difficulty(Config.difficulties[i])
+		await _wait(0.4)
+		await _check_screen("new_game_%d" % i, creation)
+		var bottom := _rect_of(creation.flavour_text_label).end.y
+		var top := INF
+		for sprite: Sprite2D in creation.faction_slider.get_child(i).find_children("*", "Sprite2D", true, false):
+			var rect := sprite.get_rect()
+			rect.position += (sprite.texture as AtlasTexture).margin.position
+			top = minf(top, (sprite.get_global_transform_with_canvas() * rect).position.y)
+		_check(top > bottom, "%s stays below its name" % Config.factions[i].display_name, "%s, %s" % [top, bottom])
+	creation.free()
+
+func _test_fight() -> void:
+	# Keeps the run from writing to the player's own settings file
+	Settings.has_inspected = true
+	var game := await _open_game(1, Config.factions[0].piece_types)
+	await _wait(2.5)
+	game.board._inspect_hint.show()
+	await _check_screen("fight", game)
+	_check_board(game, "fight")
+	await _test_pieces(game)
+	game.board.promotion_ui.show()
+	await _check_screen("promotion", game.board.promotion_ui)
+	game.board.promotion_ui.hide()
+	game.board.inspect_ui.open(Piece.Type.KING)
+	await _wait(1.0)
+	await _check_screen("inspect", game.board.inspect_ui)
+	game.board.inspect_ui.close()
+	game.pause_menu.show()
+	await _check_screen("pause", game.pause_menu)
+	game.pause_menu.hide()
+	game._on_concede_button_pressed()
+	await _wait(1.0)
+	await _check_screen("review", game.replay_panel)
+	_check_board(game, "review")
+	await _close_game(game)
+
+func _test_boss_fight() -> void:
+	var game := await _open_game(15, BIG_ARMY)
+	await _wait(4.0)
+	game.boss_face_node.clear()
+	game.boss_face_node.say(LONG_SPEECH)
+	await _wait(3.0)
+	await _check_screen("boss", game)
+	_check_board(game, "boss")
+	# Fold a phone or resize the window halfway through a fight
+	get_window().size = Vector2i(1200, 900)
+	await _wait(0.5)
+	_check_board(game, "resized")
+	await _screenshot("resized")
+	get_window().size = _size
+	await _wait(0.5)
+	_check_board(game, "resized back")
+	await _close_game(game)
+
+func _test_rewards() -> void:
+	var game := await _open_game(2, BIG_ARMY)
+	game._clear_board()
+	for i in range(0, Rewards.rewards.size(), Game.REWARD_COUNT):
+		var offered := Rewards.rewards.slice(i, i + Game.REWARD_COUNT)
+		game._offer_rewards(offered)
+		await _wait(1.0)
+		await _check_screen("rewards_%d" % (i / Game.REWARD_COUNT), game.reward_select_ui)
+		for card in game.reward_select_ui._card_nodes:
+			var height: float = card.get_node("Face").size.y
+			_check(height <= RewardSelectUI.CARDS_SIZE.y, "%s fits on its card" % card.reward.display_name, str(height))
+	await _close_game(game)
+
+func _test_summary() -> void:
+	var game := await _open_game(15, BIG_ARMY)
+	game._end_run("defeat", "Defeat", "The Hollow King stopped you on fight 15")
+	await _wait(0.7)
+	await _check_screen("summary", game.run_summary)
+	await _close_game(game)
+
+func _open_game(fight: int, army: Array[Piece.Type]) -> Game:
+	var setup := GameSetup.new()
+	setup.faction = Config.factions[0]
+	setup.difficulty = Config.difficulties[0]
+	setup.piece_types = army.duplicate()
+	setup.enemy_credits = setup.difficulty.enemy_credits + (fight - 1) * setup.difficulty.enemy_credit_increment
+	var game: Game = load("res://frontend/game.tscn").instantiate()
+	add_child(game)
+	game.fight_number = fight
+	game.init_with_game_setup(setup)
+	await _wait(0.1)
+	return game
+
+func _close_game(game: Game) -> void:
+	game.queue_free()
+	await _wait(0.1)
+
+func _test_pieces(game: Game) -> void:
+	var board := game.board
+	var wrong := 0
+	for tile: Vector2i in board.b.tile_map.get_all_tiles():
+		for corner: Vector2 in [Vector2(-7, -7), Vector2(7, -7), Vector2(-7, 7), Vector2(7, 7)]:
+			var pixel := _to_pixel(board, tile, corner)
+			var viewport_pos := get_window().get_final_transform().affine_inverse() * pixel
+			if board.tile_nodes.world_pos_to_board_pos(board._screen_to_world(viewport_pos)) != tile:
+				wrong += 1
+	_check(wrong == 0, "every tile is found at its own pixels", "%d wrong" % wrong)
+
+	var moves: Array[Move] = []
+	board.move_performed.connect(func(mover: Team, move: Move, _after: Board) -> void:
+		if mover == Team.PLAYER:
+			moves.append(move))
+	for drag: bool in [false, true]:
+		while board.b.team_to_move != Team.PLAYER:
+			await _wait(0.1)
+		await _wait(0.6)
+		var legal := board.b.get_available_moves().filter(func(m: Move) -> bool: return not m.is_promotion())
+		var move: Move = legal.pick_random()
+		moves.clear()
+		var from := _to_pixel(board, move.from, Vector2(5, -5))
+		var to := _to_pixel(board, move.to, Vector2(-5, 5))
+		_mouse_button(from, true)
+		await _wait(0.05)
+		if not drag:
+			_mouse_button(from, false)
+			await _wait(0.1)
+			_mouse_button(to, true)
+			await _wait(0.05)
+		else:
+			_mouse_motion(from.lerp(to, 0.5))
+			await _wait(0.05)
+			_mouse_motion(to)
+			await _wait(0.05)
+		_mouse_button(to, false)
+		await _wait(0.3)
+		var hit := moves.size() == 1 and moves[0].from == move.from and moves[0].to == move.to
+		_check(hit, "%s a piece moves it to the right tile" % ("dragging" if drag else "tapping"))
+
+## In real window pixels, which is what the OS reports
+func _to_pixel(board: BoardNode, tile: Vector2i, offset: Vector2) -> Vector2:
+	var node := board.tile_nodes.get_tile_node(tile)
+	return get_window().get_final_transform() * (node.get_global_transform_with_canvas() * offset)
+
+func _mouse_button(pixel: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = pixel
+	event.global_position = pixel
+	Input.parse_input_event(event)
+
+func _mouse_motion(pixel: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT
+	event.position = pixel
+	event.global_position = pixel
+	Input.parse_input_event(event)
+
+## The board must be on screen and clear of the UI around it
+func _check_board(game: Game, stage: String) -> void:
+	var board_rect := Rect2()
+	for tile: TileNode in game.board.tile_nodes.get_all_tile_nodes():
+		var rect: Rect2 = tile.get_global_transform_with_canvas() * Rect2(-8, -8, 16, 16)
+		board_rect = rect if not board_rect.has_area() else board_rect.merge(rect)
+	_check(_screen_rect().encloses(board_rect), "%s: the board fits" % stage, str(board_rect))
+	var controls := _get_content(game)
+	for control in controls:
+		_check(not board_rect.intersects(_rect_of(control)), "%s: the board is clear of %s" % [stage, control.name],
+			"%s, %s" % [board_rect, _rect_of(control)])
+
+func _check_screen(stage: String, root: Node) -> void:
+	await _wait(0.2)
+	await _screenshot(stage)
+	var controls := _get_content(root)
+	_check(not controls.is_empty(), "%s: has something to check" % stage)
+	var problems: Array[String] = []
+	for i in controls.size():
+		var rect := _rect_of(controls[i])
+		if not _screen_rect().encloses(rect):
+			problems.append("%s is cut off at %s" % [controls[i].name, rect])
+		for j in range(i + 1, controls.size()):
+			if rect.grow(-1.0).intersects(_rect_of(controls[j])):
+				problems.append("%s overlaps %s" % [controls[i].name, controls[j].name])
+	_check(problems.is_empty(), "%s: everything fits" % stage, ", ".join(problems))
+
+## Every visible text and button
+func _get_content(root: Node) -> Array[Control]:
+	var controls: Array[Control] = []
+	for node in root.find_children("*", "Control", true, false):
+		var control := node as Control
+		if not control.is_visible_in_tree():
+			continue
+		if (control is Label and control.text) or control is RichTextLabel or control is BaseButton:
+			controls.append(control)
+	return controls
+
+func _rect_of(control: Control) -> Rect2:
+	var rect := Rect2(Vector2.ZERO, control.size)
+	# Labels are often wider than their text
+	if control is Label:
+		rect = Rect2()
+		for i in control.text.length():
+			var character: Rect2 = control.get_character_bounds(i)
+			if character.has_area():
+				rect = character if not rect.has_area() else rect.merge(character)
+	elif control is RichTextLabel:
+		rect.size.y = control.get_content_height()
+	return control.get_global_transform_with_canvas() * rect
+
+func _screen_rect() -> Rect2:
+	return get_viewport().get_visible_rect()
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+func _check(cond: bool, label: String, detail: String = "") -> void:
+	if cond:
+		_passed += 1
+	else:
+		_failed += 1
+		printerr("FAIL %dx%d %s: %s" % [_size.x, _size.y, label, detail])
+
+func _screenshot(stage: String) -> void:
+	if _screenshot_dir.is_empty():
+		return
+	# Waiting for a frame would hang while the window is covered, since macOS stops drawing it
+	RenderingServer.force_draw()
+	get_window().get_texture().get_image().save_png(
+		_screenshot_dir.path_join("%dx%d_%s.png" % [_size.x, _size.y, stage]))

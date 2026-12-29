@@ -219,6 +219,7 @@ func test_stepping() -> void:
 	var last := boards.size() - 1
 	var steps: Array = range(1, last + 1) + range(last - 1, -1, -1) + [last, 0, last / 2, 0]
 	var wrong := 0
+	var wrong_marks := 0
 	for i: int in steps:
 		node.show_position(boards[i], record.moves[i - 1] if i > 0 else null)
 		await get_tree().process_frame
@@ -226,7 +227,15 @@ func test_stepping() -> void:
 		var expected := boards[i].piece_map.get_all_pieces()
 		if shown.size() != expected.size() or not expected.all(func(p: Piece): return p in shown):
 			wrong += 1
+		var marked := node.tile_nodes.get_all_tile_nodes().filter(func(t: TileNode): return t._is_last_move).size()
+		if marked != (2 if i > 0 else 0) or node.check_glow.is_lit != boards[i].is_team_in_check(boards[i].team_to_move):
+			wrong_marks += 1
 	_check(wrong == 0, "stepping: pieces always match the board", str(wrong))
+	_check(wrong_marks == 0, "stepping: the last move and check match the board", str(wrong_marks))
+	var camera_offset := GameCamera.get_instance().position
+	get_viewport().size_changed.emit()
+	await get_tree().create_timer(1.0).timeout
+	_check(GameCamera.get_instance().position.is_equal_approx(camera_offset), "stepping: resizing keeps room for the panel")
 	await get_tree().create_timer(4.0).timeout
 	var misplaced := node.piece_nodes.get_all_piece_nodes().filter(
 		func(n: PieceNode): return not n.position.is_equal_approx(n.calculate_target_position()) or n.modulate != Color.WHITE)

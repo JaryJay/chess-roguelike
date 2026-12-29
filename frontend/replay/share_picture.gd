@@ -37,7 +37,7 @@ func _show(record: GameRecord, board: Board) -> void:
 		if board.tile_map.is_promotion_tile(pos, Team.PLAYER) or board.tile_map.is_promotion_tile(pos, Team.ENEMY_AI):
 			tile.show_as_promotion_tile()
 		if not record.moves.is_empty() and pos in [record.moves[-1].from, record.moves[-1].to]:
-			tile.set_show_premove(true)
+			tile.set_show_last_move(true)
 		var square := Rect2(tile.position - Vector2.ONE * TILE_SIZE / 2.0, Vector2.ONE * TILE_SIZE)
 		bounds = bounds.merge(square) if bounds.has_area() else square
 	for piece in board.piece_map.get_all_pieces():
