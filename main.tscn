@@ -13,15 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/title/bishop.png" id="title_bishop"]
 [ext_resource type="Texture2D" path="res://assets/title/rook.png" id="title_rook"]
 [ext_resource type="Texture2D" path="res://assets/title/berolina.png" id="title_berolina"]
-
-[sub_resource type="Gradient" id="Gradient_background"]
-colors = PackedColorArray(0.2, 0.22, 0.35, 1, 0.1, 0.11, 0.19, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_background"]
-gradient = SubResource("Gradient_background")
-width = 16
-height = 256
-fill_to = Vector2(0, 1)
+[ext_resource type="Texture2D" path="res://frontend/ui/menu_background.tres" id="menu_background"]
 
 [sub_resource type="Gradient" id="Gradient_glow"]
 interpolation_mode = 2
@@ -309,7 +301,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("GradientTexture2D_background")
+texture = ExtResource("menu_background")
 expand_mode = 1
 
 [node name="Art" type="AspectRatioContainer" parent="DecorLayer"]

@@ -126,7 +126,7 @@ func _build_faction_indicator() -> void:
 		var bar := ColorRect.new()
 		bar.custom_minimum_size = Vector2(INDICATOR_INACTIVE_WIDTH, INDICATOR_INACTIVE_HEIGHT)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bar.color = Color(0.15, 0.15, 0.15)
+		bar.color = Color(0.4, 0.42, 0.55)
 		faction_indicator.add_child(bar)
 		_indicator_bars.append(bar)
 
@@ -146,7 +146,7 @@ func _update_faction_visuals() -> void:
 	_update_indicator_bars(fractional_idx)
 
 func _update_indicator_bars(fractional_idx: float) -> void:
-	const inactive_color := Color(0.15, 0.15, 0.15)
+	const inactive_color := Color(0.4, 0.42, 0.55)
 	const active_color := Color(0.75, 0.75, 0.75)
 
 	for i in _indicator_bars.size():
