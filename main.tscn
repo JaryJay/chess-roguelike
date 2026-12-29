@@ -285,6 +285,9 @@ _data = {
 [sub_resource type="LabelSettings" id="LabelSettings_wu52y"]
 font_size = 96
 
+[sub_resource type="LabelSettings" id="LabelSettings_modal"]
+font_size = 80
+
 [sub_resource type="LabelSettings" id="LabelSettings_wndoa"]
 font_size = 28
 
@@ -607,7 +610,7 @@ theme_override_constants/separation = 20
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Start over?"
-label_settings = SubResource("LabelSettings_wu52y")
+label_settings = SubResource("LabelSettings_modal")
 horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="UI/AbandonModal/Rect/V"]

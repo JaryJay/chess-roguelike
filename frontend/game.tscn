@@ -64,8 +64,18 @@ environment = SubResource("Environment_xnp5u")
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=1637510617]
 
-[node name="PauseButton" type="TextureButton" parent="UILayer" unique_id=938474639]
+[node name="HUD" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PauseButton" type="TextureButton" parent="UILayer/HUD" unique_id=938474639]
 texture_filter = 4
+layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
@@ -80,8 +90,9 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_gear_script")
 
-[node name="TurnIndicator" parent="UILayer" instance=ExtResource("8_turn")]
+[node name="TurnIndicator" parent="UILayer/HUD" instance=ExtResource("8_turn")]
 visible = false
+layout_mode = 1
 
 [node name="GameOverLayer" type="CanvasLayer" parent="." unique_id=1184263621]
 
@@ -220,7 +231,7 @@ visible = false
 script = ExtResource("6_bossctrl")
 
 [connection signal="game_over" from="BoardNode" to="." method="_on_board_node_game_over"]
-[connection signal="pressed" from="UILayer/PauseButton" to="." method="_on_pause_button_pressed"]
+[connection signal="pressed" from="UILayer/HUD/PauseButton" to="." method="_on_pause_button_pressed"]
 [connection signal="pressed" from="GameOverLayer/Modal/Rect/H/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="toggled" from="PauseLayer/Modal/Rect/H/PremovingCheckBox" to="." method="_on_premoving_checkbox_toggled"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ResumeButton" to="." method="_on_resume_button_pressed"]

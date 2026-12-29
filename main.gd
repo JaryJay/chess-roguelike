@@ -5,6 +5,9 @@ const PRIVACY_POLICY_URL := "https://jaryjay.github.io/chess-roguelike/privacy/"
 @onready var version_label: Label = $UI/Control/VersionLabel
 @onready var continue_button: Button = $UI/Control/VBoxContainer/ContinueButton
 @onready var abandon_modal: Control = $UI/AbandonModal
+@onready var settings_button: GearButton = $UI/Control/SettingsButton
+@onready var settings_menu: SettingsMenu = $SettingsMenu
+@onready var data_consent: CanvasLayer = $DataConsent
 
 var _save: RunSave
 ## What to do once the player agrees to lose the saved run
@@ -20,9 +23,15 @@ func _ready() -> void:
 	Bosses.load_bosses()
 	_save = RunSave.read()
 	continue_button.visible = _save != null
+	for menu: Node in [abandon_modal, settings_menu, data_consent]:
+		menu.visibility_changed.connect(_update_settings_button)
 	if Telemetry.is_available() and not Settings.asked_to_share_data:
-		$DataConsent.show()
+		data_consent.show()
 	Telemetry.flush()
+
+# The menus don't cover the whole screen, so the gear would stick out from behind them
+func _update_settings_button() -> void:
+	settings_button.visible = not (abandon_modal.visible or settings_menu.visible or data_consent.visible)
 
 func _on_continue_button_pressed() -> void:
 	_add_game().init_with_save(_save)

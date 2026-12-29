@@ -8,8 +8,9 @@ class_name Game extends Node2D
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
 @onready var ui_layer: CanvasLayer = $UILayer
-@onready var pause_button: TextureButton = $UILayer/PauseButton
-@onready var turn_indicator: TurnIndicator = $UILayer/TurnIndicator
+@onready var hud: Control = $UILayer/HUD
+@onready var pause_button: TextureButton = $UILayer/HUD/PauseButton
+@onready var turn_indicator: TurnIndicator = $UILayer/HUD/TurnIndicator
 @onready var boss_face_node: BossFaceNode = $BossFaceNode
 @onready var boss_fight_controller: BossFightController = $BossFightController
 
@@ -31,6 +32,14 @@ const WIN_DELAY := 0.6
 const LOSS_DELAY := 1.2
 # Long enough to read the boss's last line
 const BOSS_DELAY := 2.8
+
+func _ready() -> void:
+	for menu: Control in [pause_menu, game_over_rect]:
+		menu.visibility_changed.connect(_update_hud)
+
+# The menus don't cover the whole screen, so the HUD would stick out from behind them
+func _update_hud() -> void:
+	hud.visible = not (pause_menu.visible or game_over_rect.visible)
 
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
