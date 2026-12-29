@@ -48,6 +48,11 @@ var _held_piece: Piece = null
 var _tap_on_release: bool = false
 var is_boss_fight: bool = false
 
+func _ready() -> void:
+	get_viewport().size_changed.connect(func() -> void:
+		if state == BoardNodeState.INITIALIZED:
+			_fit_camera_to_board())
+
 ## Generates a new board unless given one to continue from
 func init_with_game_setup(game_setup: GameSetup, saved_board: Board = null) -> void:
 	assert(Config.loaded, "Config not loaded!")
