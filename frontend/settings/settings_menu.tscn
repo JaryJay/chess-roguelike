@@ -4,6 +4,7 @@
 
 [sub_resource type="LabelSettings" id="title"]
 font_size = 80
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [node name="SettingsMenu" type="CanvasLayer"]
 layer = 8

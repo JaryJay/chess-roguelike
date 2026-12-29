@@ -1,8 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://b77ghk37wd1xx"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/frames/panel.png" id="panel"]
-[ext_resource type="Texture2D" path="res://assets/ui/frames/card.png" id="card"]
-[ext_resource type="Texture2D" path="res://assets/ui/frames/card_pressed.png" id="card_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/frames/button.png" id="button"]
 [ext_resource type="Texture2D" path="res://assets/ui/frames/button_pressed.png" id="button_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/frames/button_selected.png" id="button_selected"]
@@ -32,7 +30,7 @@ content_margin_left = 32.0
 content_margin_top = 26.0
 content_margin_right = 32.0
 content_margin_bottom = 28.0
-texture = ExtResource("card")
+texture = ExtResource("primary")
 texture_margin_left = 32.0
 texture_margin_top = 32.0
 texture_margin_right = 32.0
@@ -43,7 +41,7 @@ content_margin_left = 32.0
 content_margin_top = 26.0
 content_margin_right = 32.0
 content_margin_bottom = 28.0
-texture = ExtResource("card_pressed")
+texture = ExtResource("primary_pressed")
 texture_margin_left = 32.0
 texture_margin_top = 32.0
 texture_margin_right = 32.0
@@ -140,6 +138,10 @@ texture_margin_bottom = 28.0
 [resource]
 default_font = ExtResource("body")
 Button/colors/font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
+Button/colors/font_focus_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
+Button/colors/font_hover_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
+Button/colors/font_hover_pressed_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
+Button/colors/font_pressed_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 Button/colors/font_disabled_color = Color(0.9764706, 0.9490196, 0.92941177, 0.45)
 Button/font_sizes/font_size = 36
 Button/fonts/font = ExtResource("title")
@@ -162,6 +164,7 @@ CheckButton/styles/pressed = SubResource("button")
 ChoiceButton/base_type = &"Button"
 ChoiceButton/styles/hover_pressed = SubResource("button_selected")
 ChoiceButton/styles/pressed = SubResource("button_selected")
+Label/colors/font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 Label/font_sizes/font_size = 36
 ModalPanel/base_type = &"PanelContainer"
 ModalPanel/styles/panel = SubResource("modal_panel")
@@ -176,6 +179,7 @@ PrimaryButton/styles/hover = SubResource("primary")
 PrimaryButton/styles/hover_pressed = SubResource("primary_pressed")
 PrimaryButton/styles/normal = SubResource("primary")
 PrimaryButton/styles/pressed = SubResource("primary_pressed")
+RichTextLabel/colors/default_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 RichTextLabel/fonts/italics_font = ExtResource("body_italic")
 SmallButton/base_type = &"Button"
 SmallButton/fonts/font = ExtResource("body")

@@ -5,11 +5,12 @@
 [ext_resource type="Texture2D" path="res://frontend/ui/menu_background.tres" id="menu_background"]
 
 [sub_resource type="LabelSettings" id="title"]
-font_size = 90
+font_size = 80
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [sub_resource type="LabelSettings" id="subtitle"]
 font_size = 32
-font_color = Color(0.78, 0.773, 0.765, 1)
+font_color = Color(0.8039216, 0.7490196, 0.7411765, 1)
 
 [node name="RunSummary" type="CanvasLayer"]
 layer = 20

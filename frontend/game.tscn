@@ -44,6 +44,7 @@ background_color = Color(0.337754, 0.288089, 0.552513, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_pfcdr"]
 font_size = 80
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [node name="Game" type="Node2D" unique_id=1758435718]
 script = ExtResource("1_qfs6o")

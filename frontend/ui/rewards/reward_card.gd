@@ -6,10 +6,9 @@ signal piece_pressed(icon: PieceIcon)
 const ICON_SIZE := Vector2(48, 62)
 const FACE_SIZE := Vector2(380, 500)
 const PRESSED_SCALE := 0.96
-const FLOAT_HEIGHT := 10.0
-const FLOAT_TIME := 1.1
-const ROW_COLOR := Color(0, 0, 0, 0.25)
-const ROW_HIGHLIGHT_COLOR := Color(1.0, 0.8, 0.3, 0.55)
+const ROW_COLOR := Color("#23274a")
+const ROW_HIGHLIGHT_COLOR := Color("#4a518a")
+const ROW_HIGHLIGHT_LINE_COLOR := Color("#eebc84")
 
 @onready var _face: Control = $Face
 @onready var _kind_label: Label = %KindLabel
@@ -21,7 +20,6 @@ var reward: Reward
 var interactive: bool = true
 var _pressed: bool = false
 var _press_tween: Tween
-var _float_tween: Tween
 var _rows: Array[PanelContainer] = []
 var _row_styles: Array[StyleBoxFlat] = []
 
@@ -50,7 +48,6 @@ func set_interactive(value: bool) -> void:
 	interactive = value
 	if not value:
 		_set_pressed(false)
-	_set_floating(value)
 
 # The rows stop taps, so that just missing a piece doesn't choose the card
 func _on_face_gui_input(event: InputEvent) -> void:
@@ -63,21 +60,6 @@ func _on_face_gui_input(event: InputEvent) -> void:
 		# Sliding off the card before letting go cancels the tap
 		if Rect2(Vector2.ZERO, _face.size).has_point(event.position):
 			chosen.emit(self)
-
-# The cards are dealt one after another, so they float out of step
-func _set_floating(value: bool) -> void:
-	if _float_tween:
-		_float_tween.kill()
-	elif not value:
-		return
-	var rest_y := -_face.size.y / 2.0
-	_float_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if value:
-		_float_tween.set_loops()
-		_float_tween.tween_property(_face, "position:y", rest_y - FLOAT_HEIGHT, FLOAT_TIME)
-		_float_tween.tween_property(_face, "position:y", rest_y, FLOAT_TIME)
-	else:
-		_float_tween.tween_property(_face, "position:y", rest_y, 0.15)
 
 func _set_pressed(value: bool) -> void:
 	if _pressed == value:
@@ -119,6 +101,7 @@ func _flash_row(index: int) -> void:
 func _highlight_row(index: int) -> void:
 	for i in _row_styles.size():
 		_row_styles[i].bg_color = ROW_HIGHLIGHT_COLOR if i == index else ROW_COLOR
+		_row_styles[i].set_border_width_all(4 if i == index else 0)
 
 func _build_army_outcomes(army_reward: ArmyReward) -> void:
 	var is_gamble := army_reward.get_outcome_count() > 1
@@ -148,7 +131,10 @@ func _make_row() -> PanelContainer:
 	var row := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = ROW_COLOR
-	style.set_corner_radius_all(8)
+	style.border_color = ROW_HIGHLIGHT_LINE_COLOR
+	style.set_corner_radius_all(10)
+	# Cuts the corners instead of rounding them
+	style.corner_detail = 1
 	style.content_margin_left = 8
 	style.content_margin_right = 8
 	style.content_margin_top = 4
@@ -169,7 +155,7 @@ func _add_icon(parent: Control, piece_type: Piece.Type) -> PieceIcon:
 func _make_small_label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 26)
+	label.add_theme_font_size_override("font_size", 28)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label

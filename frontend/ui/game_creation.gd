@@ -3,6 +3,8 @@ extends Node2D
 const FACTION_SPACING := 650.0
 const SNAP_DURATION := 0.25
 const MAX_DIM_DISTANCE := 2.0
+const INDICATOR_INACTIVE_COLOR := Color("#4a518a")
+const INDICATOR_ACTIVE_COLOR := Color("#f9f2ed")
 const INDICATOR_INACTIVE_WIDTH := 24.0
 const INDICATOR_ACTIVE_WIDTH := 32.0
 const INDICATOR_INACTIVE_HEIGHT := 2.0
@@ -126,7 +128,7 @@ func _build_faction_indicator() -> void:
 		var bar := ColorRect.new()
 		bar.custom_minimum_size = Vector2(INDICATOR_INACTIVE_WIDTH, INDICATOR_INACTIVE_HEIGHT)
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		bar.color = Color(0.4, 0.42, 0.55)
+		bar.color = INDICATOR_INACTIVE_COLOR
 		faction_indicator.add_child(bar)
 		_indicator_bars.append(bar)
 
@@ -146,13 +148,10 @@ func _update_faction_visuals() -> void:
 	_update_indicator_bars(fractional_idx)
 
 func _update_indicator_bars(fractional_idx: float) -> void:
-	const inactive_color := Color(0.4, 0.42, 0.55)
-	const active_color := Color(0.75, 0.75, 0.75)
-
 	for i in _indicator_bars.size():
 		var bar := _indicator_bars[i]
 		var activation := clampf(1.0 - absf(i - fractional_idx), 0.0, 1.0)
-		bar.color = inactive_color.lerp(active_color, activation)
+		bar.color = INDICATOR_INACTIVE_COLOR.lerp(INDICATOR_ACTIVE_COLOR, activation)
 		bar.custom_minimum_size = Vector2(
 			lerpf(INDICATOR_INACTIVE_WIDTH, INDICATOR_ACTIVE_WIDTH, activation),
 			lerpf(INDICATOR_INACTIVE_HEIGHT, INDICATOR_ACTIVE_HEIGHT, activation),

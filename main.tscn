@@ -283,12 +283,15 @@ _data = {
 
 [sub_resource type="LabelSettings" id="LabelSettings_wu52y"]
 font_size = 96
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_modal"]
 font_size = 80
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_wndoa"]
 font_size = 28
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [node name="Main" type="Node2D" unique_id=1915084909]
 script = ExtResource("1_fdhfs")

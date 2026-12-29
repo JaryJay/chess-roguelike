@@ -90,7 +90,7 @@ layout_mode = 2
 [node name="ArmyLabel" type="Label" parent="Root/ArmyPanel/Margin/V"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "Your army  ·  Tap any piece to see how it moves"
 
 [node name="ArmyArea" type="Control" parent="Root/ArmyPanel/Margin/V"]
