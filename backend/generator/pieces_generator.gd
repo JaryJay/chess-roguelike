@@ -17,7 +17,7 @@ const PIECE_TYPES := [
 ## `tiles` must be sorted from the top row to the bottom one
 static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Team, tiles: Array[Vector2i]) -> void:
 	var army_size := pieces.size()
-	assert(board.tile_map.num_tiles() >= army_size, "Board does not have enough tiles")
+	assert(tiles.size() / 2 >= army_size, "Half of the board does not have enough tiles")
 	
 	# Determine back row(s) for the team
 	var king: Piece = null
@@ -46,14 +46,14 @@ static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Te
 	assert(king_row_tiles.size() > 0, "No tiles found for king's back row")
 	king.pos = king_row_tiles.pick_random()
 	
-	# Remove king's tile from available tiles
-	var available_tiles := tiles.duplicate()
-	available_tiles.erase(king.pos)
-	
-	# Arrange the rest in this team's half, closest to home first
+	# Arrange the rest in this team's half, closest to home first.
+	# The king's tile must be removed after halving: each army removes a different
+	# one, so otherwise both halves would include the middle tile of an odd-sized board.
+	var home_first := tiles.duplicate()
 	if team.is_player():
-		available_tiles.reverse()
-	var own_half := available_tiles.slice(0, available_tiles.size() / 2)
+		home_first.reverse()
+	var own_half := home_first.slice(0, tiles.size() / 2)
+	own_half.erase(king.pos)
 	_place_pieces(board, pieces, king, own_half, team)
 
 ## Pieces fill the squares closest to home, and pawns line up in front of them.
