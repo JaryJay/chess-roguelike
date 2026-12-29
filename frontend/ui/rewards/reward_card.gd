@@ -4,19 +4,22 @@ signal chosen(card: RewardCard)
 signal piece_pressed(icon: PieceIcon)
 
 const ICON_SIZE := Vector2(48, 62)
-const FACE_SIZE := Vector2(380, 600)
-const ROW_COLOR := Color(0, 0, 0, 0.25)
-const ROW_HIGHLIGHT_COLOR := Color(1.0, 0.8, 0.3, 0.55)
+const FACE_SIZE := Vector2(380, 500)
+const PRESSED_SCALE := 0.96
+const ROW_COLOR := Color("#23274a")
+const ROW_HIGHLIGHT_COLOR := Color("#4a518a")
+const ROW_HIGHLIGHT_LINE_COLOR := Color("#eebc84")
 
 @onready var _face: Control = $Face
 @onready var _kind_label: Label = %KindLabel
 @onready var _name_label: Label = %NameLabel
 @onready var _outcomes: VBoxContainer = %Outcomes
 @onready var _description_label: Label = %DescriptionLabel
-@onready var _choose_button: Button = %ChooseButton
 
 var reward: Reward
 var interactive: bool = true
+var _pressed: bool = false
+var _press_tween: Tween
 var _rows: Array[PanelContainer] = []
 var _row_styles: Array[StyleBoxFlat] = []
 
@@ -43,12 +46,30 @@ func _fit_face() -> void:
 
 func set_interactive(value: bool) -> void:
 	interactive = value
-	_choose_button.disabled = not value
+	if not value:
+		_set_pressed(false)
 
-func _ready() -> void:
-	_choose_button.pressed.connect(func() -> void:
-		if interactive:
-			chosen.emit(self))
+# The rows stop taps, so that just missing a piece doesn't choose the card
+func _on_face_gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if event.pressed:
+		_set_pressed(interactive)
+	elif _pressed:
+		_set_pressed(false)
+		# Sliding off the card before letting go cancels the tap
+		if Rect2(Vector2.ZERO, _face.size).has_point(event.position):
+			chosen.emit(self)
+
+func _set_pressed(value: bool) -> void:
+	if _pressed == value:
+		return
+	_pressed = value
+	_face.theme_type_variation = &"CardPanelPressed" if value else &"CardPanel"
+	if _press_tween:
+		_press_tween.kill()
+	_press_tween = create_tween()
+	_press_tween.tween_property(_face, "scale", Vector2.ONE * (PRESSED_SCALE if value else 1.0), 0.1)
 
 func play_roll(outcome: int) -> void:
 	if _rows.is_empty():
@@ -80,6 +101,7 @@ func _flash_row(index: int) -> void:
 func _highlight_row(index: int) -> void:
 	for i in _row_styles.size():
 		_row_styles[i].bg_color = ROW_HIGHLIGHT_COLOR if i == index else ROW_COLOR
+		_row_styles[i].set_border_width_all(4 if i == index else 0)
 
 func _build_army_outcomes(army_reward: ArmyReward) -> void:
 	var is_gamble := army_reward.get_outcome_count() > 1
@@ -109,7 +131,10 @@ func _make_row() -> PanelContainer:
 	var row := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = ROW_COLOR
-	style.set_corner_radius_all(8)
+	style.border_color = ROW_HIGHLIGHT_LINE_COLOR
+	style.set_corner_radius_all(10)
+	# Cuts the corners instead of rounding them
+	style.corner_detail = 1
 	style.content_margin_left = 8
 	style.content_margin_right = 8
 	style.content_margin_top = 4
@@ -130,7 +155,7 @@ func _add_icon(parent: Control, piece_type: Piece.Type) -> PieceIcon:
 func _make_small_label(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_size_override("font_size", 26)
+	label.add_theme_font_size_override("font_size", 28)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return label

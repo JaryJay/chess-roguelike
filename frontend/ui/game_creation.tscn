@@ -11,7 +11,8 @@
 [ext_resource type="Texture2D" path="res://frontend/ui/menu_background.tres" id="menu_background"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_0lynk"]
-font_size = 48
+font_size = 56
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [node name="GameCreation" type="Node2D" unique_id=2087573262]
 script = ExtResource("1_hbw6a")
@@ -47,9 +48,9 @@ anchor_top = 0.15
 anchor_right = 0.5
 anchor_bottom = 0.15
 offset_left = -502.0
-offset_top = -61.0
+offset_top = -105.0
 offset_right = 502.0
-offset_bottom = 56.0
+offset_bottom = 24.0
 grow_horizontal = 2
 theme_override_constants/separation = 10
 
@@ -65,8 +66,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/default_color = Color(0.89059, 0.89059, 0.89059, 1)
-theme_override_font_sizes/italics_font_size = 20
+theme_override_font_sizes/normal_font_size = 24
 bbcode_enabled = true
 text = "[i]Flavour text[/i]"
 horizontal_alignment = 1
@@ -112,7 +112,6 @@ theme_override_constants/separation = 20
 alignment = 1
 
 [node name="Left" type="PanelContainer" parent="UILayer/Control/Divs" unique_id=1121920156]
-self_modulate = Color(0.529412, 0.529412, 0.529412, 1)
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -148,7 +147,6 @@ theme_override_font_sizes/font_size = 24
 text = "Difficulty description"
 
 [node name="Main" type="PanelContainer" parent="UILayer/Control/Divs" unique_id=1067127070]
-self_modulate = Color(0.529412, 0.529412, 0.529412, 1)
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -177,6 +175,7 @@ layout_mode = 2
 
 [node name="StartButton" type="Button" parent="UILayer/Control" unique_id=1912141094]
 layout_mode = 1
+theme_type_variation = &"PrimaryButton"
 anchors_preset = -1
 anchor_left = 1.0
 anchor_top = 1.0

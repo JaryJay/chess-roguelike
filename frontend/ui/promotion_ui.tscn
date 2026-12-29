@@ -1,24 +1,11 @@
-[gd_scene load_steps=8 format=3 uid="uid://cnvljhd8dw2q7"]
+[gd_scene format=3 uid="uid://cnvljhd8dw2q7"]
 
 [ext_resource type="Script" uid="uid://8vohsc8wdwyw" path="res://frontend/ui/promotion_ui.gd" id="1_w5mbw"]
 [ext_resource type="Texture2D" uid="uid://ckxww8l6snl2r" path="res://frontend/pieces/textures/queen.tres" id="2_5k18q"]
 [ext_resource type="Texture2D" uid="uid://dlj74hn4bc26i" path="res://frontend/pieces/textures/rook.tres" id="3_g0g74"]
 [ext_resource type="Texture2D" uid="uid://de5ecg00n5ne2" path="res://frontend/pieces/textures/bishop.tres" id="4_bnyn0"]
 [ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight.tres" id="5_ca7ds"]
-[ext_resource type="Texture2D" path="res://assets/ui/panel-030.png" id="6_panel"]
 [ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
-
-[sub_resource type="StyleBoxTexture" id="panel"]
-texture = ExtResource("6_panel")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
-content_margin_left = 32.0
-content_margin_top = 32.0
-content_margin_right = 32.0
-content_margin_bottom = 32.0
-modulate_color = Color(0.16, 0.17, 0.29, 1)
 
 [node name="PromotionUI" type="ColorRect"]
 anchors_preset = 15
@@ -37,47 +24,98 @@ anchor_bottom = 1.0
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("panel")
 
 [node name="Choices" type="HBoxContainer" parent="Center/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
 [node name="QueenButton" type="Button" parent="Center/Panel/Choices"]
-material = ExtResource("white_piece")
-texture_filter = 4
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
-icon = ExtResource("2_5k18q")
-icon_alignment = 1
-expand_icon = true
+
+[node name="Icon" type="TextureRect" parent="Center/Panel/Choices/QueenButton"]
+material = ExtResource("white_piece")
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_5k18q")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RookButton" type="Button" parent="Center/Panel/Choices"]
-material = ExtResource("white_piece")
-texture_filter = 4
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
-icon = ExtResource("3_g0g74")
-icon_alignment = 1
-expand_icon = true
+
+[node name="Icon" type="TextureRect" parent="Center/Panel/Choices/RookButton"]
+material = ExtResource("white_piece")
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_g0g74")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BishopButton" type="Button" parent="Center/Panel/Choices"]
-material = ExtResource("white_piece")
-texture_filter = 4
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
-icon = ExtResource("4_bnyn0")
-icon_alignment = 1
-expand_icon = true
+
+[node name="Icon" type="TextureRect" parent="Center/Panel/Choices/BishopButton"]
+material = ExtResource("white_piece")
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_bnyn0")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="KnightButton" type="Button" parent="Center/Panel/Choices"]
-material = ExtResource("white_piece")
-texture_filter = 4
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
-icon = ExtResource("5_ca7ds")
-icon_alignment = 1
-expand_icon = true
+
+[node name="Icon" type="TextureRect" parent="Center/Panel/Choices/KnightButton"]
+material = ExtResource("white_piece")
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_ca7ds")
+expand_mode = 1
+stretch_mode = 5
 
 [connection signal="pressed" from="Center/Panel/Choices/QueenButton" to="." method="_on_queen_button_pressed"]
 [connection signal="pressed" from="Center/Panel/Choices/RookButton" to="." method="_on_rook_button_pressed"]

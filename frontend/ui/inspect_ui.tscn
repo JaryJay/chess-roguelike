@@ -68,7 +68,7 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 88
+theme_override_font_sizes/font_size = 80
 text = "Knight"
 horizontal_alignment = 1
 

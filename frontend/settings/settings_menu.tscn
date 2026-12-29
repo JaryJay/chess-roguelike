@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://frontend/settings/settings_menu.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="2_panel"]
 
 [sub_resource type="LabelSettings" id="title"]
 font_size = 80
+font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [node name="SettingsMenu" type="CanvasLayer"]
 layer = 8
@@ -17,26 +17,16 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Rect" type="NinePatchRect" parent="Modal"]
+[node name="Dim" type="ColorRect" parent="Modal"]
 layout_mode = 1
-self_modulate = Color(0, 0, 0, 0.85)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 100.0
-offset_top = 100.0
-offset_right = -100.0
-offset_bottom = -100.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_panel")
-patch_margin_left = 24
-patch_margin_top = 24
-patch_margin_right = 24
-patch_margin_bottom = 24
+color = Color(0.03, 0.035, 0.09, 0.72)
 
-[node name="H" type="VBoxContainer" parent="Modal/Rect"]
-custom_minimum_size = Vector2(700, 0)
+[node name="Rect" type="PanelContainer" parent="Modal"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -45,9 +35,13 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ModalPanel"
+
+[node name="H" type="VBoxContainer" parent="Modal/Rect"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
-alignment = 1
 
 [node name="Label" type="Label" parent="Modal/Rect/H"]
 layout_mode = 2

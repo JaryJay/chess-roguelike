@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://frontend/ui/rewards/reward_card.tscn" id="4_card"]
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="5_sheet"]
 [ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
+[ext_resource type="Texture2D" path="res://frontend/ui/menu_background.tres" id="menu_background"]
 
 [node name="RewardSelectUI" type="CanvasLayer"]
 script = ExtResource("1_ui")
@@ -19,14 +20,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Background" type="ColorRect" parent="Root"]
+[node name="Background" type="TextureRect" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.55)
+mouse_filter = 0
+texture = ExtResource("menu_background")
+expand_mode = 1
 
 [node name="TitleLabel" type="Label" parent="Root"]
 unique_name_in_owner = true
@@ -38,7 +41,7 @@ anchor_right = 0.97
 anchor_bottom = 0.15
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 56
-text = "Choose an upgrade"
+text = "Tap an upgrade to choose it"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -67,7 +70,6 @@ position = Vector2(0, 0)
 position = Vector2(450, 0)
 
 [node name="ArmyPanel" type="PanelContainer" parent="Root"]
-self_modulate = Color(0.53, 0.53, 0.53, 1)
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.03
@@ -78,9 +80,9 @@ anchor_bottom = 0.965
 [node name="Margin" type="MarginContainer" parent="Root/ArmyPanel"]
 layout_mode = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 0
 
 [node name="V" type="VBoxContainer" parent="Root/ArmyPanel/Margin"]
 layout_mode = 2
@@ -88,7 +90,7 @@ layout_mode = 2
 [node name="ArmyLabel" type="Label" parent="Root/ArmyPanel/Margin/V"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 24
 text = "Your army  ·  Tap any piece to see how it moves"
 
 [node name="ArmyArea" type="Control" parent="Root/ArmyPanel/Margin/V"]

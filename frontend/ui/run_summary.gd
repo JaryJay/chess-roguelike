@@ -26,8 +26,8 @@ func open(stats: RunStats, setup: GameSetup, title: String, subtitle: String) ->
 	if setup.classic_mode:
 		rows.erase("Bosses defeated")
 	for label: String in rows:
-		_add_cell(label, HORIZONTAL_ALIGNMENT_LEFT, Color(0.6, 0.62, 0.74))
-		_add_cell(rows[label], HORIZONTAL_ALIGNMENT_RIGHT, Color(0.92, 0.91, 0.9))
+		_add_cell(label, HORIZONTAL_ALIGNMENT_LEFT, Color("#cdbfbd"))
+		_add_cell(rows[label], HORIZONTAL_ALIGNMENT_RIGHT, Color("#f9f2ed"))
 	show()
 	# Classic mode has no drafted army to show
 	_army_area.visible = not setup.piece_types.is_empty()
@@ -44,7 +44,7 @@ func _add_cell(text: String, alignment: HorizontalAlignment, color: Color) -> vo
 	cell.custom_minimum_size.x = 260
 	cell.horizontal_alignment = alignment
 	cell.add_theme_color_override("font_color", color)
-	cell.add_theme_font_size_override("font_size", 30)
+	cell.add_theme_font_size_override("font_size", 28)
 	_stats.add_child(cell)
 
 func _fit_army() -> void:

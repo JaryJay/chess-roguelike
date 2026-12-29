@@ -1,11 +1,28 @@
 [gd_scene format=3 uid="uid://bana7775pjxyv"]
 
 [ext_resource type="Texture2D" uid="uid://ckxww8l6snl2r" path="res://frontend/pieces/textures/queen.tres" id="1_queen"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [node name="grandmaster" type="Button" unique_id=366915127]
 custom_minimum_size = Vector2(128, 128)
 size_flags_vertical = 3
+theme_type_variation = &"ChoiceButton"
 toggle_mode = true
-icon = ExtResource("1_queen")
-icon_alignment = 1
-expand_icon = true
+
+[node name="Icon" type="TextureRect" parent="."]
+material = ExtResource("white_piece")
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_queen")
+expand_mode = 1
+stretch_mode = 5

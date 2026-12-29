@@ -10,28 +10,31 @@ content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 8.0
 content_margin_bottom = 4.0
-bg_color = Color(0, 0, 0, 0.25)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(0.13725491, 0.15294118, 0.2901961, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 1
 
 [node name="RewardCard" type="Node2D"]
 script = ExtResource("1_card")
 
 [node name="Face" type="PanelContainer" parent="."]
-self_modulate = Color(0.2, 0.2, 0.22, 0.92)
 offset_left = -190.0
-offset_top = -300.0
+offset_top = -250.0
 offset_right = 190.0
-offset_bottom = 300.0
+offset_bottom = 250.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_type_variation = &"CardPanel"
+mouse_default_cursor_shape = 2
 
 [node name="Margin" type="MarginContainer" parent="Face"]
 layout_mode = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
 
 [node name="V" type="VBoxContainer" parent="Face/Margin"]
 layout_mode = 2
@@ -39,9 +42,9 @@ theme_override_constants/separation = 14
 
 [node name="KindLabel" type="Label" parent="Face/Margin/V"]
 unique_name_in_owner = true
-modulate = Color(1, 0.82, 0.4, 0.85)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.5529412, 0.37254903, 0.4117647, 1)
+theme_override_font_sizes/font_size = 24
 text = "ARMY"
 horizontal_alignment = 1
 
@@ -50,6 +53,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(332, 80)
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
 theme_override_font_sizes/font_size = 32
 text = "Horseplay"
 horizontal_alignment = 1
@@ -83,7 +87,7 @@ stretch_mode = 5
 
 [node name="Arrow" type="Label" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_font_sizes/font_size = 28
 text = "→"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -102,13 +106,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(332, 0)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+theme_override_font_sizes/font_size = 24
 text = "Lose 1 pawn to gain 1 knight."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ChooseButton" type="Button" parent="Face/Margin/V"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Choose"
+[connection signal="gui_input" from="Face" to="." method="_on_face_gui_input"]

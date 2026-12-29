@@ -47,9 +47,6 @@ BOTTOM_MARGIN = 16
 PADDING = 2
 # All textures are padded to this height so the pieces stand on the same line
 TEXTURE_HEIGHT = 440
-# The particles use the top left pixel of the sheet
-PARTICLE_COLOR = (249, 245, 239, 255)
-PARTICLE_SWATCH = (0, 0, 24, 24)
 
 
 def find_tones(brightness, alpha, splits):
@@ -148,7 +145,6 @@ def main():
         y = i // COLUMNS * CELL[1] + CELL[1] - BOTTOM_MARGIN - height
         sheet.paste(cleaned, (x, y))
         write_texture(name, x, y, width, height)
-    sheet.paste(PARTICLE_COLOR, PARTICLE_SWATCH)
     sheet.save(SHEET, optimize=True)
 
 
