@@ -7,8 +7,23 @@ class_name TestPieces extends Node
 var _grid_helper := TestAI.new()
 var _passed := 0
 var _failed := 0
+var _error_counter := ErrorCounter.new()
+
+## A script error only aborts the function it happens in, so without this the
+## remaining checks would be skipped silently
+class ErrorCounter extends Logger:
+	var errors: Array[String] = []
+	var _mutex := Mutex.new()
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			return
+		_mutex.lock()
+		errors.append("%s:%d %s" % [file, line, rationale if rationale else code])
+		_mutex.unlock()
 
 func _ready() -> void:
+	OS.add_logger(_error_counter)
 	Config.load_config()
 	PieceRules.load_pieces()
 
@@ -29,8 +44,12 @@ func _ready() -> void:
 	test_move_patterns()
 	test_promotion_zone()
 	test_board_generation()
+	test_armies_never_overlap()
 	test_sides()
 	test_first_move_checkmate()
+
+	OS.remove_logger(_error_counter)
+	_check(_error_counter.errors.is_empty(), "no errors were raised", str(_error_counter.errors))
 
 	print("TestPieces: %d passed, %d failed" % [_passed, _failed])
 	_grid_helper.free()
@@ -466,6 +485,30 @@ func test_board_generation() -> void:
 			problems["pawn behind a piece"] = problems.get("pawn behind a piece", 0) + 1
 	_check(problems.is_empty(), "boards: big enough, connected and populated", str(problems))
 	_check(cramped < pawns * 0.03, "boards: pawns start with room", "%d of %d cramped" % [cramped, pawns])
+
+## With an odd number of tiles there is a middle one that belongs to neither half.
+## These armies fill their halves, so they would often both use it.
+func test_armies_never_overlap() -> void:
+	var tiles: Array[Vector2i] = []
+	for y in 9:
+		for x in 3:
+			tiles.append(Vector2i(x, y))
+	var b := Board.new()
+	b.tile_map.set_tiles(tiles)
+	var types: Array[Piece.Type] = []
+	for i in 12:
+		types.append(Piece.Type.KNIGHT if i < 9 else Piece.Type.PAWN)
+	var overlaps := 0
+	for i in 200:
+		tiles.shuffle()
+		tiles.sort_custom(PiecesGenerator.sort_tiles_by_y)
+		var used: Dictionary[Vector2i, bool] = {}
+		var pieces := PiecesGenerator.generate_army(types, b, Team.PLAYER, tiles) + PiecesGenerator.generate_army(types, b, Team.ENEMY_AI, tiles)
+		for piece in pieces:
+			used[piece.pos] = true
+		if used.size() != pieces.size():
+			overlaps += 1
+	_check(overlaps == 0, "boards: armies never share a square", "%d of 200 overlapped" % overlaps)
 
 func test_sides() -> void:
 	var random_sides := Config.difficulties.map(func(d: Difficulty): return d.random_side)
