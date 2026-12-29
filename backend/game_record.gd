@@ -138,7 +138,7 @@ func details() -> String:
 	return " · ".join(parts)
 
 func share_text() -> String:
-	return "Checkrift replay: %s (%s)\nTo watch it, copy this whole message, then open Replays in the game and tap Paste.\n%s" \
+	return "Checkrift replay: %s (%s)\nTo watch it: copy this whole message, open Replays in the Checkrift app, and tap Paste.\n\n%s" \
 		% [headline(), details(), to_code()]
 
 #endregion

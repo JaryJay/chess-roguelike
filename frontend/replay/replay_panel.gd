@@ -21,6 +21,7 @@ const NOTICE_TIME := 3.0
 @onready var _share_button: Button = %ShareButton
 @onready var _save_button: Button = %SaveButton
 @onready var _delete_button: Button = %DeleteButton
+@onready var _delete_modal: Control = %DeleteModal
 @onready var _close_button: Button = %CloseButton
 
 var _board: BoardNode
@@ -55,7 +56,6 @@ func open_from_library(board: BoardNode, entry: ReplayLibrary.Entry, boards: Arr
 	_close_button.text = "Back"
 	_save_button.hide()
 	_delete_button.show()
-	_delete_button.text = "Delete"
 	_shared_label.visible = entry.shared
 	_update_steps()
 
@@ -71,7 +71,11 @@ func _open(board: BoardNode, record: GameRecord, boards: Array[Board]) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event.is_action_pressed("ui_left", true):
+	if _delete_modal.visible:
+		if not event.is_action_pressed("open_settings"):
+			return
+		_delete_modal.hide()
+	elif event.is_action_pressed("ui_left", true):
 		_go_to(_step - 1)
 	elif event.is_action_pressed("ui_right", true):
 		_go_to(_step + 1)
@@ -140,9 +144,12 @@ func _on_share_button_pressed() -> void:
 	ShareSheet.open(_record.headline(), text, picture)
 
 func _on_delete_button_pressed() -> void:
-	if _delete_button.text == "Delete":
-		_delete_button.text = "Sure?"
-		return
+	_delete_modal.show()
+
+func _on_keep_button_pressed() -> void:
+	_delete_modal.hide()
+
+func _on_confirm_delete_button_pressed() -> void:
 	ReplayLibrary.delete(_record)
 	closed.emit()
 

@@ -25,6 +25,7 @@ func _ready() -> void:
 	test_library()
 	await test_stepping()
 	await test_sharing()
+	test_deleting()
 	_clear_library()
 
 	print("TestReplay: %d passed, %d failed" % [_passed, _failed])
@@ -276,3 +277,26 @@ func test_sharing() -> void:
 	panel.free()
 	board.free()
 	plugin.free()
+
+func test_deleting() -> void:
+	var record := _create_record(_random_board())
+	_play_randomly(record, 5)
+	record.conceded = true
+	ReplayLibrary.save(record, false)
+	var viewer: ReplayViewer = load("res://frontend/replay/replay_viewer.tscn").instantiate()
+	add_child(viewer)
+	var panel: ReplayPanel = viewer.get_node("ReplayPanel")
+	# Closing the viewer would replace the test scene
+	panel.closed.disconnect(viewer._close)
+	viewer.open(ReplayLibrary.find(record), record.replay())
+	panel._delete_button.pressed.emit()
+	_check(panel._delete_modal.visible and ReplayLibrary.has(record), "deleting: asks first")
+	var escape := InputEventAction.new()
+	escape.action = "open_settings"
+	escape.pressed = true
+	panel._unhandled_input(escape)
+	_check(not panel._delete_modal.visible and ReplayLibrary.has(record), "deleting: can be cancelled")
+	panel._delete_button.pressed.emit()
+	panel.get_node("%DeleteModal/Rect/V/ConfirmButton").pressed.emit()
+	_check(not ReplayLibrary.has(record), "deleting: deletes once confirmed")
+	viewer.free()

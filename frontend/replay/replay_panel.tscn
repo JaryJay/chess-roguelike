@@ -180,6 +180,58 @@ grow_vertical = 0
 theme_type_variation = &"PrimaryButton"
 text = "Continue"
 
+[node name="DeleteModal" type="Control" parent="Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="Root/DeleteModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.035, 0.09, 0.72)
+
+[node name="Rect" type="PanelContainer" parent="Root/DeleteModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ModalPanel"
+
+[node name="V" type="VBoxContainer" parent="Root/DeleteModal/Rect"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Label" type="Label" parent="Root/DeleteModal/Rect/V"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 80
+text = "Delete this replay?"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Root/DeleteModal/Rect/V"]
+layout_mode = 2
+text = "This can't be undone."
+horizontal_alignment = 1
+
+[node name="ConfirmButton" type="Button" parent="Root/DeleteModal/Rect/V"]
+layout_mode = 2
+text = "Delete"
+
+[node name="KeepButton" type="Button" parent="Root/DeleteModal/Rect/V"]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Back"
+
 [connection signal="pressed" from="Root/Panel/V/Steps/FirstButton" to="." method="_on_first_button_pressed"]
 [connection signal="pressed" from="Root/Panel/V/Steps/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="Root/Panel/V/Steps/ForwardButton" to="." method="_on_forward_button_pressed"]
@@ -188,3 +240,5 @@ text = "Continue"
 [connection signal="pressed" from="Root/Panel/V/Actions/SaveButton" to="." method="_on_save_button_pressed"]
 [connection signal="pressed" from="Root/Panel/V/Actions/DeleteButton" to="." method="_on_delete_button_pressed"]
 [connection signal="pressed" from="Root/CloseButton" to="." method="_on_close_button_pressed"]
+[connection signal="pressed" from="Root/DeleteModal/Rect/V/ConfirmButton" to="." method="_on_confirm_delete_button_pressed"]
+[connection signal="pressed" from="Root/DeleteModal/Rect/V/KeepButton" to="." method="_on_keep_button_pressed"]
