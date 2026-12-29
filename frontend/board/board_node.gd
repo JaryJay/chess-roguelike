@@ -344,19 +344,16 @@ func _select_piece_node(piece_node: PieceNode) -> void:
 	if piece_node:
 		if b.team_to_move != player_team and not Settings.premoving_enabled:
 			selected_piece_node = null
-			tile_nodes.highlight_tiles([])
+			tile_nodes.show_moves([])
 			return
-		var tiles_to_highlight: Array[Vector2i] = []
+		var moves: Array[Move] = []
+		# Premove targets would look like moves you can make right now
 		if b.team_to_move == player_team:
-			var available_moves := b.get_available_moves_from(piece_node.piece().pos)
-			for move: Move in available_moves:
-				tiles_to_highlight.append(move.to)
-		else:
-			tiles_to_highlight = _get_premove_targets(piece_node.piece().pos)
-		tile_nodes.highlight_tiles(tiles_to_highlight)
+			moves = b.get_available_moves_from(piece_node.piece().pos)
+		tile_nodes.show_moves(moves)
 		piece_node.set_selected(true)
 	else:
-		tile_nodes.highlight_tiles([])
+		tile_nodes.show_moves([])
 
 func clear_premoves() -> void:
 	_clear_premove()
@@ -781,11 +778,7 @@ func perform_move_action(move_action: MoveAction) -> void:
 				# If the selected piece is no longer on the board
 				selected_piece_node = null
 			else: # Selected piece is still on the board
-				var available_moves := b.get_available_moves_from(selected_piece_node.piece().pos)
-				var tiles_to_highlight: Array[Vector2i] = []
-				for move: Move in available_moves:
-					tiles_to_highlight.append(move.to)
-				tile_nodes.highlight_tiles(tiles_to_highlight)
+				tile_nodes.show_moves(b.get_available_moves_from(selected_piece_node.piece().pos))
 	if input_state != InputState.CHOOSING_PROMOTION:
 		input_state = InputState.NONE
 	

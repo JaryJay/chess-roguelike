@@ -45,6 +45,7 @@ godot --path . res://tests/test_inspect.tscn -- --quit-after-tests
 | `frontend/` | Scenes, UI and visual effects |
 | `assets/` | Art and other assets |
 | `tests/` | Test scenes, plus a preview of the reward screen |
+| `tools/` | Script that builds the piece sprite sheet from the drawn art |
 | `docs/` | Website and privacy policy |
 | `server/` | [Receives the anonymous data](server/README.md) that players agree to share |
 | `config.json` | Factions, difficulties, board generation and AI settings |

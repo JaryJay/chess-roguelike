@@ -12,6 +12,6 @@ script = ExtResource("1_flxqp")
 editor_description = "This is the node that piece sprites will replace."
 position = Vector2(0, -5)
 texture_filter = 4
-scale = Vector2(0.05859375, 0.05859375)
+scale = Vector2(0.052734375, 0.052734375)
 script = ExtResource("2_2n7nr")
 metadata/_custom_type_script = "uid://fw7gwivhmbco"

@@ -4,7 +4,7 @@ const tile_node_scene := preload("res://frontend/tile/tile_node.tscn")
 
 var _tile_nodes: Array[Array]
 var _cached_tile_count := 0
-var _highlighted_tiles: Array[Vector2i] = []
+var _marked_tiles: Array[Vector2i] = []
 var _premove_from: Vector2i = Vector2i(-1, -1)
 var _premove_to: Vector2i = Vector2i(-1, -1)
 var _drag_hover_tile: Vector2i = Vector2i(-1, -1)
@@ -56,12 +56,13 @@ func create_tile_nodes(tile_positions: Array[Vector2i], ripple: bool = false) ->
 
 	assert(num_tile_nodes() == tile_positions.size())
 
-func highlight_tiles(tiles: Array[Vector2i]) -> void:
-	for tile_pos: Vector2i in _highlighted_tiles:
-		get_tile_node(tile_pos).set_show_dot(false)
-	for tile_pos: Vector2i in tiles:
-		get_tile_node(tile_pos).set_show_dot(true)
-	_highlighted_tiles = tiles
+func show_moves(moves: Array[Move]) -> void:
+	for tile_pos: Vector2i in _marked_tiles:
+		get_tile_node(tile_pos).hide_marker()
+	_marked_tiles.clear()
+	for move: Move in moves:
+		get_tile_node(move.to).show_marker(move.is_capture())
+		_marked_tiles.append(move.to)
 
 func highlight_premove_squares(squares: Array[Vector2i]) -> void:
 	clear_premove_highlight()

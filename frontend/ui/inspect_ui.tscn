@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://frontend/ui/rewards/piece_glow.tres" id="3_glow"]
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="4_sheet"]
 [ext_resource type="PackedScene" path="res://frontend/ui/rewards/move_diagram.tscn" id="5_diagram"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 resource_local_to_scene = true
@@ -45,13 +46,14 @@ scale = Vector2(3.6, 0.7)
 texture = ExtResource("3_glow")
 
 [node name="PieceSprite" type="Sprite2D" parent="Stage/Pedestal"]
+material = ExtResource("white_piece")
 unique_name_in_owner = true
 texture_filter = 4
-position = Vector2(0, -252.875)
-scale = Vector2(1.75, 1.75)
+position = Vector2(0, -253.575)
+scale = Vector2(1.575, 1.575)
 texture = ExtResource("4_sheet")
 region_enabled = true
-region_rect = Rect2(867, 527, 212, 289)
+region_rect = Rect2(1410, 122, 240, 322)
 
 [node name="Text" type="VBoxContainer" parent="Stage"]
 unique_name_in_owner = true

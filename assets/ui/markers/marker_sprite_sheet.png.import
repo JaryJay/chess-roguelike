@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://i6bs6mk2hml5"
-path="res://.godot/imported/cross.png-9d59bdb5371dc34e4883fc4c10afcf5d.ctex"
+uid="uid://cswwapuxh3e0j"
+path="res://.godot/imported/marker_sprite_sheet.png-353155c033e071415c248ebeda528e16.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/markers/cross.png"
-dest_files=["res://.godot/imported/cross.png-9d59bdb5371dc34e4883fc4c10afcf5d.ctex"]
+source_file="res://assets/ui/markers/marker_sprite_sheet.png"
+dest_files=["res://.godot/imported/marker_sprite_sheet.png-353155c033e071415c248ebeda528e16.ctex"]
 
 [params]
 
@@ -24,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

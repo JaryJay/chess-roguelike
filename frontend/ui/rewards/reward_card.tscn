@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://frontend/ui/rewards/reward_card.gd" id="1_card"]
-[ext_resource type="Texture2D" uid="uid://bq0by8vw8ghvm" path="res://frontend/pieces/textures/pawn_white.tres" id="2_pawn"]
-[ext_resource type="Texture2D" uid="uid://xspvbonlidrc" path="res://frontend/pieces/textures/knight_white.tres" id="3_knight"]
+[ext_resource type="Texture2D" uid="uid://bufq7we1o72xp" path="res://frontend/pieces/textures/pawn.tres" id="2_pawn"]
+[ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight.tres" id="3_knight"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
 content_margin_left = 8.0
@@ -70,6 +71,7 @@ theme_override_constants/separation = 4
 alignment = 1
 
 [node name="Pawn" type="TextureRect" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
+material = ExtResource("white_piece")
 texture_filter = 4
 self_modulate = Color(1, 0.55, 0.55, 1)
 custom_minimum_size = Vector2(48, 62)
@@ -86,6 +88,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Knight" type="TextureRect" parent="Face/Margin/V/Outcomes/PlaceholderRow/H"]
+material = ExtResource("white_piece")
 texture_filter = 4
 custom_minimum_size = Vector2(48, 62)
 layout_mode = 2

@@ -1,12 +1,10 @@
 class_name MoveDiagram extends Control
 
-## Same sprite as the move dot on the board
-const DOT_TEXTURE := preload("res://frontend/ui/rewards/move_dot.tres")
-const RING_TEXTURE := preload("res://assets/ui/markers/ring.png")
-const CROSS_TEXTURE := preload("res://assets/ui/markers/cross.png")
-const MOVE_AND_CAPTURE_COLOR := Color.WHITE
-const MOVE_ONLY_COLOR := Color(0.45, 0.85, 1.0)
-const CAPTURE_ONLY_COLOR := Color(1.0, 0.35, 0.3)
+const MOVE_OR_CAPTURE_TEXTURE := preload("res://frontend/ui/markers/move_or_capture.tres")
+const MOVE_TEXTURE := preload("res://frontend/ui/markers/move.tres")
+const CAPTURE_MARKER := preload("res://frontend/ui/markers/capture_marker.tscn")
+## Same proportions as on the board, where a tile is 16 wide and the markers are scaled by 0.065
+const CAPTURE_MARKER_SIZE := CaptureMarker.SIZE * 0.065 * 48.0 / 16.0
 const FIRST_MOVE_ALPHA := 0.4
 
 static var _player_patterns: Dictionary[Piece.Type, MovePattern] = {}
@@ -32,33 +30,30 @@ static func get_pattern(_piece_type: Piece.Type, team: Team = Team.PLAYER) -> Mo
 		cache[_piece_type] = MovePattern.compute(_piece_type, team)
 	return cache[_piece_type]
 
-static func marker_color(flags: int) -> Color:
-	var color := MOVE_AND_CAPTURE_COLOR
-	if flags & MovePattern.MOVE == 0:
-		color = CAPTURE_ONLY_COLOR
-	elif flags & MovePattern.CAPTURE == 0:
-		color = MOVE_ONLY_COLOR
-	if flags & MovePattern.FIRST_MOVE_ONLY:
-		color.a = FIRST_MOVE_ALPHA
-	return color
-
-static func marker_texture(flags: int) -> Texture2D:
-	if flags & MovePattern.MOVE == 0:
-		return CROSS_TEXTURE
-	if flags & MovePattern.CAPTURE == 0:
-		return RING_TEXTURE
-	return DOT_TEXTURE
+static func apply_marker(marker: TextureRect, flags: int, marker_size: Vector2, capture_size: float) -> void:
+	for child in marker.get_children():
+		child.queue_free()
+	marker.modulate.a = FIRST_MOVE_ALPHA if flags & MovePattern.FIRST_MOVE_ONLY else 1.0
+	if flags & MovePattern.MOVE:
+		marker.texture = MOVE_OR_CAPTURE_TEXTURE if flags & MovePattern.CAPTURE else MOVE_TEXTURE
+		return
+	marker.texture = null
+	var capture_marker: CaptureMarker = CAPTURE_MARKER.instantiate()
+	capture_marker.position = marker_size / 2.0
+	capture_marker.scale = Vector2.ONE * capture_size / CaptureMarker.SIZE
+	marker.add_child(capture_marker)
 
 func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true) -> void:
 	piece_type = _piece_type
 	pattern = get_pattern(_piece_type, team)
 
 	# Drop the textures' board-placement margin so the piece fills its square
-	var texture := PieceIcon.texture_for(_piece_type, is_white)
+	var texture := PieceIcon.texture_for(_piece_type)
 	if texture is AtlasTexture:
 		texture = texture.duplicate()
 		texture.margin = Rect2()
 	_piece.texture = texture
+	_piece.material = PieceSprite2D.material_for(is_white)
 
 	for y in MovePattern.SIZE:
 		for x in MovePattern.SIZE:
@@ -68,8 +63,7 @@ func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool
 			var flags: int = pattern.squares.get(Vector2i(x, y) - MovePattern.CENTER, 0)
 			marker.visible = flags != 0
 			if flags != 0:
-				marker.texture = marker_texture(flags)
-				marker.modulate = marker_color(flags)
+				apply_marker(marker, flags, marker.size, CAPTURE_MARKER_SIZE)
 
 	for arrow: Node2D in _arrows.get_children():
 		arrow.visible = false

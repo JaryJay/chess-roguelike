@@ -10,6 +10,8 @@ static func create(_piece_type: Piece.Type, icon_size: Vector2) -> PieceIcon:
 	var icon := PieceIcon.new()
 	icon.piece_type = _piece_type
 	icon.texture = texture_for(_piece_type)
+	# White, since the player has no side outside of a fight
+	icon.material = PieceSprite2D.WHITE_MATERIAL
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.custom_minimum_size = icon_size
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -19,10 +21,8 @@ static func create(_piece_type: Piece.Type, icon_size: Vector2) -> PieceIcon:
 	icon.pivot_offset_ratio = Vector2(0.5, 0.5)
 	return icon
 
-## White by default, since the player has no side outside of a fight
-static func texture_for(_piece_type: Piece.Type, is_white: bool = true) -> Texture2D:
-	var color := "white" if is_white else "black"
-	return load("res://frontend/pieces/textures/%s_%s.tres" % [Piece.TYPE_TO_STRING[_piece_type], color])
+static func texture_for(_piece_type: Piece.Type) -> Texture2D:
+	return load("res://frontend/pieces/textures/%s.tres" % Piece.TYPE_TO_STRING[_piece_type])
 
 static func display_name_for(_piece_type: Piece.Type) -> String:
 	return Piece.TYPE_TO_STRING[_piece_type].capitalize()

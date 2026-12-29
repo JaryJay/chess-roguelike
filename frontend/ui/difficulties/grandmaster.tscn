@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bana7775pjxyv"]
 
-[ext_resource type="Texture2D" uid="uid://ckxww8l6snl2r" path="res://frontend/pieces/textures/queen_black.tres" id="1_queen"]
+[ext_resource type="Texture2D" uid="uid://ckxww8l6snl2r" path="res://frontend/pieces/textures/queen.tres" id="1_queen"]
 
 [node name="grandmaster" type="Button" unique_id=366915127]
 custom_minimum_size = Vector2(128, 128)

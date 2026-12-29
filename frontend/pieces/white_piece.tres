@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://frontend/pieces/recolor.gdshader" id="1_shader"]
+
+[sub_resource type="Gradient" id="Gradient_white"]
+offsets = PackedFloat32Array(0.0745, 0.1817, 0.3124, 0.4706)
+colors = PackedColorArray(0.1804, 0.0824, 0.1137, 1, 0.7294, 0.5451, 0.5765, 1, 0.9765, 0.9490, 0.9294, 1, 0.9961, 1.0000, 0.9961, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture_white"]
+gradient = SubResource("Gradient_white")
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/palette = SubResource("GradientTexture_white")

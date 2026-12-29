@@ -8,9 +8,10 @@ const LEGEND_ENTRIES: Array = [
 const FIRST_MOVE_TEXT := "Faded: first move only"
 ## Size the stage is laid out for; it scales to fit the screen
 const STAGE_SIZE := Vector2(1560, 1000)
-const PIECE_SCALE := 1.75
+const PIECE_SCALE := 1.575
 ## The king is too tall for PIECE_SCALE
 const MAX_PIECE_HEIGHT := 600.0
+const SWATCH_SIZE := Vector2(30, 30)
 
 @onready var _blur: ColorRect = $Blur
 @onready var _stage: Node2D = $Stage
@@ -111,9 +112,10 @@ func _get_blur() -> float:
 	return (_blur.material as ShaderMaterial).get_shader_parameter("amount")
 
 func _show_piece(piece_type: Piece.Type, is_white: bool) -> void:
-	var texture := PieceIcon.texture_for(piece_type, is_white) as AtlasTexture
+	var texture := PieceIcon.texture_for(piece_type) as AtlasTexture
 	_piece_sprite.texture = texture.atlas
 	_piece_sprite.region_rect = texture.region
+	_piece_sprite.material = PieceSprite2D.material_for(is_white)
 	var height := texture.region.size.y
 	var piece_scale := minf(PIECE_SCALE, MAX_PIECE_HEIGHT / height)
 	_piece_sprite.scale = Vector2.ONE * piece_scale
@@ -142,12 +144,12 @@ func _make_legend_row(flags: int, text: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	var swatch := TextureRect.new()
-	swatch.texture = MoveDiagram.marker_texture(flags)
 	swatch.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	swatch.custom_minimum_size = Vector2(30, 30)
+	swatch.custom_minimum_size = SWATCH_SIZE
+	swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	swatch.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	swatch.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	swatch.modulate = MoveDiagram.marker_color(flags)
+	MoveDiagram.apply_marker(swatch, flags, SWATCH_SIZE, SWATCH_SIZE.x)
 	row.add_child(swatch)
 	var label := Label.new()
 	label.text = text

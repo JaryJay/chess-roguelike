@@ -5,27 +5,16 @@ enum PieceColor {
 	WHITE,
 }
 
+## The sprites are drawn in black, so only white pieces need a material
+const WHITE_MATERIAL := preload("res://frontend/pieces/white_piece.tres")
+
 @export var color: PieceColor = PieceColor.WHITE :
 	set(value):
 		color = value
-		_set_texture()
-@export var white_texture: Texture2D :
-	set(value):
-		white_texture = value
-		_set_texture()
-@export var black_texture: Texture2D :
-	set(value):
-		black_texture = value
-		_set_texture()
+		material = material_for(color == PieceColor.WHITE)
+
+static func material_for(is_white: bool) -> Material:
+	return WHITE_MATERIAL if is_white else null
 
 func _ready() -> void:
-	_set_texture()
-
-func _set_texture() -> void:
-	texture = white_texture if color == PieceColor.WHITE else black_texture
-	update_configuration_warnings()
-
-func _get_configuration_warnings() -> PackedStringArray:
-	if white_texture == null and black_texture == null:
-		return ["One or more piece textures must be set"]
-	return []
+	material = material_for(color == PieceColor.WHITE)

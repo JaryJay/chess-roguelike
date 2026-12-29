@@ -1,8 +1,8 @@
-[gd_resource type="AtlasTexture" format=3 uid="uid://iehu274lcwh5"]
+[gd_resource type="AtlasTexture" format=3]
 
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="1_sheet"]
 
 [resource]
 atlas = ExtResource("1_sheet")
-region = Rect2(1419, 161, 211, 277)
-margin = Rect2(0, 119, 0, 119)
+region = Rect2(766, 610, 167, 294)
+margin = Rect2(0, 146, 0, 146)
