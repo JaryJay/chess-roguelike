@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/test_board_feedback.gd" id="1_tbf"]
+
+[node name="TestBoardFeedback" type="Node"]
+script = ExtResource("1_tbf")

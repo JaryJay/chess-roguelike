@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/ui/markers/check_glow.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://frontend/ui/markers/check_glow.tres" id="2_glow"]
+
+[node name="CheckGlow" type="Node2D"]
+modulate = Color(1, 1, 1, 0)
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture_filter = 4
+scale = Vector2(0.1, 0.1)
+texture = ExtResource("2_glow")

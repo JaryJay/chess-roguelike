@@ -33,9 +33,10 @@ godot --headless --path . res://tests/test_ai.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_run_save.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_telemetry.tscn -- --quit-after-tests
 godot --path . res://tests/test_inspect.tscn -- --quit-after-tests
+godot --path . res://tests/test_board_feedback.tscn -- --quit-after-tests
 ```
 
-`test_inspect` simulates touches, so it needs a real window and doesn't work with `--headless`.
+`test_inspect` and `test_board_feedback` simulate touches, so they need a real window and don't work with `--headless`.
 
 ## Project layout
 
