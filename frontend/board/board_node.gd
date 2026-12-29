@@ -69,7 +69,7 @@ func init_with_game_setup(game_setup: GameSetup, saved_board: Board = null) -> v
 
 	var eval_randomness := game_setup.difficulty.eval_randomness
 	if is_boss_fight:
-		eval_randomness = Bosses.get_boss(game_setup.boss_index).eval_randomness_override
+		eval_randomness *= Bosses.get_boss(game_setup.boss_index).eval_randomness_multiplier
 	ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, eval_randomness))
 	b = saved_board if saved_board else _generate_board(game_setup)
 
