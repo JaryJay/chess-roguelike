@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="4_gear"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="6_gear_script"]
 [ext_resource type="PackedScene" path="res://frontend/settings/settings_menu.tscn" id="5_settings"]
-[ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="7_consent"]
 [ext_resource type="Texture2D" path="res://assets/title/jester.png" id="title_jester"]
 [ext_resource type="Texture2D" path="res://assets/title/platform.png" id="title_platform"]
 [ext_resource type="Texture2D" path="res://assets/title/knight.png" id="title_knight"]
@@ -565,8 +564,62 @@ script = ExtResource("6_gear_script")
 
 [node name="SettingsMenu" parent="." instance=ExtResource("5_settings")]
 
-[node name="DataConsent" parent="." instance=ExtResource("7_consent")]
+[node name="ClassicModal" type="Control" parent="UI"]
 visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="UI/ClassicModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.035, 0.09, 0.72)
+
+[node name="Rect" type="PanelContainer" parent="UI/ClassicModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ModalPanel"
+
+[node name="V" type="VBoxContainer" parent="UI/ClassicModal/Rect"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Label" type="Label" parent="UI/ClassicModal/Rect/V"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Classic Chess"
+label_settings = SubResource("LabelSettings_modal")
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="UI/ClassicModal/Rect/V"]
+layout_mode = 2
+text = "Choose a difficulty."
+horizontal_alignment = 1
+
+[node name="ClassicDifficulties" type="VBoxContainer" parent="UI/ClassicModal/Rect/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BackButton" type="Button" parent="UI/ClassicModal/Rect/V"]
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Back"
 
 [node name="AbandonModal" type="Control" parent="UI"]
 visible = false
@@ -624,6 +677,7 @@ layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Back"
 
+[connection signal="pressed" from="UI/ClassicModal/Rect/V/BackButton" to="." method="_on_classic_back_button_pressed"]
 [connection signal="pressed" from="UI/AbandonModal/Rect/V/AbandonButton" to="." method="_on_abandon_button_pressed"]
 [connection signal="pressed" from="UI/AbandonModal/Rect/V/KeepButton" to="." method="_on_keep_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
@@ -632,4 +686,3 @@ text = "Back"
 [connection signal="pressed" from="UI/Control/VBoxContainer/ReplaysButton" to="." method="_on_replays_button_pressed"]
 [connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]
 [connection signal="privacy_policy_pressed" from="SettingsMenu" to="." method="_on_privacy_button_pressed"]
-[connection signal="privacy_policy_pressed" from="DataConsent" to="." method="_on_privacy_button_pressed"]

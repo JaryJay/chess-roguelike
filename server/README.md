@@ -1,6 +1,6 @@
 # Anonymous data
 
-Players can agree to share anonymous data about their runs. The game sends it to the Cloudflare Worker in this folder, which stores it in a D1 database and deletes it after two years. Until `URL` is set in `frontend/telemetry.gd`, the game doesn't ask for or send anything.
+Players can agree to share anonymous data about their runs. The game asks after their first fight, and keeps the data on their device until they answer. It sends it to the Cloudflare Worker in this folder, which stores it in a D1 database and deletes it after two years. Until `URL` is set in `frontend/telemetry.gd`, the game doesn't ask for or send anything.
 
 ## Deploying
 

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://frontend/boss/boss_face_node.tscn" id="5_bossface"]
 [ext_resource type="Script" path="res://frontend/boss/boss_fight_controller.gd" id="6_bossctrl"]
 [ext_resource type="PackedScene" path="res://frontend/ui/run_summary.tscn" id="7_summary"]
+[ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="12_consent"]
 [ext_resource type="PackedScene" path="res://frontend/replay/replay_panel.tscn" id="11_replay"]
 [ext_resource type="PackedScene" path="res://frontend/ui/turn_indicator.tscn" id="8_turn"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="10_gear_script"]
@@ -194,6 +195,8 @@ visible = false
 [node name="RunSummary" parent="." instance=ExtResource("7_summary")]
 
 [node name="ReplayPanel" parent="." instance=ExtResource("11_replay")]
+
+[node name="DataConsent" parent="." instance=ExtResource("12_consent")]
 
 [node name="BossFaceNode" parent="." unique_id=1900000010 instance=ExtResource("5_bossface")]
 

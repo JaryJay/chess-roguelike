@@ -152,6 +152,7 @@ func _on_pressed(screen_pos: Vector2) -> void:
 		return
 	var board_pos := tile_nodes.world_pos_to_board_pos(_screen_to_world(screen_pos))
 	if not tile_nodes.has_tile_node(board_pos):
+		_clear_premove()
 		return
 	get_viewport().set_input_as_handled()
 	_pointer_down = true
@@ -201,9 +202,24 @@ func _on_hold_timer_timeout() -> void:
 	if b.is_match_over() and not is_replaying:
 		return
 	inspect_ui.open(piece.type, piece.team, piece.team.is_white())
-	_inspect_hint.hide()
 	if not Settings.has_inspected:
 		Settings.save_has_inspected()
+	_update_inspect_hint()
+
+## Teaches holding first, then comes back for pieces that players won't know from normal chess
+func _update_inspect_hint() -> void:
+	_inspect_hint.hide()
+	if ai_vs_ai_mode:
+		return
+	if not Settings.has_inspected:
+		_inspect_hint.text = "Hold any piece to see how it moves"
+		_inspect_hint.show()
+		return
+	for piece in b.piece_map.get_all_pieces():
+		if piece.type not in Piece.NORMAL_CHESS_TYPES and Piece.TYPE_TO_STRING[piece.type] not in Settings.inspected_pieces:
+			_inspect_hint.text = "New piece: %s\nHold it to see how it moves" % PieceIcon.display_name_for(piece.type)
+			_inspect_hint.show()
+			return
 
 func _cancel_hold() -> void:
 	_hold_timer.stop()
@@ -285,9 +301,13 @@ func _finish_drag(world_pos: Vector2) -> void:
 		_set_premove(dragged_piece, target_pos)
 	elif b.team_to_move == player_team:
 		selected_piece_node = dragged_piece
-		dragged_piece.end_drag(true)
-		if not _attempt_move_to(target_pos, target_piece_node) and tile_nodes.has_tile_node(dragged_piece.piece().pos):
+		# A legal move carries on from where the piece was dropped
+		dragged_piece.end_drag(false)
+		if not _attempt_move_to(target_pos, target_piece_node):
+			dragged_piece.snap_to_position(dragged_piece.calculate_target_position())
 			tile_nodes.get_tile_node(dragged_piece.piece().pos).animate_flash(0.9, 0.2)
+		elif input_state == InputState.CHOOSING_PROMOTION:
+			dragged_piece.snap_to_position(tile_nodes.get_tile_node(target_pos).position)
 	else:
 		dragged_piece.end_drag(true)
 		if tile_nodes.has_tile_node(dragged_piece.piece().pos):
@@ -315,6 +335,7 @@ func _get_player_piece_at_world_pos(world_pos: Vector2) -> PieceNode:
 	return piece_nodes.get_piece_node_by_pos(board_pos)
 
 func _on_square_tapped(board_pos: Vector2i) -> void:
+	_clear_premove()
 	var piece_node: PieceNode = null
 	if b.piece_map.has_piece(board_pos):
 		piece_node = piece_nodes.get_piece_node_by_pos(board_pos)
@@ -372,6 +393,8 @@ func _on_promotion_ui_cancelled() -> void:
 	promotion_ui.hide()
 	temp_move_action = null
 	input_state = InputState.NONE
+	# A dragged pawn waits on the promotion square
+	selected_piece_node.snap_to_position(selected_piece_node.calculate_target_position())
 	_select_piece_node(null)
 
 func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:
@@ -663,11 +686,13 @@ func _try_execute_premove() -> void:
 	_clear_premove()
 	
 	var piece_node := piece_nodes.get_piece_node(action.piece_id)
+	var previously_selected := selected_piece_node
 	selected_piece_node = piece_node
 	var target_piece_node: PieceNode = null
 	if b.piece_map.has_piece(action.to):
 		target_piece_node = piece_nodes.get_piece_node_by_pos(action.to)
 	if not _attempt_move_to(action.to, target_piece_node):
+		selected_piece_node = previously_selected
 		GameCamera.get_instance().shake(0.1, 1.0)
 
 func _attempt_move_to(target_pos: Vector2i, target_piece_node: PieceNode = null) -> bool:
@@ -743,9 +768,6 @@ func perform_move_action(move_action: MoveAction) -> void:
 	assert(move_action)
 	assert(state == BoardNodeState.INITIALIZED)
 	
-	if _is_dragging or _drag_piece_node:
-		_abort_drag(false)
-	
 	if not piece_nodes.has_piece_node(move_action.piece_id):
 		_clear_premove()
 		return
@@ -754,6 +776,10 @@ func perform_move_action(move_action: MoveAction) -> void:
 	var prev_team_to_move := b.team_to_move
 	var from := piece_node.piece().pos
 	var captured_piece_node: PieceNode = _resolve_captured_piece_node(move_action, piece_node)
+
+	# A piece can still be dragged while the enemy moves something else
+	if _drag_piece_node and _drag_piece_node in [piece_node, captured_piece_node]:
+		_abort_drag(false)
 
 	# For castling, capture the rook's node and destination before the board
 	# state changes (the rook's original square becomes empty afterwards)
@@ -802,20 +828,19 @@ func perform_move_action(move_action: MoveAction) -> void:
 		# put it back in the old position. It will be moved to the new position later
 		piece_node.position = old_piece_position
 
-		piece_node.move_to(tile_nodes.get_tile_node(move_action.to).position, true)
+		piece_node.move_to(piece_node.calculate_target_position(), true)
 	else:
 		# Update piece position in the UI
-		piece_node.move_to(tile_nodes.get_tile_node(move_action.to).position)
-	
-	piece_node.set_piece(b.piece_map.get_piece(move_action.to))
+		piece_node.set_piece(b.piece_map.get_piece(move_action.to))
+		piece_node.move_to(piece_node.calculate_target_position())
 
 	# Move the rook for castling. This must happen before the generic update
 	# loop below, which would otherwise look up the rook at its now-empty
 	# original square.
 	if move_action.is_castle():
 		assert(castle_rook_node)
-		castle_rook_node.move_to(tile_nodes.get_tile_node(castle_rook_to).position)
 		castle_rook_node.set_piece(b.piece_map.get_piece(castle_rook_to))
+		castle_rook_node.move_to(castle_rook_node.calculate_target_position())
 	
 	# Animate target tile color
 	var tile_node: TileNode = tile_nodes.get_tile_node(move_action.to)
@@ -951,7 +976,7 @@ func _reset_board_state() -> void:
 		check_glow.clear()
 
 func _create_board_ui() -> void:
-	_inspect_hint.visible = not ai_vs_ai_mode and not Settings.has_inspected
+	_update_inspect_hint()
 	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
 	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
 		var pos := tile_node.pos()

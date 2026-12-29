@@ -37,6 +37,8 @@ func _ai_thread_func() -> void:
 		var eval := _ai.last_evaluation
 		_is_thinking = false
 		_mutex.unlock()
+		if _ai.cancelled:
+			break
 		move_found.emit.call_deferred(move, eval)
 
 func process_board(board: Board) -> void:
@@ -52,6 +54,8 @@ func process_board(board: Board) -> void:
 func _exit_tree() -> void:
 	if !_initialized: return
 
+	# Before locking, because the thread holds the mutex while it thinks
+	_ai.cancelled = true
 	_mutex.lock()
 	_exit_thread = true
 	_mutex.unlock()

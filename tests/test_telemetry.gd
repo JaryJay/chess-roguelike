@@ -17,6 +17,7 @@ func _ready() -> void:
 	var had_settings := FileAccess.file_exists(Settings.SETTINGS_PATH)
 	_server.listen(PORT, "127.0.0.1")
 
+	await test_not_asked()
 	await test_not_sharing()
 	await test_sharing()
 	await test_offline()
@@ -67,10 +68,24 @@ func _restart(port: int = PORT) -> void:
 func _wait() -> void:
 	await get_tree().create_timer(0.5).timeout
 
+func test_not_asked() -> void:
+	for share: bool in [true, false]:
+		DirAccess.remove_absolute(Settings.SETTINGS_PATH)
+		_restart()
+		_check(not Settings.share_data and not Settings.asked_to_share_data, "not asked: the default")
+		_telemetry.track("run_started", RunStats.new(), {})
+		_restart()
+		_telemetry.flush()
+		await _wait()
+		_check(_received.is_empty(), "not asked: nothing sent")
+		_check(FileAccess.file_exists(_telemetry.queue_path), "not asked: kept on the device")
+		_telemetry.set_sharing(share)
+		await _wait()
+		_check(_received.size() == (1 if share else 0), "not asked: %s" % ("sent after agreeing" if share else "not sent after declining"))
+		_check(not FileAccess.file_exists(_telemetry.queue_path), "not asked: nothing left on the device")
+
 func test_not_sharing() -> void:
-	DirAccess.remove_absolute(Settings.SETTINGS_PATH)
 	_restart()
-	_check(not Settings.share_data and not Settings.asked_to_share_data, "not sharing: the default")
 	_telemetry.track("run_started", RunStats.new(), {})
 	await _wait()
 	_check(_received.is_empty(), "not sharing: nothing sent")

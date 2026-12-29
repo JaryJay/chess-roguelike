@@ -14,7 +14,7 @@ func open(stats: RunStats, setup: GameSetup, title: String, subtitle: String) ->
 	_subtitle.text = subtitle
 	var seconds := stats.seconds()
 	var rows := {
-		"Fights won": str(stats.fights_won),
+		"Games won" if setup.classic_mode else "Fights won": str(stats.fights_won),
 		"Bosses defeated": "%d / %d" % [stats.bosses_defeated, Game.NUM_BOSSES],
 		"Moves made": str(stats.moves),
 		"Promotions": str(stats.promotions),
@@ -50,6 +50,11 @@ func _add_cell(text: String, alignment: HorizontalAlignment, color: Color) -> vo
 func _fit_army() -> void:
 	_army.position = _army_area.size / 2.0
 	_army.max_width = _army_area.size.x
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("open_settings"):
+		get_viewport().set_input_as_handled()
+		closed.emit()
 
 func _on_continue_button_pressed() -> void:
 	closed.emit()

@@ -55,7 +55,6 @@ func _ready() -> void:
 		get_tree().quit(1 if _failed > 0 else 0)
 
 func _test_title() -> void:
-	Settings.asked_to_share_data = true
 	# The title screen loads these every time, but only expects to be opened once
 	Config.loaded = false
 	Config.factions.clear()
@@ -63,17 +62,19 @@ func _test_title() -> void:
 	Bosses.loaded = false
 	var main: Main = load("res://main.tscn").instantiate()
 	add_child(main)
-	main.data_consent.hide()
+	# Keeps the fights from being recorded
+	Settings.asked_to_share_data = true
 	main.continue_button.show()
 	await _check_screen("title", main)
 	main.abandon_modal.show()
 	await _check_screen("abandon", main.abandon_modal)
 	main.abandon_modal.hide()
+	main.classic_modal.show()
+	await _check_screen("classic", main.classic_modal)
+	main.classic_modal.hide()
 	main.settings_menu.open()
 	await _check_screen("settings", main.settings_menu)
 	main.settings_menu.hide()
-	main.data_consent.show()
-	await _check_screen("consent", main.data_consent)
 	main.free()
 
 func _test_game_creation() -> void:
@@ -118,6 +119,9 @@ func _test_fight() -> void:
 	game.replay_panel._show_notice("Find it under Replays in the main menu.")
 	await _check_replay_panel("review", game.replay_panel)
 	_check_board(game, "review")
+	game.replay_panel.hide()
+	game.data_consent.show()
+	await _check_screen("consent", game.data_consent)
 	await _close_game(game)
 
 func _test_shared_replay() -> void:
