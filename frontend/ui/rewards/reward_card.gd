@@ -4,7 +4,10 @@ signal chosen(card: RewardCard)
 signal piece_pressed(icon: PieceIcon)
 
 const ICON_SIZE := Vector2(48, 62)
-const FACE_SIZE := Vector2(380, 600)
+const FACE_SIZE := Vector2(380, 500)
+const PRESSED_SCALE := 0.96
+const FLOAT_HEIGHT := 10.0
+const FLOAT_TIME := 1.1
 const ROW_COLOR := Color(0, 0, 0, 0.25)
 const ROW_HIGHLIGHT_COLOR := Color(1.0, 0.8, 0.3, 0.55)
 
@@ -13,10 +16,12 @@ const ROW_HIGHLIGHT_COLOR := Color(1.0, 0.8, 0.3, 0.55)
 @onready var _name_label: Label = %NameLabel
 @onready var _outcomes: VBoxContainer = %Outcomes
 @onready var _description_label: Label = %DescriptionLabel
-@onready var _choose_button: Button = %ChooseButton
 
 var reward: Reward
 var interactive: bool = true
+var _pressed: bool = false
+var _press_tween: Tween
+var _float_tween: Tween
 var _rows: Array[PanelContainer] = []
 var _row_styles: Array[StyleBoxFlat] = []
 
@@ -43,12 +48,46 @@ func _fit_face() -> void:
 
 func set_interactive(value: bool) -> void:
 	interactive = value
-	_choose_button.disabled = not value
+	if not value:
+		_set_pressed(false)
+	_set_floating(value)
 
-func _ready() -> void:
-	_choose_button.pressed.connect(func() -> void:
-		if interactive:
-			chosen.emit(self))
+# The rows stop taps, so that just missing a piece doesn't choose the card
+func _on_face_gui_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if event.pressed:
+		_set_pressed(interactive)
+	elif _pressed:
+		_set_pressed(false)
+		# Sliding off the card before letting go cancels the tap
+		if Rect2(Vector2.ZERO, _face.size).has_point(event.position):
+			chosen.emit(self)
+
+# The cards are dealt one after another, so they float out of step
+func _set_floating(value: bool) -> void:
+	if _float_tween:
+		_float_tween.kill()
+	elif not value:
+		return
+	var rest_y := -_face.size.y / 2.0
+	_float_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if value:
+		_float_tween.set_loops()
+		_float_tween.tween_property(_face, "position:y", rest_y - FLOAT_HEIGHT, FLOAT_TIME)
+		_float_tween.tween_property(_face, "position:y", rest_y, FLOAT_TIME)
+	else:
+		_float_tween.tween_property(_face, "position:y", rest_y, 0.15)
+
+func _set_pressed(value: bool) -> void:
+	if _pressed == value:
+		return
+	_pressed = value
+	_face.theme_type_variation = &"CardPanelPressed" if value else &"CardPanel"
+	if _press_tween:
+		_press_tween.kill()
+	_press_tween = create_tween()
+	_press_tween.tween_property(_face, "scale", Vector2.ONE * (PRESSED_SCALE if value else 1.0), 0.1)
 
 func play_roll(outcome: int) -> void:
 	if _rows.is_empty():

@@ -21,9 +21,12 @@ script = ExtResource("1_card")
 
 [node name="Face" type="PanelContainer" parent="."]
 offset_left = -190.0
-offset_top = -300.0
+offset_top = -250.0
 offset_right = 190.0
-offset_bottom = 300.0
+offset_bottom = 250.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+theme_type_variation = &"CardPanel"
+mouse_default_cursor_shape = 2
 
 [node name="Margin" type="MarginContainer" parent="Face"]
 layout_mode = 2
@@ -107,8 +110,4 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="ChooseButton" type="Button" parent="Face/Margin/V"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-text = "Choose"
+[connection signal="gui_input" from="Face" to="." method="_on_face_gui_input"]

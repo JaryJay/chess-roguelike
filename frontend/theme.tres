@@ -1,6 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://b77ghk37wd1xx"]
 
 [ext_resource type="Texture2D" path="res://assets/ui/frames/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/card.png" id="card"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/card_pressed.png" id="card_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/frames/button.png" id="button"]
 [ext_resource type="Texture2D" path="res://assets/ui/frames/button_pressed.png" id="button_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/frames/button_selected.png" id="button_selected"]
@@ -20,6 +22,28 @@ content_margin_top = 26.0
 content_margin_right = 32.0
 content_margin_bottom = 28.0
 texture = ExtResource("panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="card"]
+content_margin_left = 32.0
+content_margin_top = 26.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+texture = ExtResource("card")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="card_pressed"]
+content_margin_left = 32.0
+content_margin_top = 26.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+texture = ExtResource("card_pressed")
 texture_margin_left = 32.0
 texture_margin_top = 32.0
 texture_margin_right = 32.0
@@ -125,6 +149,10 @@ Button/styles/hover = SubResource("button")
 Button/styles/hover_pressed = SubResource("button_pressed")
 Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("button_pressed")
+CardPanel/base_type = &"PanelContainer"
+CardPanel/styles/panel = SubResource("card")
+CardPanelPressed/base_type = &"PanelContainer"
+CardPanelPressed/styles/panel = SubResource("card_pressed")
 CheckButton/fonts/font = ExtResource("title")
 CheckButton/icons/checked = ExtResource("switch_on")
 CheckButton/icons/unchecked = ExtResource("switch_off")

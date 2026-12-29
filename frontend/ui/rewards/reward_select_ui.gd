@@ -5,7 +5,7 @@ signal finished
 
 const CARD_SCENE: PackedScene = preload("res://frontend/ui/rewards/reward_card.tscn")
 const CARD_SPACING := 450.0
-const CARDS_SIZE := Vector2(1350, 680)
+const CARDS_SIZE := Vector2(1350, 580)
 const MAX_CARDS_SCALE := 1.3
 const RESULT_HOLD_TIME := 0.1
 
@@ -48,7 +48,7 @@ func open(game_setup: GameSetup, rewards: Array[Reward]) -> void:
 		card.queue_free()
 	_card_nodes.clear()
 
-	_title_label.text = "Choose an upgrade"
+	_title_label.text = "Tap an upgrade to choose it"
 	_army_bar.set_piece_types(game_setup.piece_types)
 	show()
 	_root.modulate.a = 0.0
