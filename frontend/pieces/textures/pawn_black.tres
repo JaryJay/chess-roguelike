@@ -1,9 +1,8 @@
 [gd_resource type="AtlasTexture" format=3 uid="uid://bufq7we1o72xp"]
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_rx3il"]
-load_path = "res://.godot/imported/pieces_sprite_sheet.png-b320056e40fecbe295f2b805f7ade72e.ctex"
+[ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="1_sheet"]
 
 [resource]
-atlas = SubResource("CompressedTexture2D_rx3il")
+atlas = ExtResource("1_sheet")
 region = Rect2(1170, 187, 167, 250)
 margin = Rect2(0, 146, 0, 146)
