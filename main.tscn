@@ -1,122 +1,293 @@
 [gd_scene format=3 uid="uid://c5f1dsko5aivp"]
 
 [ext_resource type="Script" uid="uid://bltechx2mha0j" path="res://main.gd" id="1_fdhfs"]
-[ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight.tres" id="2_h2yge"]
-[ext_resource type="Texture2D" uid="uid://mg8d3jvu6pgq" path="res://frontend/pieces/textures/king.tres" id="3_1bvp3"]
 [ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="4_gear"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="6_gear_script"]
 [ext_resource type="PackedScene" path="res://frontend/settings/settings_menu.tscn" id="5_settings"]
 [ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="7_consent"]
 [ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="4_panel"]
-[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
+[ext_resource type="Texture2D" path="res://assets/title/jester.png" id="title_jester"]
+[ext_resource type="Texture2D" path="res://assets/title/platform.png" id="title_platform"]
+[ext_resource type="Texture2D" path="res://assets/title/knight.png" id="title_knight"]
+[ext_resource type="Texture2D" path="res://assets/title/pawn.png" id="title_pawn"]
+[ext_resource type="Texture2D" path="res://assets/title/bishop.png" id="title_bishop"]
+[ext_resource type="Texture2D" path="res://assets/title/rook.png" id="title_rook"]
+[ext_resource type="Texture2D" path="res://assets/title/berolina.png" id="title_berolina"]
 
-[sub_resource type="Animation" id="Animation_h2yge"]
+[sub_resource type="Gradient" id="Gradient_background"]
+colors = PackedColorArray(0.2, 0.22, 0.35, 1, 0.1, 0.11, 0.19, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_background"]
+gradient = SubResource("Gradient_background")
+width = 16
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+interpolation_mode = 2
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.42, 0.44, 0.78, 0.8, 0.36, 0.38, 0.68, 0.35, 0.3, 0.32, 0.6, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_glow"]
+gradient = SubResource("Gradient_glow")
+width = 512
+height = 512
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="Animation" id="Animation_reset"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Pivot2/Square:position")
+tracks/0/path = NodePath("Art/Composition/Knight:offset_transform_position_ratio")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(68, 392)]
+"values": [Vector2(0, 0.0000)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("Pivot2/Square2:position")
+tracks/1/path = NodePath("Art/Composition/Knight:offset_transform_rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(-248, 299)]
+"values": [0.2967]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("Pivot/Square2:position")
+tracks/2/path = NodePath("Art/Composition/Pawn:offset_transform_position_ratio")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(515, 1320)]
+"values": [Vector2(0, 0.0294)]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
 tracks/3/enabled = true
-tracks/3/path = NodePath("Pivot/Square:position")
+tracks/3/path = NodePath("Art/Composition/Pawn:offset_transform_rotation")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(174, 1191)]
+"values": [-0.3565]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Art/Composition/Bishop:offset_transform_position_ratio")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -0.0476)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Art/Composition/Bishop:offset_transform_rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.2631]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Art/Composition/Rook:offset_transform_position_ratio")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, 0.0476)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Art/Composition/Rook:offset_transform_rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.2282]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Art/Composition/Berolina:offset_transform_position_ratio")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -0.0405)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Art/Composition/Berolina:offset_transform_rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.2402]
 }
 
-[sub_resource type="Animation" id="Animation_0xm2m"]
-resource_name = "mm_large_square_anim"
-length = 0.4
+[sub_resource type="Animation" id="Animation_float"]
+resource_name = "float"
+length = 6.0
+loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("Pivot2/Square:position")
-tracks/0/interp = 1
+tracks/0/path = NodePath("Art/Composition/Knight:offset_transform_position_ratio")
+tracks/0/interp = 2
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.4),
-"transitions": PackedFloat32Array(-2, -2),
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(620, 392), Vector2(68, 392)]
+"values": [Vector2(0, 0.0000), Vector2(0, 0.0354), Vector2(0, 0.0500), Vector2(0, 0.0354), Vector2(0, 0.0000), Vector2(0, -0.0354), Vector2(0, -0.0500), Vector2(0, -0.0354), Vector2(0, -0.0000)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("Pivot2/Square2:position")
-tracks/1/interp = 1
+tracks/1/path = NodePath("Art/Composition/Knight:offset_transform_rotation")
+tracks/1/interp = 2
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.4),
-"transitions": PackedFloat32Array(-2, -2),
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(-1104, 299), Vector2(-248, 299)]
+"values": [0.2967, 0.2814, 0.2443, 0.2073, 0.1920, 0.2073, 0.2443, 0.2814, 0.2967]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("Pivot/Square2:position")
-tracks/2/interp = 1
+tracks/2/path = NodePath("Art/Composition/Pawn:offset_transform_position_ratio")
+tracks/2/interp = 2
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.4),
-"transitions": PackedFloat32Array(-2, -2),
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(1344, 1320), Vector2(515, 1320)]
+"values": [Vector2(0, 0.0294), Vector2(0, -0.0078), Vector2(0, -0.0405), Vector2(0, -0.0494), Vector2(0, -0.0294), Vector2(0, 0.0078), Vector2(0, 0.0405), Vector2(0, 0.0494), Vector2(0, 0.0294)]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
 tracks/3/enabled = true
-tracks/3/path = NodePath("Pivot/Square:position")
-tracks/3/interp = 1
+tracks/3/path = NodePath("Art/Composition/Pawn:offset_transform_rotation")
+tracks/3/interp = 2
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.4),
-"transitions": PackedFloat32Array(-2, -2),
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(-351, 1191), Vector2(174, 1191)]
+"values": [-0.3565, -0.3659, -0.3449, -0.3060, -0.2718, -0.2624, -0.2834, -0.3224, -0.3565]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Art/Composition/Bishop:offset_transform_position_ratio")
+tracks/4/interp = 2
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -0.0476), Vector2(0, -0.0446), Vector2(0, -0.0155), Vector2(0, 0.0227), Vector2(0, 0.0476), Vector2(0, 0.0446), Vector2(0, 0.0155), Vector2(0, -0.0227), Vector2(0, -0.0476)]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Art/Composition/Bishop:offset_transform_rotation")
+tracks/5/interp = 2
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.2631, 0.3030, 0.3290, 0.3259, 0.2954, 0.2555, 0.2295, 0.2326, 0.2631]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Art/Composition/Rook:offset_transform_position_ratio")
+tracks/6/interp = 2
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0.0476), Vector2(0, 0.0446), Vector2(0, 0.0155), Vector2(0, -0.0227), Vector2(0, -0.0476), Vector2(0, -0.0446), Vector2(0, -0.0155), Vector2(0, 0.0227), Vector2(0, 0.0476)]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Art/Composition/Rook:offset_transform_rotation")
+tracks/7/interp = 2
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.2282, -0.2681, -0.2941, -0.2910, -0.2605, -0.2206, -0.1945, -0.1977, -0.2282]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Art/Composition/Berolina:offset_transform_position_ratio")
+tracks/8/interp = 2
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -0.0405), Vector2(0, -0.0078), Vector2(0, 0.0294), Vector2(0, 0.0494), Vector2(0, 0.0405), Vector2(0, 0.0078), Vector2(0, -0.0294), Vector2(0, -0.0494), Vector2(0, -0.0405)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Art/Composition/Berolina:offset_transform_rotation")
+tracks/9/interp = 2
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.2402, 0.2612, 0.2518, 0.2176, 0.1787, 0.1577, 0.1671, 0.2012, 0.2402]
 }
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_h2yge"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_title"]
 _data = {
-&"RESET": SubResource("Animation_h2yge"),
-&"mm_large_square_anim": SubResource("Animation_0xm2m")
+&"RESET": SubResource("Animation_reset"),
+&"float": SubResource("Animation_float")
 }
 
 [sub_resource type="LabelSettings" id="LabelSettings_wu52y"]
@@ -131,42 +302,164 @@ script = ExtResource("1_fdhfs")
 [node name="DecorLayer" type="CanvasLayer" parent="." unique_id=837011602]
 layer = -1
 
-[node name="Pivot" type="Node2D" parent="DecorLayer" unique_id=88152506]
+[node name="Background" type="TextureRect" parent="DecorLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_background")
+expand_mode = 1
 
-[node name="Square" type="Polygon2D" parent="DecorLayer/Pivot" unique_id=536748729]
-position = Vector2(174, 1191)
-scale = Vector2(39, 39)
-color = Color(0.184314, 0.2, 0.313726, 0.670588)
-antialiased = true
-polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
+[node name="Art" type="AspectRatioContainer" parent="DecorLayer"]
+anchors_preset = -1
+anchor_left = 0.37
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 100.0
+offset_right = -60.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+ratio = 1.15
 
-[node name="Square2" type="Polygon2D" parent="DecorLayer/Pivot" unique_id=992908337]
-position = Vector2(515, 1320)
-scale = Vector2(39, 39)
-color = Color(0.780392, 0.772549, 0.764706, 0.670588)
-antialiased = true
-polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
+[node name="Composition" type="Control" parent="DecorLayer/Art"]
+layout_mode = 2
+mouse_filter = 2
 
-[node name="Pivot2" type="Node2D" parent="DecorLayer" unique_id=1540116654]
-position = Vector2(1651, -565)
+[node name="Glow" type="TextureRect" parent="DecorLayer/Art/Composition"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = -0.15
+anchor_top = -0.1
+anchor_right = 1.15
+anchor_bottom = 1.1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_glow")
+expand_mode = 1
 
-[node name="Square" type="Polygon2D" parent="DecorLayer/Pivot2" unique_id=436578024]
-position = Vector2(68, 392)
-scale = Vector2(39, 39)
-color = Color(0.184314, 0.2, 0.313726, 0.670588)
-antialiased = true
-polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
+[node name="Platform" type="TextureRect" parent="DecorLayer/Art/Composition"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.19
+anchor_top = 0.6161
+anchor_right = 0.81
+anchor_bottom = 1
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("title_platform")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Square2" type="Polygon2D" parent="DecorLayer/Pivot2" unique_id=1499897021]
-position = Vector2(-248, 299)
-scale = Vector2(39, 39)
-color = Color(0.780392, 0.772549, 0.764706, 0.670588)
-antialiased = true
-polygon = PackedVector2Array(8, -8, 8, 8, -8, 8, -8, -8)
+[node name="Knight" type="TextureRect" parent="DecorLayer/Art/Composition"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.13
+anchor_top = 0.02
+anchor_right = 0.2865
+anchor_bottom = 0.26
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("title_knight")
+expand_mode = 1
+stretch_mode = 5
+offset_transform_enabled = true
+offset_transform_rotation = 0.2443
+
+[node name="Pawn" type="TextureRect" parent="DecorLayer/Art/Composition"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.02
+anchor_top = 0.28
+anchor_right = 0.1514
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("title_pawn")
+expand_mode = 1
+stretch_mode = 5
+offset_transform_enabled = true
+offset_transform_rotation = -0.3142
+
+[node name="Bishop" type="TextureRect" parent="DecorLayer/Art/Composition"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.84
+anchor_top = 0.13
+anchor_right = 0.9718
+anchor_bottom = 0.39
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("title_bishop")
+expand_mode = 1
+stretch_mode = 5
+offset_transform_enabled = true
+offset_transform_rotation = 0.2793
+
+[node name="Rook" type="TextureRect" parent="DecorLayer/Art/Composition"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.83
+anchor_top = 0.58
+anchor_right = 0.9865
+anchor_bottom = 0.82
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("title_rook")
+expand_mode = 1
+stretch_mode = 5
+offset_transform_enabled = true
+offset_transform_rotation = -0.2443
+
+[node name="Berolina" type="TextureRect" parent="DecorLayer/Art/Composition"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.02
+anchor_top = 0.63
+anchor_right = 0.133
+anchor_bottom = 0.85
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("title_berolina")
+expand_mode = 1
+stretch_mode = 5
+offset_transform_enabled = true
+offset_transform_rotation = 0.2094
+
+[node name="Jester" type="TextureRect" parent="DecorLayer/Art/Composition"]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.2139
+anchor_top = 0.115
+anchor_right = 0.7941
+anchor_bottom = 0.865
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("title_jester")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="DecorLayer" unique_id=1533476869]
-libraries/ = SubResource("AnimationLibrary_h2yge")
-autoplay = &"mm_large_square_anim"
+libraries/ = SubResource("AnimationLibrary_title")
+autoplay = &"float"
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1692020044]
 
@@ -352,26 +645,6 @@ text = "Start Over"
 [node name="KeepButton" type="Button" parent="UI/AbandonModal/Rect/V"]
 layout_mode = 2
 text = "Back"
-
-[node name="BG" type="Node2D" parent="." unique_id=351326736]
-
-[node name="PawnSprite" type="Sprite2D" parent="BG" unique_id=264545172]
-position = Vector2(1086, 530.00006)
-texture_filter = 4
-scale = Vector2(1.7578125, 1.7578125)
-texture = ExtResource("2_h2yge")
-region_rect = Rect2(48, 40, 13, 16)
-
-[node name="KingSprite" type="Sprite2D" parent="BG" unique_id=1400261431]
-material = ExtResource("white_piece")
-position = Vector2(1554, 477)
-texture_filter = 4
-scale = Vector2(2.109375, 2.109375)
-texture = ExtResource("3_1bvp3")
-region_rect = Rect2(92, 80, 13, 24)
-
-[node name="Camera2D" type="Camera2D" parent="BG" unique_id=1118894938]
-position = Vector2(960, 540)
 
 [connection signal="pressed" from="UI/AbandonModal/Rect/V/AbandonButton" to="." method="_on_abandon_button_pressed"]
 [connection signal="pressed" from="UI/AbandonModal/Rect/V/KeepButton" to="." method="_on_keep_button_pressed"]
