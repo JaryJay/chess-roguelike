@@ -5,7 +5,6 @@
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="6_gear_script"]
 [ext_resource type="PackedScene" path="res://frontend/settings/settings_menu.tscn" id="5_settings"]
 [ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="7_consent"]
-[ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="4_panel"]
 [ext_resource type="Texture2D" path="res://assets/title/jester.png" id="title_jester"]
 [ext_resource type="Texture2D" path="res://assets/title/platform.png" id="title_platform"]
 [ext_resource type="Texture2D" path="res://assets/title/knight.png" id="title_knight"]
@@ -493,6 +492,7 @@ theme_override_constants/separation = 20
 
 [node name="ContinueButton" type="Button" parent="UI/Control/VBoxContainer"]
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Continue"
 
 [node name="NewGameButton" type="Button" parent="UI/Control/VBoxContainer" unique_id=490614322]
@@ -575,27 +575,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Rect" type="NinePatchRect" parent="UI/AbandonModal"]
-self_modulate = Color(0, 0, 0, 0.85)
+[node name="Dim" type="ColorRect" parent="UI/AbandonModal"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 100.0
-offset_top = 100.0
-offset_right = -100.0
-offset_bottom = -100.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
-texture = ExtResource("4_panel")
-patch_margin_left = 24
-patch_margin_top = 24
-patch_margin_right = 24
-patch_margin_bottom = 24
+color = Color(0.03, 0.035, 0.09, 0.72)
 
-[node name="V" type="VBoxContainer" parent="UI/AbandonModal/Rect"]
-custom_minimum_size = Vector2(700, 0)
+[node name="Rect" type="PanelContainer" parent="UI/AbandonModal"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -604,6 +593,12 @@ anchor_right = 0.5
 anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
+theme_type_variation = &"ModalPanel"
+
+[node name="V" type="VBoxContainer" parent="UI/AbandonModal/Rect"]
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+mouse_filter = 2
 theme_override_constants/separation = 20
 
 [node name="Label" type="Label" parent="UI/AbandonModal/Rect/V"]
@@ -624,6 +619,7 @@ text = "Start Over"
 
 [node name="KeepButton" type="Button" parent="UI/AbandonModal/Rect/V"]
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Back"
 
 [connection signal="pressed" from="UI/AbandonModal/Rect/V/AbandonButton" to="." method="_on_abandon_button_pressed"]

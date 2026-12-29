@@ -1,105 +1,155 @@
 [gd_resource type="Theme" format=3 uid="uid://b77ghk37wd1xx"]
 
-[ext_resource type="Texture2D" uid="uid://lwm6cqto5saj" path="res://assets/ui/panel-transparent-center-009.png" id="1_yuknu"]
-[ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="2_urbn3"]
-[ext_resource type="FontVariation" path="res://assets/fonts/body.tres" id="3_body"]
-[ext_resource type="FontVariation" path="res://assets/fonts/body_italic.tres" id="4_italic"]
-[ext_resource type="FontFile" path="res://assets/fonts/LilitaOne-Regular.ttf" id="5_title"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/button.png" id="button"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/button_pressed.png" id="button_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/button_selected.png" id="button_selected"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/button_disabled.png" id="button_disabled"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/button_focus.png" id="button_focus"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/primary.png" id="primary"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/primary_pressed.png" id="primary_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/switch_on.png" id="switch_on"]
+[ext_resource type="Texture2D" path="res://assets/ui/frames/switch_off.png" id="switch_off"]
+[ext_resource type="FontVariation" path="res://assets/fonts/body.tres" id="body"]
+[ext_resource type="FontVariation" path="res://assets/fonts/body_italic.tres" id="body_italic"]
+[ext_resource type="FontFile" path="res://assets/fonts/LilitaOne-Regular.ttf" id="title"]
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dnjfv"]
-load_path = "res://.godot/imported/panel-transparent-center-009.png-111575f8205292ff7cbdcc25ad2fb6b6.ctex"
+[sub_resource type="StyleBoxTexture" id="panel"]
+content_margin_left = 32.0
+content_margin_top = 26.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+texture = ExtResource("panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3f1aj"]
-texture = SubResource("CompressedTexture2D_dnjfv")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(0.462291, 0.462291, 0.462291, 0.784314)
+[sub_resource type="StyleBoxTexture" id="modal_panel"]
+content_margin_left = 64.0
+content_margin_top = 44.0
+content_margin_right = 64.0
+content_margin_bottom = 52.0
+texture = ExtResource("panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_urbn3"]
-load_path = "res://.godot/imported/panel-transparent-center-009.png-111575f8205292ff7cbdcc25ad2fb6b6.ctex"
+[sub_resource type="StyleBoxTexture" id="button"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("button")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ftthr"]
-texture = SubResource("CompressedTexture2D_urbn3")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(0.860369, 0.860369, 0.860369, 1)
+[sub_resource type="StyleBoxTexture" id="button_pressed"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("button_pressed")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_femyt"]
-load_path = "res://.godot/imported/panel-transparent-center-009.png-111575f8205292ff7cbdcc25ad2fb6b6.ctex"
+[sub_resource type="StyleBoxTexture" id="button_selected"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("button_selected")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_t0h1v"]
-texture = SubResource("CompressedTexture2D_femyt")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(0.860369, 0.860369, 0.860369, 1)
+[sub_resource type="StyleBoxTexture" id="button_disabled"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("button_disabled")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_27tw2"]
-texture = ExtResource("1_yuknu")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(0.762404, 0.762404, 0.762404, 1)
+[sub_resource type="StyleBoxTexture" id="button_focus"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("button_focus")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dxptr"]
-texture = ExtResource("1_yuknu")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(0.899258, 0.899258, 0.899258, 1)
+[sub_resource type="StyleBoxTexture" id="primary"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("primary")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_hcw1s"]
-load_path = "res://.godot/imported/panel-transparent-center-009.png-111575f8205292ff7cbdcc25ad2fb6b6.ctex"
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vq2v7"]
-texture = SubResource("CompressedTexture2D_hcw1s")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(0.860369, 0.860369, 0.860369, 1)
-
-[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_xgvba"]
-load_path = "res://.godot/imported/panel-transparent-center-009.png-111575f8205292ff7cbdcc25ad2fb6b6.ctex"
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_b8mxr"]
-texture = SubResource("CompressedTexture2D_xgvba")
-texture_margin_left = 20.0
-texture_margin_top = 20.0
-texture_margin_right = 20.0
-texture_margin_bottom = 20.0
-modulate_color = Color(0.860369, 0.860369, 0.860369, 1)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_urbn3"]
-texture = ExtResource("2_urbn3")
-texture_margin_left = 25.0
-texture_margin_top = 25.0
-texture_margin_right = 25.0
-texture_margin_bottom = 25.0
+[sub_resource type="StyleBoxTexture" id="primary_pressed"]
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("primary_pressed")
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
 [resource]
-default_font = ExtResource("3_body")
+default_font = ExtResource("body")
+Button/colors/font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
+Button/colors/font_disabled_color = Color(0.9764706, 0.9490196, 0.92941177, 0.45)
 Button/font_sizes/font_size = 36
-Button/fonts/font = ExtResource("5_title")
-Button/styles/disabled = SubResource("StyleBoxTexture_3f1aj")
-Button/styles/focus = SubResource("StyleBoxTexture_ftthr")
-Button/styles/hover = SubResource("StyleBoxTexture_t0h1v")
-Button/styles/normal = SubResource("StyleBoxTexture_27tw2")
-Button/styles/pressed = SubResource("StyleBoxTexture_dxptr")
-CheckButton/fonts/font = ExtResource("5_title")
-CheckButton/styles/hover = SubResource("StyleBoxTexture_vq2v7")
-CheckButton/styles/hover_pressed = SubResource("StyleBoxTexture_b8mxr")
+Button/fonts/font = ExtResource("title")
+Button/styles/disabled = SubResource("button_disabled")
+Button/styles/focus = SubResource("button_focus")
+Button/styles/hover = SubResource("button")
+Button/styles/hover_pressed = SubResource("button_pressed")
+Button/styles/normal = SubResource("button")
+Button/styles/pressed = SubResource("button_pressed")
+CheckButton/fonts/font = ExtResource("title")
+CheckButton/icons/checked = ExtResource("switch_on")
+CheckButton/icons/unchecked = ExtResource("switch_off")
+CheckButton/styles/hover = SubResource("button")
+CheckButton/styles/hover_pressed = SubResource("button")
+CheckButton/styles/pressed = SubResource("button")
+ChoiceButton/base_type = &"Button"
+ChoiceButton/styles/hover_pressed = SubResource("button_selected")
+ChoiceButton/styles/pressed = SubResource("button_selected")
 Label/font_sizes/font_size = 36
-PanelContainer/styles/panel = SubResource("StyleBoxTexture_urbn3")
-RichTextLabel/fonts/italics_font = ExtResource("4_italic")
+ModalPanel/base_type = &"PanelContainer"
+ModalPanel/styles/panel = SubResource("modal_panel")
+PanelContainer/styles/panel = SubResource("panel")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/colors/font_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+PrimaryButton/colors/font_focus_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+PrimaryButton/colors/font_hover_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+PrimaryButton/colors/font_hover_pressed_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+PrimaryButton/colors/font_pressed_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+PrimaryButton/styles/hover = SubResource("primary")
+PrimaryButton/styles/hover_pressed = SubResource("primary_pressed")
+PrimaryButton/styles/normal = SubResource("primary")
+PrimaryButton/styles/pressed = SubResource("primary_pressed")
+RichTextLabel/fonts/italics_font = ExtResource("body_italic")
 SmallButton/base_type = &"Button"
-SmallButton/fonts/font = ExtResource("3_body")
+SmallButton/fonts/font = ExtResource("body")
 TitleLabel/base_type = &"Label"
-TitleLabel/fonts/font = ExtResource("5_title")
+TitleLabel/fonts/font = ExtResource("title")

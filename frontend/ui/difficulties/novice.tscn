@@ -1,12 +1,28 @@
 [gd_scene format=3 uid="uid://0nftfbdusm7g"]
 
 [ext_resource type="Texture2D" uid="uid://bufq7we1o72xp" path="res://frontend/pieces/textures/pawn.tres" id="1_buiyw"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [node name="novice" type="Button" unique_id=841491731]
-texture_filter = 4
 custom_minimum_size = Vector2(128, 128)
 size_flags_vertical = 3
+theme_type_variation = &"ChoiceButton"
 toggle_mode = true
-icon = ExtResource("1_buiyw")
-icon_alignment = 1
-expand_icon = true
+
+[node name="Icon" type="TextureRect" parent="."]
+material = ExtResource("white_piece")
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_buiyw")
+expand_mode = 1
+stretch_mode = 5

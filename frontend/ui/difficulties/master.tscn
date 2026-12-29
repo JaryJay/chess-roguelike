@@ -1,12 +1,28 @@
 [gd_scene format=3 uid="uid://7jrxluc4psvs"]
 
 [ext_resource type="Texture2D" uid="uid://mg8d3jvu6pgq" path="res://frontend/pieces/textures/king.tres" id="1_cwxn3"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [node name="master" type="Button" unique_id=1779040376]
-texture_filter = 4
 custom_minimum_size = Vector2(128, 128)
 size_flags_vertical = 3
+theme_type_variation = &"ChoiceButton"
 toggle_mode = true
-icon = ExtResource("1_cwxn3")
-icon_alignment = 1
-expand_icon = true
+
+[node name="Icon" type="TextureRect" parent="."]
+material = ExtResource("white_piece")
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_cwxn3")
+expand_mode = 1
+stretch_mode = 5

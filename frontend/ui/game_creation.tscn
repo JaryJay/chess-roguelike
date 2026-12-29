@@ -112,7 +112,6 @@ theme_override_constants/separation = 20
 alignment = 1
 
 [node name="Left" type="PanelContainer" parent="UILayer/Control/Divs" unique_id=1121920156]
-self_modulate = Color(0.529412, 0.529412, 0.529412, 1)
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -148,7 +147,6 @@ theme_override_font_sizes/font_size = 24
 text = "Difficulty description"
 
 [node name="Main" type="PanelContainer" parent="UILayer/Control/Divs" unique_id=1067127070]
-self_modulate = Color(0.529412, 0.529412, 0.529412, 1)
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -177,6 +175,7 @@ layout_mode = 2
 
 [node name="StartButton" type="Button" parent="UILayer/Control" unique_id=1912141094]
 layout_mode = 1
+theme_type_variation = &"PrimaryButton"
 anchors_preset = -1
 anchor_left = 1.0
 anchor_top = 1.0

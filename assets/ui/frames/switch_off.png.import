@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dw887y8n5ddl7"
-path="res://.godot/imported/bubble_tail.png-d8825038d49d5dab865a7112b7339e6c.ctex"
+uid="uid://dwtnq8pqolnh"
+path="res://.godot/imported/switch_off.png-8789773341df2e9ff7f89f26ac337018.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bosses/bubble_tail.png"
-dest_files=["res://.godot/imported/bubble_tail.png-d8825038d49d5dab865a7112b7339e6c.ctex"]
+source_file="res://assets/ui/frames/switch_off.png"
+dest_files=["res://.godot/imported/switch_off.png-8789773341df2e9ff7f89f26ac337018.ctex"]
 
 [params]
 
