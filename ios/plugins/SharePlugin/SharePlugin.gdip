@@ -1,0 +1,23 @@
+;
+; © 2026-present Godot Mobile Plugins (https://github.com/godot-mobile-plugins)
+;
+
+[config]
+name="SharePlugin"
+binary="SharePlugin.xcframework"
+
+initialization="share_plugin_init"
+deinitialization="share_plugin_deinit"
+
+[dependencies]
+linked=[]
+embedded=[]
+system=["LinkPresentation.framework"]
+
+capabilities=[]
+
+files=[]
+
+linker_flags=[]
+
+[plist]

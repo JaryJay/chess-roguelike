@@ -11,7 +11,7 @@ Coming soon to Google Play and the App Store. See the [website](https://jaryjay.
 3. Pick a reward to change your army, then face a stronger enemy.
 4. Every fifth fight is a boss. Beat all three to win the run.
 
-After each fight you can step back through it, save it, or share it. Sharing copies a message with the whole game in it, which others can paste under Replays in the main menu.
+After each fight you can step back through it, save it, or share it. Sharing makes a message with the whole game in it, which others can paste under Replays in the main menu. On phones it opens the share menu, with a picture of the final board, using [godot-share](https://github.com/godot-mobile-plugins/godot-share) (MIT). On computers it copies the message.
 
 Hold any piece to see how it moves. There's also a classic mode, played on a standard board.
 

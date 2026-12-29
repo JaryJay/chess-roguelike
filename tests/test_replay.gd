@@ -24,6 +24,7 @@ func _ready() -> void:
 	test_run_save()
 	test_library()
 	await test_stepping()
+	await test_sharing()
 	_clear_library()
 
 	print("TestReplay: %d passed, %d failed" % [_passed, _failed])
@@ -230,3 +231,39 @@ func test_stepping() -> void:
 	var misplaced := node.piece_nodes.get_all_piece_nodes().filter(
 		func(n: PieceNode): return not n.position.is_equal_approx(n.calculate_target_position()) or n.modulate != Color.WHITE)
 	_check(misplaced.is_empty(), "stepping: every piece ends up on its square", str(misplaced))
+	node.free()
+
+class FakeSharePlugin extends Object:
+	var shared: Array[Dictionary] = []
+
+	func share(data: Dictionary) -> void:
+		shared.append(data)
+
+func test_sharing() -> void:
+	_check(not ShareSheet.is_available(), "sharing: no share menu without the plugin")
+	var plugin := FakeSharePlugin.new()
+	Engine.register_singleton(ShareSheet.SINGLETON, plugin)
+	var record := _create_record(_random_board())
+	_play_randomly(record, 20)
+	var board: BoardNode = load("res://frontend/board/board_node.tscn").instantiate()
+	add_child(board)
+	board.init_with_replay(record.replay()[-1])
+	var panel: ReplayPanel = load("res://frontend/replay/replay_panel.tscn").instantiate()
+	add_child(panel)
+	panel.open_after_fight(board, record)
+	var piece_count := get_tree().get_nodes_in_group("piece_nodes").size()
+
+	# Nothing is drawn with --headless, so there is no picture to make
+	if DisplayServer.get_name() != "headless":
+		await panel._on_share_button_pressed()
+		var data := plugin.shared[0]
+		var image := Image.load_from_file(data["file_path"])
+		_check(image != null and image.get_size() == Vector2i(1080, 1080) and data["mime_type"] == "image/png", "sharing: sends a picture")
+		_check(GameRecord.from_code(data["content"]).to_code() == record.to_code(), "sharing: sends the replay")
+		_check(get_tree().get_nodes_in_group("piece_nodes").size() == piece_count, "sharing: leaves the board alone")
+	ShareSheet.open("Title", "Text", "")
+	_check(plugin.shared[-1]["mime_type"] == "text/plain" and not plugin.shared[-1].has("file_path"), "sharing: only text without a picture")
+	Engine.unregister_singleton(ShareSheet.SINGLETON)
+	panel.free()
+	board.free()
+	plugin.free()

@@ -278,6 +278,8 @@ func _on_concede_button_pressed() -> void:
 	_result_pending = true
 	_record.result = Match.Result.LOSE
 	_record.conceded = true
+	# Otherwise closing the app during the review would undo conceding
+	RunSave.delete()
 	_review_fight(end_run)
 
 func _on_reward_select_ui_finished() -> void:

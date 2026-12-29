@@ -40,6 +40,10 @@ window/handheld/orientation=4
 
 project/assembly_name="Checkrift"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/SharePlugin/plugin.cfg")
+
 [file_customization]
 
 folder_colors={

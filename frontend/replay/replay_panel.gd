@@ -129,8 +129,15 @@ func _on_save_button_pressed() -> void:
 	_update_save_button()
 
 func _on_share_button_pressed() -> void:
-	DisplayServer.clipboard_set(_record.share_text())
-	_show_notice("Copied! Paste it into any chat.")
+	var text := _record.share_text()
+	if not ShareSheet.is_available():
+		DisplayServer.clipboard_set(text)
+		_show_notice("Copied! Paste it into any chat.")
+		return
+	_share_button.disabled = true
+	var picture := await SharePicture.create(self, _record, _boards[-1])
+	_share_button.disabled = false
+	ShareSheet.open(_record.headline(), text, picture)
 
 func _on_delete_button_pressed() -> void:
 	if _delete_button.text == "Delete":
