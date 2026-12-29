@@ -164,6 +164,18 @@ func is_team_in_check(team: Team) -> bool:
 			return true
 	return false
 
+## The enemy pieces that stop a piece from moving, by giving check now or after one of its moves
+func get_check_threats(from: Vector2i) -> Array[Piece]:
+	var enemy := team_to_move.opponent()
+	var threats := get_pieces_attacking_square(piece_map.get_king(team_to_move).pos, enemy)
+	for move: Move in piece_map.get_piece(from).get_available_moves(self):
+		var next_board := _board_with_move_applied(move)
+		var king_pos := next_board.piece_map.get_king(team_to_move).pos
+		for piece: Piece in next_board.get_pieces_attacking_square(king_pos, enemy):
+			if not threats.has(piece):
+				threats.append(piece)
+	return threats
+
 func is_match_over() -> bool:
 	return get_match_result() != Match.Result.IN_PROGRESS
 

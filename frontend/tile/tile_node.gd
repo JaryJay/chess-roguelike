@@ -8,6 +8,8 @@ const VARIANT_CHANCE := 0.5
 const LIGHT_TILE_COLOR := Color("faf4ed")
 const DARK_TILE_COLOR := Color("333c65")
 
+const LAST_MOVE_COLOR := Color("e8962e")
+
 @export var light_texture: Texture2D
 @export var light_promotion_texture: Texture2D
 @export var light_variants: Array[Texture2D]
@@ -19,6 +21,7 @@ var _pos: Vector2i
 var _base_square_color: Color
 var _is_drag_hovered: bool = false
 var _is_premove_highlighted: bool = false
+var _is_last_move: bool = false
 var is_selected: bool = false
 
 @onready var square: Sprite2D = $Square
@@ -76,6 +79,10 @@ func set_show_premove(new_val: bool) -> void:
 	_is_premove_highlighted = new_val
 	_apply_square_color()
 
+func set_show_last_move(new_val: bool) -> void:
+	_is_last_move = new_val
+	_apply_square_color()
+
 func set_show_drag_hover(new_val: bool) -> void:
 	_is_drag_hovered = new_val
 	_apply_square_color()
@@ -86,5 +93,7 @@ func _apply_square_color() -> void:
 		color = _base_square_color.lerp(Color(0.9, 0.85, 0.4), 0.45)
 	elif _is_premove_highlighted:
 		color = _base_square_color.lerp(Color(0.4, 0.6, 0.9), 0.35)
+	elif _is_last_move:
+		color = _base_square_color.lerp(LAST_MOVE_COLOR, 0.5)
 	# The sprites are brighter than the board, so tint them to match
 	square.self_modulate = color / (LIGHT_TILE_COLOR if _is_light() else DARK_TILE_COLOR)

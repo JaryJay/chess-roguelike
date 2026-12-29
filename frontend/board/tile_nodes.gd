@@ -79,6 +79,15 @@ func clear_premove_highlight() -> void:
 	_premove_from = Vector2i(-1, -1)
 	_premove_to = Vector2i(-1, -1)
 
+func highlight_last_move(from: Vector2i, to: Vector2i) -> void:
+	clear_last_move()
+	for pos: Vector2i in [from, to]:
+		get_tile_node(pos).set_show_last_move(true)
+
+func clear_last_move() -> void:
+	for tile_node: TileNode in get_all_tile_nodes():
+		tile_node.set_show_last_move(false)
+
 func set_drag_hover_tile(board_pos: Vector2i) -> void:
 	if _drag_hover_tile == board_pos:
 		return

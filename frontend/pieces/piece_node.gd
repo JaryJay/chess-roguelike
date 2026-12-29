@@ -92,6 +92,16 @@ func set_selected(new_selected: bool) -> void:
 	elif !new_selected and !_is_moving and !_is_dragging:
 		reset_visual_pivot()
 
+## Points out a piece that is stopping the player's move
+func warn() -> void:
+	if _is_moving or _is_dragging:
+		return
+	reset_visual_pivot()
+	_feedback_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for i in 2:
+		_feedback_tween.tween_property(visual_pivot, "scale", Vector2.ONE * 1.25, 0.12)
+		_feedback_tween.tween_property(visual_pivot, "scale", Vector2.ONE, 0.18)
+
 func calculate_target_position() -> Vector2:
 	return (Vector2(_piece.pos) - Vector2.ONE * Config.max_board_size * 0.5) * 16
 

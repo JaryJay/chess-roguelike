@@ -23,6 +23,7 @@ const HOLD_SLOP := 30.0
 @export var ai_vs_ai_mode: bool
 
 @onready var tile_nodes: TileNodes = $TileNodes
+@onready var check_glow: CheckGlow = $CheckGlow
 @onready var piece_nodes: PieceNodes = $PieceNodes
 @onready var ai_thread1: AIThread = $AIThread1
 @onready var ai_thread2: AIThread = $AIThread2
@@ -44,6 +45,7 @@ var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
 var _held_piece: Piece = null
+var _threat_glows: Array[CheckGlow] = []
 ## A tap that waits for the release, so that holding a piece can inspect it instead
 var _tap_on_release: bool = false
 var is_boss_fight: bool = false
@@ -320,6 +322,44 @@ func _on_square_tapped(board_pos: Vector2i) -> void:
 				return
 
 	_select_piece_node(piece_node if piece_node and _can_select(piece_node) else null)
+	if selected_piece_node and b.team_to_move == player_team:
+		_explain_blocked_piece(selected_piece_node)
+
+## Shows which pieces are to blame when check leaves a piece without any moves
+func _explain_blocked_piece(piece_node: PieceNode) -> void:
+	var pos := piece_node.piece().pos
+	if b.has_available_moves_from(pos):
+		return
+	var threats := b.get_check_threats(pos)
+	if threats.is_empty():
+		return
+	var king_node := piece_nodes.get_piece_node_by_pos(b.piece_map.get_king(player_team).pos)
+	check_glow.pulse(king_node.calculate_target_position())
+	# The tapped piece already has its own animation
+	if king_node != piece_node:
+		king_node.warn()
+	_clear_threat_glows()
+	for threat: Piece in threats:
+		var threat_node := piece_nodes.get_piece_node_by_pos(threat.pos)
+		threat_node.warn()
+		var glow: CheckGlow = preload("res://frontend/ui/markers/check_glow.tscn").instantiate()
+		# Next to the king's glow, which is drawn between the tiles and the pieces
+		check_glow.add_sibling(glow)
+		glow.pulse(threat_node.calculate_target_position())
+		_threat_glows.append(glow)
+
+func _clear_threat_glows() -> void:
+	for glow: CheckGlow in _threat_glows:
+		glow.queue_free()
+	_threat_glows.clear()
+
+func _update_check_glow(delay: float = 0.0) -> void:
+	_clear_threat_glows()
+	if b.is_team_in_check(b.team_to_move):
+		var king_node := piece_nodes.get_piece_node_by_pos(b.piece_map.get_king(b.team_to_move).pos)
+		check_glow.light(king_node.calculate_target_position(), delay)
+	else:
+		check_glow.clear()
 
 func _on_promotion_ui_cancelled() -> void:
 	promotion_ui.hide()
@@ -427,6 +467,7 @@ func _play_boss_checkmate_animation(defeated_king_node: PieceNode) -> void:
 	var tw := create_tween()
 	tw.tween_interval(0.7)
 	tw.tween_callback(func():
+		check_glow.clear()
 		var topple := defeated_king_node.visual_pivot.create_tween()
 		topple.tween_property(defeated_king_node.visual_pivot, "rotation_degrees", 90.0, 0.4) \
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
@@ -767,6 +808,8 @@ func perform_move_action(move_action: MoveAction) -> void:
 	# Animate target tile color
 	var tile_node: TileNode = tile_nodes.get_tile_node(move_action.to)
 	tile_node.animate_flash(1.2)
+	tile_nodes.highlight_last_move(from, move_action.to)
+	_update_check_glow()
 	
 	# For each other piece node, set piece to be the new piece in the new board
 	for p: PieceNode in piece_nodes.get_all_piece_nodes():
@@ -824,6 +867,8 @@ func _reset_board_state() -> void:
 		_cancel_hold()
 		inspect_ui.close()
 		tile_nodes.clear_premove_highlight()
+		tile_nodes.clear_last_move()
+		check_glow.clear()
 
 func _create_board_ui() -> void:
 	_inspect_hint.visible = not ai_vs_ai_mode and not Settings.has_inspected
@@ -842,6 +887,8 @@ func _create_board_ui() -> void:
 		assert(b.piece_map.has_piece(piece_node.piece().pos))
 		assert(b.piece_map.get_piece(piece_node.piece().pos) == piece_node.piece())
 	assert(piece_nodes.get_all_piece_nodes().size() == pieces.size(), "Did not spawn all pieces")
+	if not is_boss_fight:
+		_update_check_glow(_spawn_duration())
 	_fit_camera_to_board()
 
 func _play_boss_intro() -> void:
@@ -862,6 +909,7 @@ func _play_boss_intro() -> void:
 	tw.tween_interval(0.5)
 	tw.tween_callback(func():
 		input_state = InputState.NONE
+		_update_check_glow()
 		boss_intro_finished.emit()
 		if _starts_without_player():
 			end_player_turn()
@@ -869,12 +917,15 @@ func _play_boss_intro() -> void:
 
 # Moving a piece while it is still spawning in would leave it in the wrong place
 func _start_ai_turn_after_spawn() -> void:
+	var tw := create_tween()
+	tw.tween_interval(_spawn_duration())
+	tw.tween_callback(end_player_turn)
+
+func _spawn_duration() -> float:
 	var delay := 0.0
 	for tile: Vector2i in b.tile_map.get_all_tiles():
 		delay = maxf(delay, TileNodes.spawn_delay(tile, false))
-	var tw := create_tween()
-	tw.tween_interval(delay + 0.6)
-	tw.tween_callback(end_player_turn)
+	return delay + 0.6
 
 func _drop_piece(piece_node: PieceNode, weight: float) -> void:
 	var landing := piece_node.calculate_target_position()

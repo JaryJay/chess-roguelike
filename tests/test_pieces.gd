@@ -47,6 +47,7 @@ func _ready() -> void:
 	test_armies_never_overlap()
 	test_sides()
 	test_first_move_checkmate()
+	test_check_threats()
 
 	OS.remove_logger(_error_counter)
 	_check(_error_counter.errors.is_empty(), "no errors were raised", str(_error_counter.errors))
@@ -542,6 +543,39 @@ func test_first_move_checkmate() -> void:
 	b.piece_map.remove_piece(Vector2i(6, 6))
 	_check(not PiecesGenerator.enemy_can_mate_first(b), "first move: a plain check is fine")
 	Team.player_is_white = true
+
+func _threats(b: Board, from: Vector2i) -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for piece: Piece in b.get_check_threats(from):
+		result.append(piece.pos)
+	result.sort()
+	return result
+
+func test_check_threats() -> void:
+	var b := _board("""
+k...r...
+........
+........
+b.......
+........
+........
+...PN...
+R...K...""")
+	_check(_same(_threats(b, Vector2i(4, 6)), [Vector2i(4, 0)]), "threats: a pinned knight blames the rook")
+	_check(_same(_threats(b, Vector2i(3, 6)), [Vector2i(0, 3)]), "threats: a pinned pawn blames the bishop")
+	_check(_threats(b, Vector2i(0, 7)).is_empty(), "threats: a free rook blames nothing")
+
+	b = _board("""
+k...r...
+........
+........
+b.......
+........
+........
+P..P....
+....K...""")
+	_check(_same(_threats(b, Vector2i(0, 6)), [Vector2i(4, 0)]), "threats: in check, a far pawn blames the attacker")
+	_check(_same(_threats(b, Vector2i(3, 6)), [Vector2i(0, 3), Vector2i(4, 0)]), "threats: a pinned pawn in check blames both")
 
 func _pawns_are_in_front(b: Board) -> bool:
 	for team: Team in [Team.PLAYER, Team.ENEMY_AI]:
