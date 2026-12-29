@@ -45,6 +45,7 @@ var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
 var _held_piece: Piece = null
+var _threat_glows: Array[CheckGlow] = []
 ## A tap that waits for the release, so that holding a piece can inspect it instead
 var _tap_on_release: bool = false
 var is_boss_fight: bool = false
@@ -332,10 +333,23 @@ func _explain_blocked_piece(piece_node: PieceNode) -> void:
 	# The tapped piece already has its own animation
 	if king_node != piece_node:
 		king_node.warn()
+	_clear_threat_glows()
 	for threat: Piece in threats:
-		piece_nodes.get_piece_node_by_pos(threat.pos).warn()
+		var threat_node := piece_nodes.get_piece_node_by_pos(threat.pos)
+		threat_node.warn()
+		var glow: CheckGlow = preload("res://frontend/ui/markers/check_glow.tscn").instantiate()
+		# Next to the king's glow, which is drawn between the tiles and the pieces
+		check_glow.add_sibling(glow)
+		glow.pulse(threat_node.calculate_target_position())
+		_threat_glows.append(glow)
+
+func _clear_threat_glows() -> void:
+	for glow: CheckGlow in _threat_glows:
+		glow.queue_free()
+	_threat_glows.clear()
 
 func _update_check_glow(delay: float = 0.0) -> void:
+	_clear_threat_glows()
 	if b.is_team_in_check(b.team_to_move):
 		var king_node := piece_nodes.get_piece_node_by_pos(b.piece_map.get_king(b.team_to_move).pos)
 		check_glow.light(king_node.calculate_target_position(), delay)

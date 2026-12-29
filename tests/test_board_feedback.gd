@@ -62,6 +62,7 @@ func _test_player_in_check() -> void:
 	_check(_lit_at(Vector2i(4, 7)), "a resumed fight shows the player's check")
 	_check(_highlighted().is_empty(), "a resumed fight has no last move")
 	_screenshot("player_in_check")
+	await _wait(0.2)
 
 	_tap(Vector2i(0, 6))
 	_check(await _starts_warning(Vector2i(4, 0)), "tapping a blocked piece points out the attacker")
@@ -334,7 +335,7 @@ func _lit_at(pos: Vector2i) -> bool:
 	return glow.is_lit and is_equal_approx(glow.modulate.a, CheckGlow.LIT_ALPHA) and glow.position == _board().tile_nodes.get_tile_node(pos).position
 
 func _is_warning(pos: Vector2i) -> bool:
-	return _board().piece_nodes.get_piece_node_by_pos(pos).visual_pivot.modulate != Color.WHITE
+	return _board().piece_nodes.get_piece_node_by_pos(pos).visual_pivot.scale != Vector2.ONE
 
 ## A slow frame can delay the animation, so this waits for it
 func _starts_warning(pos: Vector2i) -> bool:

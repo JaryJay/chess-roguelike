@@ -69,7 +69,6 @@ func reset_visual_pivot() -> void:
 	_stop_feedback_tween()
 	visual_pivot.position = Vector2.ZERO
 	visual_pivot.rotation = 0.0
-	visual_pivot.modulate = Color.WHITE
 	if not _is_dragging:
 		visual_pivot.scale = Vector2.ONE
 
@@ -101,9 +100,7 @@ func warn() -> void:
 	_feedback_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	for i in 2:
 		_feedback_tween.tween_property(visual_pivot, "scale", Vector2.ONE * 1.25, 0.12)
-		_feedback_tween.parallel().tween_property(visual_pivot, "modulate", Color(2.0, 0.45, 0.4), 0.12)
 		_feedback_tween.tween_property(visual_pivot, "scale", Vector2.ONE, 0.18)
-		_feedback_tween.parallel().tween_property(visual_pivot, "modulate", Color.WHITE, 0.18)
 
 func calculate_target_position() -> Vector2:
 	return (Vector2(_piece.pos) - Vector2.ONE * Config.max_board_size * 0.5) * 16
