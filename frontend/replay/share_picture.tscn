@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/replay/share_picture.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://frontend/fight_background.tres" id="fight_background"]
+
+[node name="SharePicture" type="SubViewport"]
+size = Vector2i(1080, 1080)
+render_target_update_mode = 4
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+offset_right = 1080.0
+offset_bottom = 1080.0
+texture = ExtResource("fight_background")
+expand_mode = 1
+
+[node name="Board" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Tiles" type="Node2D" parent="Board"]
+unique_name_in_owner = true
+
+[node name="Pieces" type="Node2D" parent="Board"]
+unique_name_in_owner = true
+y_sort_enabled = true
+
+[node name="Headline" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 868.0
+offset_right = 1040.0
+offset_bottom = 948.0
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Details" type="Label" parent="."]
+unique_name_in_owner = true
+offset_left = 40.0
+offset_top = 948.0
+offset_right = 1040.0
+offset_bottom = 992.0
+theme_override_colors/font_color = Color(0.8039216, 0.7490196, 0.7411765, 1)
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+
+[node name="GameName" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 1002.0
+offset_right = 1040.0
+offset_bottom = 1046.0
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.93333334, 0.7372549, 0.5176471, 1)
+theme_override_font_sizes/font_size = 32
+text = "Checkrift"
+horizontal_alignment = 1

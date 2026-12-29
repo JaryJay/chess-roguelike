@@ -190,6 +190,14 @@ grow_vertical = 0
 size_flags_vertical = 0
 text = "Start Game"
 
+[node name="BackButton" type="Button" parent="UILayer/Control"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 40.0
+offset_right = 224.0
+offset_bottom = 124.0
+text = "Back"
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=828659913]
 position = Vector2(960, 540)
 
@@ -209,4 +217,5 @@ position = Vector2(1300, 0)
 position = Vector2(1950, 0)
 
 [connection signal="gui_input" from="UILayer/Control/FactionSwipeArea" to="." method="_on_faction_swipe_area_gui_input"]
+[connection signal="pressed" from="UILayer/Control/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="UILayer/Control/StartButton" to="." method="_on_start_button_pressed"]

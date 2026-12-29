@@ -506,10 +506,9 @@ text = "New Game"
 layout_mode = 2
 text = "Classic Chess"
 
-[node name="AchievementsButton" type="Button" parent="UI/Control/VBoxContainer" unique_id=81082935]
+[node name="ReplaysButton" type="Button" parent="UI/Control/VBoxContainer" unique_id=81082935]
 layout_mode = 2
-disabled = true
-text = "Coming Soon"
+text = "Replays"
 
 [node name="VersionLabel" type="Label" parent="UI/Control" unique_id=344280916]
 custom_minimum_size = Vector2(100, 48)
@@ -630,6 +629,7 @@ text = "Back"
 [connection signal="pressed" from="UI/Control/VBoxContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/NewGameButton" to="." method="_on_new_game_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/ClassicGameButton" to="." method="_on_classic_game_button_pressed"]
+[connection signal="pressed" from="UI/Control/VBoxContainer/ReplaysButton" to="." method="_on_replays_button_pressed"]
 [connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]
 [connection signal="privacy_policy_pressed" from="SettingsMenu" to="." method="_on_privacy_button_pressed"]
 [connection signal="privacy_policy_pressed" from="DataConsent" to="." method="_on_privacy_button_pressed"]

@@ -27,6 +27,7 @@ func spawn_piece(piece: Piece, animate: bool = false, ripple: bool = false) -> P
 		tw.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BOUNCE)
 		tw.tween_property(piece_node, "position", target_position, 0.3)
 		tw.tween_property(piece_node, "rotation", 0.0, 0.3)
+		piece_node.spawn_tween = tw
 
 	return piece_node
 

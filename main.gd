@@ -17,11 +17,13 @@ var _after_abandon: Callable
 func _ready() -> void:
 	var version: String = ProjectSettings.get_setting("application/config/version")
 	version_label.text = "v%s" % version
-	Config.load_config()
-	Settings.load_user_settings()
-	PieceRules.load_pieces()
-	Rewards.load_rewards()
-	Bosses.load_bosses()
+	# Players can come back here from other screens
+	if not Config.loaded:
+		Config.load_config()
+		Settings.load_user_settings()
+		PieceRules.load_pieces()
+		Rewards.load_rewards()
+		Bosses.load_bosses()
 	_save = RunSave.read()
 	continue_button.visible = _save != null
 	new_game_button.theme_type_variation = &"" if _save else &"PrimaryButton"
@@ -75,6 +77,9 @@ func _add_game() -> Game:
 
 func _on_privacy_button_pressed() -> void:
 	OS.shell_open(PRIVACY_POLICY_URL)
+
+func _on_replays_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://frontend/replay/replays_screen.tscn")
 
 func _on_exit_button_pressed() -> void:
 	get_tree().quit()

@@ -13,6 +13,8 @@ var stats: RunStats
 var player_is_white: bool
 ## Null between fights. Can be a finished match, if its result hasn't been handled yet.
 var board: Board = null
+## How the current fight got to `board`. Null whenever that is, and in older saves.
+var record: GameRecord = null
 ## The rewards to choose from, empty unless the player is choosing one
 var rewards: Array[Reward] = []
 
@@ -28,6 +30,7 @@ func write() -> void:
 		"stats": stats.to_dict(),
 		"player_is_white": player_is_white,
 		"board": _board_to_dict(board) if board else {},
+		"record": record.to_code() if record else "",
 		"rewards": rewards.map(func(r: Reward): return r.display_name),
 	}
 	# Written elsewhere first, so that being killed halfway can't ruin the existing save
@@ -74,6 +77,7 @@ static func read() -> RunSave:
 	save.player_is_white = data["player_is_white"]
 	if not data["board"].is_empty():
 		save.board = _board_from_dict(data["board"])
+		save.record = GameRecord.from_code(data.get("record", ""))
 	for reward_name: String in data["rewards"]:
 		var reward := Rewards.rewards.find_custom(func(r: Reward): return r.display_name == reward_name)
 		if reward != -1:
