@@ -44,6 +44,7 @@ func _ready() -> void:
 		await _test_title()
 		await _test_game_creation()
 		await _test_fight()
+		await _test_shared_replay()
 		await _test_boss_fight()
 		await _test_rewards()
 		await _test_summary()
@@ -114,9 +115,36 @@ func _test_fight() -> void:
 	game.pause_menu.hide()
 	game._on_concede_button_pressed()
 	await _wait(1.0)
-	await _check_screen("review", game.replay_panel)
+	game.replay_panel._show_notice("Find it under Replays in the main menu.")
+	await _check_replay_panel("review", game.replay_panel)
 	_check_board(game, "review")
 	await _close_game(game)
+
+func _test_shared_replay() -> void:
+	var setup := GameSetup.new()
+	setup.faction = Config.factions[0]
+	setup.difficulty = Config.difficulties[0]
+	var entry := ReplayLibrary.Entry.new()
+	entry.record = GameRecord.create(setup, 15, PiecesGenerator.populate_classic_board(TilesGenerator.generate_classic_board()))
+	entry.record.moves.append(entry.record.start.get_available_moves()[0])
+	entry.record.conceded = true
+	entry.record.result = Match.Result.LOSE
+	entry.shared = true
+	var viewer: Node = load("res://frontend/replay/replay_viewer.tscn").instantiate()
+	add_child(viewer)
+	viewer.open(entry, entry.record.replay())
+	await _wait(2.0)
+	viewer.get_node("ReplayPanel")._on_delete_button_pressed()
+	await _check_replay_panel("shared_replay", viewer.get_node("ReplayPanel"))
+	viewer.queue_free()
+	await _wait(0.1)
+
+func _check_replay_panel(stage: String, panel: ReplayPanel) -> void:
+	await _check_screen(stage, panel)
+	var frame := _rect_of(panel.get_node("Root/Panel"))
+	_check(is_equal_approx(frame.size.x, panel._close_button.size.x), "%s: the panel is as wide as the button below it" % stage, str(frame))
+	for control: Control in [panel._notice, panel._close_button]:
+		_check(not frame.intersects(_rect_of(control)), "%s: the panel is clear of %s" % [stage, control.name], str(frame))
 
 func _test_boss_fight() -> void:
 	var game := await _open_game(15, BIG_ARMY)

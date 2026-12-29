@@ -141,7 +141,7 @@ func _on_share_button_pressed() -> void:
 
 func _on_delete_button_pressed() -> void:
 	if _delete_button.text == "Delete":
-		_delete_button.text = "Really delete?"
+		_delete_button.text = "Sure?"
 		return
 	ReplayLibrary.delete(_record)
 	closed.emit()

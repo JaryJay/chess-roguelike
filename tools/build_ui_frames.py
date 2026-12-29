@@ -1,5 +1,5 @@
 """Draws the buttons, panels and switches in assets/ui/frames, and the replay
-arrows in assets/ui/replay.
+icons in assets/ui/replay.
 
 They are nine-patch textures with cut corners and an inlaid line, like the
 diamonds on the board tiles.
@@ -96,6 +96,18 @@ def replay_arrow(name, bar, flip):
     save(image, f"../replay/{name}")
 
 
+def share_icon():
+    """Three dots joined by two lines"""
+    image = Image.new("RGBA", (64 * SCALE, 64 * SCALE))
+    draw = ImageDraw.Draw(image)
+    left, top, bottom = (16, 32), (47, 14), (47, 50)
+    for dot in (top, bottom):
+        draw.line(scaled([left, dot]), fill=CREAM, width=6 * SCALE)
+    for x, y in (left, top, bottom):
+        draw.ellipse(scaled([(x - 10, y - 10), (x + 10, y + 10)]), fill=CREAM)
+    save(image, "../replay/share")
+
+
 OUT.mkdir(exist_ok=True)
 (OUT.parent / "replay").mkdir(exist_ok=True)
 frame("panel", PANEL, LINE, cut=20, inset=8, diamond=6)
@@ -116,3 +128,4 @@ replay_arrow("first", bar=True, flip=True)
 replay_arrow("back", bar=False, flip=True)
 replay_arrow("forward", bar=False, flip=False)
 replay_arrow("last", bar=True, flip=False)
+share_icon()

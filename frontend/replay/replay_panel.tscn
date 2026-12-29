@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/replay/back.png" id="back"]
 [ext_resource type="Texture2D" path="res://assets/ui/replay/forward.png" id="forward"]
 [ext_resource type="Texture2D" path="res://assets/ui/replay/last.png" id="last"]
+[ext_resource type="Texture2D" path="res://assets/ui/replay/share.png" id="share"]
 
 [node name="ReplayPanel" type="CanvasLayer"]
 layer = 6
@@ -124,7 +125,11 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/icon_max_width = 40
+texture_filter = 4
 text = "Share"
+icon = ExtResource("share")
 
 [node name="SaveButton" type="Button" parent="Root/Panel/V/Actions"]
 unique_name_in_owner = true
@@ -132,27 +137,48 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Save"
 
-[node name="DeleteButton" type="Button" parent="Root/Panel/V"]
+[node name="DeleteButton" type="Button" parent="Root/Panel/V/Actions"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Delete"
 
-[node name="CloseButton" type="Button" parent="Root/Panel/V"]
+[node name="Notice" type="Label" parent="Root"]
 unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"PrimaryButton"
-text = "Continue"
-
-[node name="Notice" type="Label" parent="Root/Panel/V"]
-unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -540.0
+offset_top = -208.0
+offset_right = -40.0
+offset_bottom = -132.0
+grow_horizontal = 0
+grow_vertical = 0
 theme_override_colors/font_color = Color(0.8039216, 0.7490196, 0.7411765, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
+vertical_alignment = 2
 autowrap_mode = 3
-custom_minimum_size = Vector2(0, 76)
+
+[node name="CloseButton" type="Button" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -540.0
+offset_top = -112.0
+offset_right = -40.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"PrimaryButton"
+text = "Continue"
 
 [connection signal="pressed" from="Root/Panel/V/Steps/FirstButton" to="." method="_on_first_button_pressed"]
 [connection signal="pressed" from="Root/Panel/V/Steps/BackButton" to="." method="_on_back_button_pressed"]
@@ -160,5 +186,5 @@ custom_minimum_size = Vector2(0, 76)
 [connection signal="pressed" from="Root/Panel/V/Steps/LastButton" to="." method="_on_last_button_pressed"]
 [connection signal="pressed" from="Root/Panel/V/Actions/ShareButton" to="." method="_on_share_button_pressed"]
 [connection signal="pressed" from="Root/Panel/V/Actions/SaveButton" to="." method="_on_save_button_pressed"]
-[connection signal="pressed" from="Root/Panel/V/DeleteButton" to="." method="_on_delete_button_pressed"]
-[connection signal="pressed" from="Root/Panel/V/CloseButton" to="." method="_on_close_button_pressed"]
+[connection signal="pressed" from="Root/Panel/V/Actions/DeleteButton" to="." method="_on_delete_button_pressed"]
+[connection signal="pressed" from="Root/CloseButton" to="." method="_on_close_button_pressed"]
