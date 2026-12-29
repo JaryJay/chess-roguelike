@@ -89,6 +89,7 @@ theme_override_styles/panel = SubResource("nameplate")
 
 [node name="NameLabel" type="Label" parent="FaceContainer/Nameplate"]
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 text = "Boss Name"
 label_settings = SubResource("LabelSettings_name")
 horizontal_alignment = 1

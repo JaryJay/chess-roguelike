@@ -48,6 +48,7 @@ theme_override_constants/separation = 20
 
 [node name="Label" type="Label" parent="Modal/Rect/V"]
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 text = "Help balance the game?"
 label_settings = SubResource("title")
 horizontal_alignment = 1
@@ -74,6 +75,7 @@ text = "Share"
 
 [node name="PrivacyButton" type="Button" parent="Modal/Rect/V"]
 layout_mode = 2
+theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 28
 text = "Privacy Policy"
 flat = true

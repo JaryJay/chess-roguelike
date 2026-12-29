@@ -36,6 +36,7 @@ anchor_left = 0.03
 anchor_top = 0.05
 anchor_right = 0.97
 anchor_bottom = 0.15
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 56
 text = "Choose an upgrade"
 horizontal_alignment = 1
