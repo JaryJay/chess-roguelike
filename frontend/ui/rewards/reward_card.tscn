@@ -49,6 +49,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(332, 80)
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 32
 text = "Horseplay"
 horizontal_alignment = 1

@@ -2,6 +2,9 @@
 
 [ext_resource type="Texture2D" uid="uid://lwm6cqto5saj" path="res://assets/ui/panel-transparent-center-009.png" id="1_yuknu"]
 [ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="2_urbn3"]
+[ext_resource type="FontVariation" path="res://assets/fonts/body.tres" id="3_body"]
+[ext_resource type="FontVariation" path="res://assets/fonts/body_italic.tres" id="4_italic"]
+[ext_resource type="FontFile" path="res://assets/fonts/LilitaOne-Regular.ttf" id="5_title"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_dnjfv"]
 load_path = "res://.godot/imported/panel-transparent-center-009.png-111575f8205292ff7cbdcc25ad2fb6b6.ctex"
@@ -82,13 +85,21 @@ texture_margin_right = 25.0
 texture_margin_bottom = 25.0
 
 [resource]
+default_font = ExtResource("3_body")
 Button/font_sizes/font_size = 36
+Button/fonts/font = ExtResource("5_title")
 Button/styles/disabled = SubResource("StyleBoxTexture_3f1aj")
 Button/styles/focus = SubResource("StyleBoxTexture_ftthr")
 Button/styles/hover = SubResource("StyleBoxTexture_t0h1v")
 Button/styles/normal = SubResource("StyleBoxTexture_27tw2")
 Button/styles/pressed = SubResource("StyleBoxTexture_dxptr")
+CheckButton/fonts/font = ExtResource("5_title")
 CheckButton/styles/hover = SubResource("StyleBoxTexture_vq2v7")
 CheckButton/styles/hover_pressed = SubResource("StyleBoxTexture_b8mxr")
 Label/font_sizes/font_size = 36
 PanelContainer/styles/panel = SubResource("StyleBoxTexture_urbn3")
+RichTextLabel/fonts/italics_font = ExtResource("4_italic")
+SmallButton/base_type = &"Button"
+SmallButton/fonts/font = ExtResource("3_body")
+TitleLabel/base_type = &"Label"
+TitleLabel/fonts/font = ExtResource("5_title")

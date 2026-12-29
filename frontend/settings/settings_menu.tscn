@@ -19,7 +19,7 @@ anchor_bottom = 1.0
 
 [node name="Rect" type="NinePatchRect" parent="Modal"]
 layout_mode = 1
-self_modulate = Color(0, 0, 0, 0.647059)
+self_modulate = Color(0, 0, 0, 0.85)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -36,6 +36,7 @@ patch_margin_right = 24
 patch_margin_bottom = 24
 
 [node name="H" type="VBoxContainer" parent="Modal/Rect"]
+custom_minimum_size = Vector2(700, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -50,6 +51,7 @@ alignment = 1
 
 [node name="Label" type="Label" parent="Modal/Rect/H"]
 layout_mode = 2
+theme_type_variation = &"TitleLabel"
 text = "Settings"
 label_settings = SubResource("title")
 horizontal_alignment = 1
@@ -70,6 +72,14 @@ alignment = 1
 layout_mode = 2
 text = "Back"
 
+[node name="PrivacyButton" type="Button" parent="Modal/Rect/H"]
+layout_mode = 2
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 28
+text = "Privacy Policy"
+flat = true
+
 [connection signal="toggled" from="Modal/Rect/H/PremovingCheckBox" to="." method="_on_premoving_checkbox_toggled"]
 [connection signal="toggled" from="Modal/Rect/H/ShareDataCheckBox" to="." method="_on_share_data_checkbox_toggled"]
+[connection signal="pressed" from="Modal/Rect/H/PrivacyButton" to="." method="_on_privacy_button_pressed"]
 [connection signal="pressed" from="Modal/Rect/H/BackButton" to="." method="_on_back_button_pressed"]
