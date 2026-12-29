@@ -9,5 +9,5 @@ script = ExtResource("1_script")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 texture_filter = 4
-scale = Vector2(0.1, 0.1)
+scale = Vector2(0.09, 0.09)
 texture = ExtResource("2_glow")

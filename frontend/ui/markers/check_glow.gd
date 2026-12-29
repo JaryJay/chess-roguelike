@@ -1,5 +1,8 @@
 class_name CheckGlow extends Node2D
 
+const LIT_ALPHA := 0.5
+const PULSE_ALPHA := 0.75
+
 var is_lit: bool = false
 var _tween: Tween = null
 
@@ -10,7 +13,7 @@ func light(new_position: Vector2, delay: float = 0.0) -> void:
 	modulate.a = 0.0
 	_restart_tween()
 	_tween.tween_interval(delay)
-	_tween.tween_property(self, "modulate:a", 1.0, 0.15)
+	_tween.tween_property(self, "modulate:a", LIT_ALPHA, 0.15)
 
 func clear() -> void:
 	is_lit = false
@@ -21,12 +24,11 @@ func clear() -> void:
 func pulse(new_position: Vector2) -> void:
 	position = new_position
 	_restart_tween()
-	_tween.tween_property(self, "modulate:a", 1.0, 0.05)
+	_tween.tween_property(self, "modulate:a", PULSE_ALPHA, 0.05)
 	for i in 2:
-		_tween.tween_property(self, "scale", Vector2.ONE * 1.35, 0.12)
+		_tween.tween_property(self, "scale", Vector2.ONE * 1.25, 0.12)
 		_tween.tween_property(self, "scale", Vector2.ONE, 0.18)
-	if not is_lit:
-		_tween.tween_property(self, "modulate:a", 0.0, 0.2)
+	_tween.tween_property(self, "modulate:a", LIT_ALPHA if is_lit else 0.0, 0.2)
 
 func _restart_tween() -> void:
 	if _tween:

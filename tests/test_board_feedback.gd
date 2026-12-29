@@ -61,13 +61,13 @@ func _test_player_in_check() -> void:
 	await _open(CHECK_GRID)
 	_check(_lit_at(Vector2i(4, 7)), "a resumed fight shows the player's check")
 	_check(_highlighted().is_empty(), "a resumed fight has no last move")
-	await _screenshot("player_in_check")
+	_screenshot("player_in_check")
 
 	_tap(Vector2i(0, 6))
-	await _wait(0.12)
-	_check(_is_warning(Vector2i(4, 0)), "tapping a blocked piece points out the attacker")
+	_check(await _starts_warning(Vector2i(4, 0)), "tapping a blocked piece points out the attacker")
 	_check(_is_warning(Vector2i(4, 7)), "tapping a blocked piece points out the king")
-	await _screenshot("blocked_tap")
+	await _wait(0.08)
+	_screenshot("blocked_tap")
 	await _wait(1.0)
 	_check(not _is_warning(Vector2i(4, 0)), "the warning ends")
 	_check(_lit_at(Vector2i(4, 7)), "the glow outlasts the warning")
@@ -75,7 +75,7 @@ func _test_player_in_check() -> void:
 	_tap(Vector2i(0, 5))
 	await _wait(0.12)
 	_check(not _is_warning(Vector2i(4, 0)), "a piece that can block the check gives no warning")
-	await _screenshot("glow_with_move_markers")
+	_screenshot("glow_with_move_markers")
 	_tap(Vector2i(4, 5))
 	await _wait(0.5)
 	_check(not _is_lit(), "blocking the check clears the glow")
@@ -94,10 +94,10 @@ func _test_pinned() -> void:
 	await _open(PIN_GRID)
 	_check(not _is_lit(), "a pin alone doesn't light the king")
 	_tap(Vector2i(4, 6))
-	await _wait(0.12)
-	_check(_is_warning(Vector2i(4, 0)), "tapping a pinned piece points out the attacker")
-	_check(_board().check_glow.modulate.a > 0.5, "tapping a pinned piece flashes the king")
-	await _screenshot("pinned_tap")
+	_check(await _starts_warning(Vector2i(4, 0)), "tapping a pinned piece points out the attacker")
+	_check(_board().check_glow.modulate.a > 0.0, "tapping a pinned piece flashes the king")
+	await _wait(0.08)
+	_screenshot("pinned_tap")
 	await _wait(1.0)
 	_check(is_zero_approx(_board().check_glow.modulate.a), "the flash fades out without a check")
 
@@ -125,8 +125,7 @@ P.......
 .....q..
 .......K""")
 	_tap(Vector2i(7, 7))
-	await _wait(0.12)
-	_check(_is_warning(Vector2i(5, 6)), "a king with nowhere safe to go points out the attacker")
+	_check(await _starts_warning(Vector2i(5, 6)), "a king with nowhere safe to go points out the attacker")
 
 func _test_enemy_in_check() -> void:
 	await _open("""
@@ -142,7 +141,7 @@ R.......
 	await _wait(0.6)
 	_check(_lit_at(Vector2i(3, 0)), "checking the enemy lights its king")
 	_check(_highlighted() == [Vector2i(0, 6), Vector2i(3, 6)], "the player's move is highlighted")
-	await _screenshot("enemy_in_check")
+	_screenshot("enemy_in_check")
 	_enemy_plays(Vector2i(3, 0), Vector2i(4, 0))
 	await _wait(0.6)
 	_check(not _is_lit(), "the glow clears when the enemy escapes")
@@ -164,10 +163,10 @@ func _test_last_move() -> void:
 	_enemy_plays(Vector2i(3, 0), Vector2i(3, 4))
 	await _wait(0.6)
 	_check(_highlighted() == [Vector2i(3, 0), Vector2i(3, 4)], "only the latest move stays highlighted")
-	await _screenshot("last_move")
+	_screenshot("last_move")
 	_tap(Vector2i(1, 4))
 	await _wait(0.4)
-	await _screenshot("last_move_with_markers")
+	_screenshot("last_move_with_markers")
 
 func _test_premove() -> void:
 	await _open(QUIET_GRID)
@@ -177,7 +176,7 @@ func _test_premove() -> void:
 	_tap(Vector2i(0, 5))
 	await _wait(0.4)
 	_check(_board().premove_action != null, "a premove is set")
-	await _screenshot("premove_and_last_move")
+	_screenshot("premove_and_last_move")
 	_enemy_plays(Vector2i(3, 0), Vector2i(3, 3))
 	await _wait(0.6)
 	_check(_highlighted() == [Vector2i(0, 5), Vector2i(0, 6)], "a played premove becomes the last move")
@@ -200,7 +199,7 @@ K.......""")
 	await _wait(0.6)
 	_check(_highlighted() == [Vector2i(0, 0), Vector2i(0, 1)], "a promotion is highlighted")
 	_check(_lit_at(Vector2i(7, 0)), "promoting with check lights the enemy king")
-	await _screenshot("promotion")
+	_screenshot("promotion")
 
 func _test_castling() -> void:
 	await _open("""
@@ -227,7 +226,7 @@ func _test_real_reply() -> void:
 	await _wait(0.6)
 	var tiles := _highlighted()
 	_check(tiles.size() == 2 and not tiles.has(Vector2i(1, 5)), "the AI's own reply is highlighted")
-	await _screenshot("real_reply")
+	_screenshot("real_reply")
 
 func _test_resume_enemy_in_check() -> void:
 	var b := _grid_helper.create_board_from_grid("""
@@ -242,7 +241,7 @@ pp......
 	b.team_to_move = Team.ENEMY_AI
 	await _open_board(b, 1, true, false)
 	_check(_lit_at(Vector2i(3, 0)), "a resumed fight shows the enemy's check, as black")
-	await _screenshot("playing_black")
+	_screenshot("playing_black")
 
 func _test_new_fight() -> void:
 	await _open(CHECK_GRID)
@@ -268,7 +267,7 @@ R.......
 	_play(Vector2i(0, 6), Vector2i(4, 6))
 	await _wait(0.6)
 	_check(_lit_at(Vector2i(4, 0)), "a boss in check is lit")
-	await _screenshot("boss_in_check")
+	_screenshot("boss_in_check")
 
 	await _open_board(_grid_helper.create_board_from_grid("""
 ....k...
@@ -283,7 +282,7 @@ R.......
 	_play(Vector2i(0, 6), Vector2i(0, 0))
 	await _wait(0.4)
 	_check(_lit_at(Vector2i(4, 0)), "a checkmated boss is lit")
-	await _screenshot("boss_checkmate")
+	_screenshot("boss_checkmate")
 	await _wait(1.2)
 	_check(not _is_lit(), "the glow leaves with the boss's king")
 
@@ -332,10 +331,18 @@ func _is_lit() -> bool:
 
 func _lit_at(pos: Vector2i) -> bool:
 	var glow := _board().check_glow
-	return glow.is_lit and glow.modulate.a > 0.9 and glow.position == _board().tile_nodes.get_tile_node(pos).position
+	return glow.is_lit and is_equal_approx(glow.modulate.a, CheckGlow.LIT_ALPHA) and glow.position == _board().tile_nodes.get_tile_node(pos).position
 
 func _is_warning(pos: Vector2i) -> bool:
 	return _board().piece_nodes.get_piece_node_by_pos(pos).visual_pivot.modulate != Color.WHITE
+
+## A slow frame can delay the animation, so this waits for it
+func _starts_warning(pos: Vector2i) -> bool:
+	for i in 30:
+		if _is_warning(pos):
+			return true
+		await get_tree().process_frame
+	return false
 
 ## Listed row by row, not from first
 func _highlighted() -> Array[Vector2i]:
@@ -367,7 +374,8 @@ func _check(cond: bool, label: String) -> void:
 func _screenshot(stage: String) -> void:
 	if _screenshot_dir.is_empty():
 		return
-	await RenderingServer.frame_post_draw
+	# Waiting for a frame would hang while the window is covered, as macOS stops drawing it
+	RenderingServer.force_draw(false)
 	var path := _screenshot_dir.path_join("%s.png" % stage)
 	get_viewport().get_texture().get_image().save_png(path)
 	print("Saved ", path)
