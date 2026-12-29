@@ -19,6 +19,7 @@ const INDICATOR_ACTIVE_HEIGHT := 5.0
 @onready var faction_name_label: Label = %FactionNameLabel
 @onready var flavour_text_label: RichTextLabel = %FlavourTextLabel
 @onready var pieces_preview: PiecesPreview = %PiecesPreview
+@onready var inspect_ui: InspectUI = $InspectUI
 @onready var faction_indicator: HBoxContainer = %FactionIndicator
 
 var faction_idx: int
@@ -76,7 +77,10 @@ func _process(_delta: float) -> void:
 	_update_faction_visuals()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_left"):
+	if event.is_action_pressed("open_settings"):
+		get_viewport().set_input_as_handled()
+		get_tree().change_scene_to_file("res://main.tscn")
+	elif event.is_action_pressed("ui_left"):
 		faction_idx = (faction_idx - 1) % num_factions
 		_on_faction_changed()
 		get_viewport().set_input_as_handled()
@@ -118,7 +122,12 @@ func _save_config() -> void:
 	config.save("user://settings.cfg")
 
 func _update_army_preview() -> void:
-	pieces_preview.set_piece_types(Config.factions[faction_idx].piece_types)
+	var army: Array[Piece.Type] = [Piece.Type.KING]
+	army.append_array(Config.factions[faction_idx].piece_types)
+	pieces_preview.set_piece_types(army)
+
+func _on_pieces_preview_piece_pressed(piece_type: Piece.Type) -> void:
+	inspect_ui.open(piece_type)
 
 func _build_faction_indicator() -> void:
 	for child in faction_indicator.get_children():

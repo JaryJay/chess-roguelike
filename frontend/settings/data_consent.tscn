@@ -8,6 +8,7 @@ font_color = Color(0.9764706, 0.9490196, 0.92941177, 1)
 
 [node name="DataConsent" type="CanvasLayer"]
 layer = 9
+visible = false
 script = ExtResource("1_script")
 
 [node name="Modal" type="Control" parent="."]
@@ -51,7 +52,7 @@ horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Modal/Rect/V"]
 layout_mode = 2
-text = "You can share anonymous data about your runs, such as the armies you use, the rewards you pick and the fights you win or lose. It never includes who you are, and you can change this in the settings at any time."
+text = "You can share anonymous data about your runs, including this one, such as the armies you use, the rewards you pick and the fights you win or lose. It never includes who you are, and you can change this in the settings at any time."
 horizontal_alignment = 1
 autowrap_mode = 3
 

@@ -59,6 +59,8 @@ func _input(event: InputEvent) -> void:
 func open(piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true) -> void:
 	shown_type = piece_type
 	is_open = true
+	if piece_type not in Piece.NORMAL_CHESS_TYPES:
+		Settings.save_inspected_piece(Piece.TYPE_TO_STRING[piece_type])
 	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
 	_show_piece(piece_type, is_white)
 	_diagram.set_piece(piece_type, team, is_white)

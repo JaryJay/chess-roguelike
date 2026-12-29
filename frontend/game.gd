@@ -7,6 +7,7 @@ class_name Game extends Node2D
 @onready var premoving_checkbox: CheckButton = $PauseLayer/Modal/Rect/H/PremovingCheckBox
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
+@onready var data_consent: DataConsent = $DataConsent
 @onready var ui_layer: CanvasLayer = $UILayer
 @onready var hud: Control = $UILayer/HUD
 @onready var pause_button: TextureButton = $UILayer/HUD/PauseButton
@@ -166,6 +167,8 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 			var subtitle := "Checkmated on fight %d" % fight_number
 			if game_setup.is_boss_fight:
 				subtitle = "%s stopped you on fight %d" % [Bosses.get_boss(game_setup.boss_index).name, fight_number]
+			elif game_setup.classic_mode:
+				subtitle = "You were checkmated"
 			_after(BOSS_DELAY if game_setup.is_boss_fight else LOSS_DELAY, _end_run.bind("defeat", "Defeat", subtitle))
 			return
 		Match.Result.DRAW_STALEMATE:
@@ -195,6 +198,8 @@ func _after(delay: float, action: Callable) -> void:
 func _advance_after_win() -> void:
 	_result_pending = false
 	_clear_board()
+	ui_layer.hide()
+	await data_consent.ask()
 	fight_number += 1
 	game_setup.enemy_credits += game_setup.difficulty.enemy_credit_increment
 	if game_setup.classic_mode:
@@ -234,6 +239,7 @@ func _end_run(result: String, title: String, subtitle: String) -> void:
 	_clear_board()
 	ui_layer.hide()
 	reward_select_ui.hide()
+	await data_consent.ask()
 	run_summary.open(stats, game_setup, title, subtitle)
 
 func _show_game_over_ui() -> void:
@@ -248,6 +254,8 @@ func _show_game_over_ui() -> void:
 # Only shown after a draw
 func _on_continue_button_pressed() -> void:
 	_clear_board()
+	ui_layer.hide()
+	await data_consent.ask()
 	# A drawn boss fight is replayed, so no boss can be skipped
 	if not game_setup.is_boss_fight:
 		fight_number += 1
@@ -274,7 +282,10 @@ func _on_concede_button_pressed() -> void:
 	pause_menu.hide()
 	if _result_pending:
 		return
-	_end_run("conceded", "Run over", "Conceded on fight %d" % fight_number)
+	if game_setup.classic_mode:
+		_end_run("conceded", "Game over", "You conceded")
+	else:
+		_end_run("conceded", "Run over", "Conceded on fight %d" % fight_number)
 
 func _on_reward_select_ui_finished() -> void:
 	recreate_board()
@@ -297,7 +308,7 @@ func _bind_board() -> void:
 			_save_run(after_board))
 
 func _on_run_summary_closed() -> void:
-	get_tree().change_scene_to_file("res://frontend/ui/game_creation.tscn")
+	get_tree().change_scene_to_file("res://main.tscn" if game_setup.classic_mode else "res://frontend/ui/game_creation.tscn")
 	queue_free()
 
 func _on_quit_button_pressed() -> void:
