@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/replay/replay_viewer.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://frontend/fight_background.tres" id="fight_background"]
+[ext_resource type="PackedScene" path="res://frontend/board/board_node.tscn" id="2_board"]
+[ext_resource type="PackedScene" path="res://frontend/camera/game_camera.tscn" id="3_camera"]
+[ext_resource type="PackedScene" path="res://frontend/replay/replay_panel.tscn" id="4_panel"]
+
+[node name="ReplayViewer" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="DecorLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Backdrop" type="TextureRect" parent="DecorLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("fight_background")
+expand_mode = 1
+
+[node name="GameCamera" parent="." instance=ExtResource("3_camera")]
+
+[node name="BoardNode" parent="." instance=ExtResource("2_board")]
+
+[node name="ReplayPanel" parent="." instance=ExtResource("4_panel")]
+
+[connection signal="closed" from="ReplayPanel" to="." method="_close"]

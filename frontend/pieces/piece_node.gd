@@ -13,6 +13,7 @@ var _is_dragging: bool = false
 var _drag_z_index: int = 0
 var _saved_scale: Vector2 = Vector2.ONE
 var _feedback_tween: Tween = null
+var spawn_tween: Tween = null
 
 func _ready() -> void:
 	init_team_sprites()
@@ -30,6 +31,9 @@ func set_piece(new_piece: Piece) -> void:
 func move_to(target_position: Vector2, is_promotion: bool = false) -> void:
 	if _is_dragging:
 		end_drag(false)
+	# It would otherwise pull the piece back to where it spawned
+	if spawn_tween and spawn_tween.is_valid():
+		spawn_tween.custom_step(10.0)
 	_is_moving = true
 	_stop_feedback_tween()
 	reset_visual_pivot()

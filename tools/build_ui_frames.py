@@ -1,4 +1,5 @@
-"""Draws the buttons, panels and switches in assets/ui/frames.
+"""Draws the buttons, panels and switches in assets/ui/frames, and the replay
+arrows in assets/ui/replay.
 
 They are nine-patch textures with cut corners and an inlaid line, like the
 diamonds on the board tiles.
@@ -83,7 +84,20 @@ def switch(name, outline, track, knob, knob_x):
     save(image, name)
 
 
+def replay_arrow(name, bar, flip):
+    image = Image.new("RGBA", (64 * SCALE, 64 * SCALE))
+    draw = ImageDraw.Draw(image)
+    left = 10 if bar else 18
+    draw.polygon(scaled([(left, 10), (left + 34, 32), (left, 54)]), fill=CREAM)
+    if bar:
+        draw.rectangle(scaled([(46, 10), (54, 54)]), fill=CREAM)
+    if flip:
+        image = image.transpose(Image.FLIP_LEFT_RIGHT)
+    save(image, f"../replay/{name}")
+
+
 OUT.mkdir(exist_ok=True)
+(OUT.parent / "replay").mkdir(exist_ok=True)
 frame("panel", PANEL, LINE, cut=20, inset=8, diamond=6)
 frame("portrait", PANEL, LINE, cut=20, diamond=5)
 frame("nameplate", BUTTON, LINE)
@@ -98,3 +112,7 @@ frame("primary_pressed", "#e6d6d0", "#8d5f69")
 bubble_tail()
 switch("switch_on", PANEL, "#48a093", CREAM, 52)
 switch("switch_off", "#7d7f98", "#22264a", "#8c90b4", 20)
+replay_arrow("first", bar=True, flip=True)
+replay_arrow("back", bar=False, flip=True)
+replay_arrow("forward", bar=False, flip=False)
+replay_arrow("last", bar=True, flip=False)

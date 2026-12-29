@@ -11,6 +11,8 @@ Coming soon to Google Play and the App Store. See the [website](https://jaryjay.
 3. Pick a reward to change your army, then face a stronger enemy.
 4. Every fifth fight is a boss. Beat all three to win the run.
 
+After each fight you can step back through it, save it, or share it. Sharing copies a message with the whole game in it, which others can paste under Replays in the main menu.
+
 Hold any piece to see how it moves. There's also a classic mode, played on a standard board.
 
 ## Running
@@ -31,6 +33,7 @@ Each test is a scene in `tests/`:
 godot --headless --path . res://tests/test_pieces.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_ai.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_run_save.tscn -- --quit-after-tests
+godot --headless --path . res://tests/test_replay.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_telemetry.tscn -- --quit-after-tests
 godot --path . res://tests/test_inspect.tscn -- --quit-after-tests
 ```

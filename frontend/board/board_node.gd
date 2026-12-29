@@ -47,6 +47,8 @@ var _held_piece: Piece = null
 ## A tap that waits for the release, so that holding a piece can inspect it instead
 var _tap_on_release: bool = false
 var is_boss_fight: bool = false
+## Pieces can still be inspected, but not moved
+var is_replaying: bool = false
 
 ## Generates a new board unless given one to continue from
 func init_with_game_setup(game_setup: GameSetup, saved_board: Board = null) -> void:
@@ -138,7 +140,7 @@ func _input(event: InputEvent) -> void:
 func _on_pressed(screen_pos: Vector2) -> void:
 	if ai_vs_ai_mode or state != BoardNodeState.INITIALIZED or _pointer_down:
 		return
-	if input_state == InputState.INTRO or b.is_match_over():
+	if input_state == InputState.INTRO or (b.is_match_over() and not is_replaying):
 		return
 	var board_pos := tile_nodes.world_pos_to_board_pos(_screen_to_world(screen_pos))
 	if not tile_nodes.has_tile_node(board_pos):
@@ -151,9 +153,13 @@ func _on_pressed(screen_pos: Vector2) -> void:
 	if b.piece_map.has_piece(board_pos):
 		_held_piece = b.piece_map.get_piece(board_pos)
 		_hold_timer.start()
+		if is_replaying:
+			return
 		if not _tap_only_selects(board_pos):
 			_tap_on_release = true
 			return
+	if is_replaying:
+		return
 	var pressed_piece := _get_player_piece_at_world_pos(_screen_to_world(screen_pos))
 	_on_square_tapped(board_pos)
 	# Only a press that left its own piece selected can turn into a drag, never one that moved
@@ -178,13 +184,13 @@ func _tap_only_selects(board_pos: Vector2i) -> bool:
 		and selected_piece_node.piece().pos != board_pos and _can_premove_to(selected_piece_node, board_pos))
 
 func _on_hold_timer_timeout() -> void:
-	if not _pointer_down or not _held_piece or b.is_match_over():
+	if not _pointer_down or not _held_piece or (b.is_match_over() and not is_replaying):
 		return
 	var piece := _held_piece
 	_abort_drag(true)
 	_reset_pointer()
 	# Letting go of the pointer may have played a premove that ended the match
-	if b.is_match_over():
+	if b.is_match_over() and not is_replaying:
 		return
 	inspect_ui.open(piece.type, piece.team, piece.team.is_white())
 	_inspect_hint.hide()
@@ -361,6 +367,8 @@ func clear_premoves() -> void:
 		_select_piece_node(null)
 
 func end_player_turn() -> void:
+	if is_replaying:
+		return
 	if b.is_match_over():
 		_on_game_over(b.get_match_result())
 		return
@@ -442,6 +450,9 @@ func _play_boss_checkmate_animation(defeated_king_node: PieceNode) -> void:
 
 
 func _on_ai_thread_move_found(move: Move, _evaluation: float = 0.0) -> void:
+	# The player conceded while the AI was thinking
+	if is_replaying:
+		return
 	var from := move.from
 	var to := move.to
 	var from_node := piece_nodes.get_piece_node_by_pos(from)
@@ -788,6 +799,72 @@ func perform_move_action(move_action: MoveAction) -> void:
 	var emitted_info := move_action.info | (Move.CAPTURE if captured_piece_node != null else 0)
 	move_performed.emit(prev_team_to_move, Move.new(from, move_action.to, emitted_info, move_action.promo_info), b)
 
+#region replaying
+
+func init_with_replay(first_board: Board) -> void:
+	_reset_board_state()
+	b = first_board
+	_create_board_ui()
+	state = BoardNodeState.INITIALIZED
+
+## Stops the fight, if there is one, and moves the board out from under a panel on the right
+func start_replaying(panel_width: float, camera_duration: float = 0.0) -> void:
+	cancel_pointer()
+	promotion_ui.hide()
+	temp_move_action = null
+	input_state = InputState.NONE
+	_clear_premove()
+	_select_piece_node(null)
+	is_replaying = true
+	is_boss_fight = false
+	_fit_camera_to_board(panel_width, camera_duration)
+
+## Works in both directions, and for jumps of any length. The last move is null at the start.
+func show_position(board: Board, last_move: Move) -> void:
+	cancel_pointer()
+	b = board
+	tile_nodes.clear_premove_highlight()
+	if last_move:
+		tile_nodes.highlight_premove_squares([last_move.from, last_move.to])
+
+	var arriving: Array[Piece] = board.piece_map.get_all_pieces().duplicate()
+	var leaving: Array[PieceNode] = []
+	for node in piece_nodes.get_all_piece_nodes():
+		if node.is_queued_for_deletion():
+			continue
+		# Bosses fade out when checkmated
+		node.visual_pivot.modulate.a = 1.0
+		node.reset_visual_pivot()
+		var old := node.piece()
+		var same := arriving.find_custom(func(p: Piece): return p.pos == old.pos and p.type == old.type and p.team == old.team)
+		if same == -1:
+			leaving.append(node)
+		else:
+			node.set_piece(arriving.pop_at(same))
+
+	var changing: Array[Piece] = []
+	for piece in arriving:
+		var mover := leaving.find_custom(func(n: PieceNode): return n.piece().type == piece.type and n.piece().team == piece.team)
+		if mover == -1:
+			changing.append(piece)
+			continue
+		var node: PieceNode = leaving.pop_at(mover)
+		node.set_piece(piece)
+		node.move_to(node.calculate_target_position())
+	# What's left was captured or promoted, or is coming back from that
+	for piece in changing:
+		var node := piece_nodes.spawn_piece(piece)
+		var old := leaving.find_custom(func(n: PieceNode): return n.piece().team == piece.team)
+		if old != -1:
+			var old_node: PieceNode = leaving.pop_at(old)
+			node.position = old_node.position
+			piece_nodes.free_piece_node(old_node.id())
+			node.move_to(node.calculate_target_position())
+	for node in leaving:
+		piece_nodes.free_piece_node(node.id())
+
+#endregion
+
 func start_ai_vs_ai() -> void:
 	ai_vs_ai_mode = true
 	ai_thread1.process_board(b)
@@ -893,7 +970,7 @@ func _on_boss_piece_landed(piece_node: PieceNode, weight: float) -> void:
 		for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
 			tile_node.animate_flash(1.2, 0.4, tile_node.pos().distance_to(landed_on) * 0.06)
 
-func _fit_camera_to_board() -> void:
+func _fit_camera_to_board(panel_width: float = 0.0, duration: float = 0.0) -> void:
 	var cam := GameCamera.get_instance()
 	if cam == null:
 		return
@@ -910,13 +987,20 @@ func _fit_camera_to_board() -> void:
 		max_world = max_world.max(wp + Vector2(TILE_PX, TILE_PX))
 	var board_size := max_world - min_world
 	var board_center := (min_world + max_world) * 0.5
-	var viewport_size := get_viewport_rect().size
+	var viewport_size := get_viewport_rect().size - Vector2(panel_width, 0)
 	var zoom_fit := minf(
 		(viewport_size.x - side_padding * 2.0) / board_size.x,
 		(viewport_size.y - PADDING_PX * 2.0) / board_size.y
 	)
-	cam.zoom = Vector2(zoom_fit, zoom_fit)
-	cam.position = board_center
+	var zoom := Vector2(zoom_fit, zoom_fit)
+	var center := board_center + Vector2(panel_width / 2.0 / zoom_fit, 0)
+	if duration > 0.0:
+		var tw := cam.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(cam, "zoom", zoom, duration)
+		tw.tween_property(cam, "position", center, duration)
+	else:
+		cam.zoom = zoom
+		cam.position = center
 
 func _trigger_ai_move() -> void:
 	if b.team_to_move == Team.PLAYER:

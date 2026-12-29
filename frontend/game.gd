@@ -1,12 +1,11 @@
 class_name Game extends Node2D
 
 @onready var board: BoardNode = $BoardNode
-@onready var game_over_label: Label = $GameOverLayer/Modal/Rect/H/Label
-@onready var game_over_rect: Control = $GameOverLayer/Modal
 @onready var pause_menu: Control = $PauseLayer/Modal
 @onready var premoving_checkbox: CheckButton = $PauseLayer/Modal/Rect/H/PremovingCheckBox
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
+@onready var replay_panel: ReplayPanel = $ReplayPanel
 @onready var ui_layer: CanvasLayer = $UILayer
 @onready var hud: Control = $UILayer/HUD
 @onready var pause_button: TextureButton = $UILayer/HUD/PauseButton
@@ -21,25 +20,26 @@ var fight_number: int = 1
 var stats := RunStats.new()
 var _run_over: bool = false
 var _offered_rewards: Array[Reward] = []
-## True between a win or loss and whatever follows it, when conceding must not change the result
+var _record: GameRecord
+var _after_review: Callable
+## True between the end of a fight and whatever follows it, when conceding must not change the result
 var _result_pending: bool = false
 const GEAR_WHITE := preload("res://assets/ui/gear_white.png")
 const GEAR_BLACK := preload("res://assets/ui/gear_black.png")
 const BOSS_INTERVAL := 5
 const NUM_BOSSES := 3
 const REWARD_COUNT := 3
-const WIN_DELAY := 0.6
+const WIN_DELAY := 1.0
 const LOSS_DELAY := 1.2
 # Long enough to read the boss's last line
 const BOSS_DELAY := 2.8
 
 func _ready() -> void:
-	for menu: Control in [pause_menu, game_over_rect]:
-		menu.visibility_changed.connect(_update_hud)
+	pause_menu.visibility_changed.connect(_update_hud)
 
-# The menus don't cover the whole screen, so the HUD would stick out from behind them
+# The menu doesn't cover the whole screen, so the HUD would stick out from behind it
 func _update_hud() -> void:
-	hud.visible = not (pause_menu.visible or game_over_rect.visible)
+	hud.visible = not pause_menu.visible
 
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
@@ -54,7 +54,7 @@ func init_with_save(save: RunSave) -> void:
 	Team.player_is_white = save.player_is_white
 	_init_settings_ui()
 	if save.rewards.is_empty():
-		_start_fight(save.board)
+		_start_fight(save.board, save.record)
 	else:
 		_clear_board()
 		_offer_rewards(save.rewards)
@@ -65,7 +65,7 @@ func _init_settings_ui() -> void:
 	$PauseLayer/Modal/Rect/H/QuitButton.visible = not OS.has_feature("mobile")
 
 # Note: initial board's game_over signal is connected via the scene file
-func _start_fight(saved_board: Board = null) -> void:
+func _start_fight(saved_board: Board = null, saved_record: GameRecord = null) -> void:
 	_apply_boss_setup_if_needed()
 	if not saved_board:
 		_pick_side()
@@ -73,7 +73,8 @@ func _start_fight(saved_board: Board = null) -> void:
 	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
 	_bind_board()
 	board.init_with_game_setup(game_setup, saved_board)
-	_result_pending = board.b.get_match_result() in [Match.Result.WIN, Match.Result.LOSE]
+	_record = saved_record if saved_record else GameRecord.create(game_setup, fight_number, board.b)
+	_result_pending = board.b.is_match_over()
 	_setup_boss_controller_if_needed()
 	_show_first_turn()
 	_save_run(board.b)
@@ -87,6 +88,7 @@ func _save_run(current_board: Board, rewards: Array[Reward] = []) -> void:
 	save.stats = stats
 	save.player_is_white = Team.player_is_white
 	save.board = current_board
+	save.record = _record if current_board else null
 	save.rewards = rewards
 	save.write()
 
@@ -145,6 +147,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_board_node_game_over(game_result: Match.Result) -> void:
 	saved_game_result = game_result
+	_record.result = game_result
+	_result_pending = true
 	_track("fight_ended", {
 		"result": Match.Result.find_key(game_result).to_lower(),
 		"boss": Bosses.get_boss(game_setup.boss_index).name if game_setup.is_boss_fight else "",
@@ -155,34 +159,25 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 	})
 	match game_result:
 		Match.Result.WIN:
-			_result_pending = true
 			stats.fights_won += 1
 			# Boss fights move on once the checkmate animation is over
 			if not game_setup.is_boss_fight:
-				_after(WIN_DELAY, _advance_after_win)
-			return
+				_after(WIN_DELAY, _review_fight.bind(_advance_after_win))
 		Match.Result.LOSE:
-			_result_pending = true
 			var subtitle := "Checkmated on fight %d" % fight_number
 			if game_setup.is_boss_fight:
 				subtitle = "%s stopped you on fight %d" % [Bosses.get_boss(game_setup.boss_index).name, fight_number]
-			_after(BOSS_DELAY if game_setup.is_boss_fight else LOSS_DELAY, _end_run.bind("defeat", "Defeat", subtitle))
-			return
-		Match.Result.DRAW_STALEMATE:
-			game_over_label.text = "Stalemate!"
-		Match.Result.DRAW_INSUFFICIENT_MATERIAL:
-			game_over_label.text = "Draw! Insufficient material"
-		Match.Result.DRAW_THREEFOLD_REPETITION:
-			game_over_label.text = "Draw! Threefold repetition"
-
-	_show_game_over_ui()
+			_after(BOSS_DELAY if game_setup.is_boss_fight else LOSS_DELAY,
+				_review_fight.bind(_end_run.bind("defeat", "Defeat", subtitle)))
+		_:
+			_after(BOSS_DELAY if game_setup.is_boss_fight else WIN_DELAY, _review_fight.bind(_advance_after_draw))
 
 func _on_boss_defeated() -> void:
 	stats.bosses_defeated += 1
 	if game_setup.boss_index == NUM_BOSSES - 1:
-		_after(BOSS_DELAY, _end_run.bind("victory", "Victory!", "All three bosses have fallen."))
+		_after(BOSS_DELAY, _review_fight.bind(_end_run.bind("victory", "Victory!", "All three bosses have fallen.")))
 	else:
-		_after(BOSS_DELAY, _advance_after_win)
+		_after(BOSS_DELAY, _review_fight.bind(_advance_after_win))
 
 func _after(delay: float, action: Callable) -> void:
 	var tw := create_tween()
@@ -236,17 +231,20 @@ func _end_run(result: String, title: String, subtitle: String) -> void:
 	reward_select_ui.hide()
 	run_summary.open(stats, game_setup, title, subtitle)
 
-func _show_game_over_ui() -> void:
-	game_over_rect.modulate.a = 0.0
-	var tw := create_tween()
-	tw.tween_interval(0.05)
-	tw.tween_callback(game_over_rect.show)
-	tw.tween_callback(_cancel_board_pointer)
-	tw.tween_interval(0.4)
-	tw.tween_property(game_over_rect, "modulate:a", 1.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CIRC)
+## Lets the player look back at the fight, then save or share it, before moving on
+func _review_fight(next: Callable) -> void:
+	_after_review = next
+	ui_layer.hide()
+	pause_menu.hide()
+	boss_face_node.hide()
+	replay_panel.open_after_fight(board, _record)
 
-# Only shown after a draw
-func _on_continue_button_pressed() -> void:
+func _on_replay_panel_closed() -> void:
+	replay_panel.hide()
+	_after_review.call()
+
+func _advance_after_draw() -> void:
+	_result_pending = false
 	_clear_board()
 	# A drawn boss fight is replayed, so no boss can be skipped
 	if not game_setup.is_boss_fight:
@@ -261,7 +259,6 @@ func _clear_board() -> void:
 		piece_node.remove_from_group("piece_nodes")
 	for tile_node: TileNode in get_tree().get_nodes_in_group("tile_nodes"):
 		tile_node.remove_from_group("tile_nodes")
-	game_over_rect.hide()
 	pause_menu.hide()
 	boss_face_node.hide()
 	turn_indicator.hide()
@@ -274,7 +271,14 @@ func _on_concede_button_pressed() -> void:
 	pause_menu.hide()
 	if _result_pending:
 		return
-	_end_run("conceded", "Run over", "Conceded on fight %d" % fight_number)
+	var end_run := _end_run.bind("conceded", "Run over", "Conceded on fight %d" % fight_number)
+	if _record.moves.is_empty():
+		end_run.call()
+		return
+	_result_pending = true
+	_record.result = Match.Result.LOSE
+	_record.conceded = true
+	_review_fight(end_run)
 
 func _on_reward_select_ui_finished() -> void:
 	recreate_board()
@@ -293,6 +297,7 @@ func _bind_board() -> void:
 	board.move_performed.connect(
 		func(mover: Team, move: Move, after_board: Board):
 			stats.record_move(mover, move)
+			_record.moves.append(move)
 			turn_indicator.show_turn(after_board)
 			_save_run(after_board))
 
