@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/replay/replay_row.gd" id="1_script"]
+
+[node name="ReplayRow" type="Button"]
+custom_minimum_size = Vector2(0, 140)
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("1_script")
+
+[node name="H" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = 16.0
+offset_right = -40.0
+offset_bottom = -16.0
+mouse_filter = 2
+
+[node name="Left" type="VBoxContainer" parent="H"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="H/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+theme_override_font_sizes/font_size = 36
+
+[node name="Details" type="Label" parent="H/Left"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="Right" type="VBoxContainer" parent="H"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Owner" type="Label" parent="H/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+theme_override_colors/font_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+
+[node name="Date" type="Label" parent="H/Right"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.18039216, 0.08235294, 0.11372549, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 2
+

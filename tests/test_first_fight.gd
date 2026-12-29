@@ -114,7 +114,7 @@ func _test_classic_and_draw() -> void:
 		if classic:
 			_game._advance_after_win()
 		else:
-			_game._on_continue_button_pressed()
+			_game._advance_after_draw()
 		await _wait(0.1)
 		var label := "a classic win" if classic else "a draw"
 		_check(_asking(), "%s asks too" % label)

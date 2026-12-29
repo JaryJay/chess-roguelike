@@ -97,6 +97,9 @@ func _add_game() -> Game:
 func _on_privacy_button_pressed() -> void:
 	OS.shell_open(PRIVACY_POLICY_URL)
 
+func _on_replays_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://frontend/replay/replays_screen.tscn")
+
 func _on_exit_button_pressed() -> void:
 	get_tree().quit()
 

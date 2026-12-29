@@ -40,6 +40,7 @@ mono_crash.*.json
 /ios/MoltenVK.xcframework/ios-arm64
 /ios/checkrift-ios/Images.xcassets
 /ios/checkrift-ios.xcarchive
-/ios
+/ios/*
+!/ios/plugins/
 
 android/.build_version

@@ -237,6 +237,9 @@ func _finish_faction_swipe() -> void:
 	faction_idx = new_idx
 	_on_faction_changed()
 
+func _on_back_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://main.tscn")
+
 func _on_start_button_pressed() -> void:
 	game_setup.faction = Config.factions[faction_idx]
 	game_setup.piece_types.append_array(game_setup.faction.piece_types)

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://frontend/boss/boss_fight_controller.gd" id="6_bossctrl"]
 [ext_resource type="PackedScene" path="res://frontend/ui/run_summary.tscn" id="7_summary"]
 [ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="12_consent"]
+[ext_resource type="PackedScene" path="res://frontend/replay/replay_panel.tscn" id="11_replay"]
 [ext_resource type="PackedScene" path="res://frontend/ui/turn_indicator.tscn" id="8_turn"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="10_gear_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="9_gear"]
@@ -123,56 +124,6 @@ script = ExtResource("10_gear_script")
 visible = false
 layout_mode = 1
 
-[node name="GameOverLayer" type="CanvasLayer" parent="." unique_id=1184263621]
-
-[node name="Modal" type="Control" parent="GameOverLayer"]
-visible = false
-mouse_filter = 2
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Dim" type="ColorRect" parent="GameOverLayer/Modal"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.03, 0.035, 0.09, 0.72)
-
-[node name="Rect" type="PanelContainer" parent="GameOverLayer/Modal" unique_id=827843656]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"ModalPanel"
-
-[node name="H" type="VBoxContainer" parent="GameOverLayer/Modal/Rect" unique_id=20965666]
-custom_minimum_size = Vector2(700, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 40
-
-[node name="Label" type="Label" parent="GameOverLayer/Modal/Rect/H" unique_id=813790035]
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-text = "You win!"
-label_settings = SubResource("LabelSettings_pfcdr")
-horizontal_alignment = 1
-
-[node name="ContinueButton" type="Button" parent="GameOverLayer/Modal/Rect/H" unique_id=1047019418]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-size_flags_vertical = 4
-text = "Continue"
-
 [node name="PauseLayer" type="CanvasLayer" parent="." unique_id=1144448722]
 layer = 8
 
@@ -243,6 +194,8 @@ visible = false
 
 [node name="RunSummary" parent="." instance=ExtResource("7_summary")]
 
+[node name="ReplayPanel" parent="." instance=ExtResource("11_replay")]
+
 [node name="DataConsent" parent="." instance=ExtResource("12_consent")]
 
 [node name="BossFaceNode" parent="." unique_id=1900000010 instance=ExtResource("5_bossface")]
@@ -252,7 +205,6 @@ script = ExtResource("6_bossctrl")
 
 [connection signal="game_over" from="BoardNode" to="." method="_on_board_node_game_over"]
 [connection signal="pressed" from="UILayer/HUD/PauseButton" to="." method="_on_pause_button_pressed"]
-[connection signal="pressed" from="GameOverLayer/Modal/Rect/H/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="toggled" from="PauseLayer/Modal/Rect/H/PremovingCheckBox" to="." method="_on_premoving_checkbox_toggled"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ResumeButton" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ConcedeButton" to="." method="_on_concede_button_pressed"]
@@ -260,3 +212,4 @@ script = ExtResource("6_bossctrl")
 [connection signal="finished" from="RewardSelectUI" to="." method="_on_reward_select_ui_finished"]
 [connection signal="reward_applied" from="RewardSelectUI" to="." method="_on_reward_select_ui_reward_applied"]
 [connection signal="closed" from="RunSummary" to="." method="_on_run_summary_closed"]
+[connection signal="closed" from="ReplayPanel" to="." method="_on_replay_panel_closed"]
