@@ -55,13 +55,7 @@ func init_team_sprites() -> void:
 	assert(_initialized)
 	assert(_piece)
 
-	var white_texture_path := "res://frontend/pieces/textures/%s_white.tres" % Piece.TYPE_TO_STRING[_piece.type]
-	var black_texture_path := "res://frontend/pieces/textures/%s_black.tres" % Piece.TYPE_TO_STRING[_piece.type]
-	var white_texture: Texture2D = load(white_texture_path)
-	var black_texture: Texture2D = load(black_texture_path)
-	piece_sprite_2d.white_texture = white_texture
-	piece_sprite_2d.black_texture = black_texture
-
+	piece_sprite_2d.texture = PieceIcon.texture_for(_piece.type)
 	piece_sprite_2d.color = PieceSprite2D.PieceColor.WHITE if piece().team.is_white() else PieceSprite2D.PieceColor.BLACK
 
 #region movement

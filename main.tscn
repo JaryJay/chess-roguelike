@@ -1,13 +1,14 @@
 [gd_scene format=3 uid="uid://c5f1dsko5aivp"]
 
 [ext_resource type="Script" uid="uid://bltechx2mha0j" path="res://main.gd" id="1_fdhfs"]
-[ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight_black.tres" id="2_h2yge"]
-[ext_resource type="Texture2D" uid="uid://c3lglntwkebc8" path="res://frontend/pieces/textures/king_white.tres" id="3_1bvp3"]
+[ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight.tres" id="2_h2yge"]
+[ext_resource type="Texture2D" uid="uid://mg8d3jvu6pgq" path="res://frontend/pieces/textures/king.tres" id="3_1bvp3"]
 [ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="4_gear"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="6_gear_script"]
 [ext_resource type="PackedScene" path="res://frontend/settings/settings_menu.tscn" id="5_settings"]
 [ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="7_consent"]
 [ext_resource type="Texture2D" uid="uid://bl0xqb50vkq8q" path="res://assets/ui/panel-030.png" id="4_panel"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [sub_resource type="Animation" id="Animation_h2yge"]
 length = 0.001
@@ -357,14 +358,15 @@ text = "Back"
 [node name="PawnSprite" type="Sprite2D" parent="BG" unique_id=264545172]
 position = Vector2(1086, 530.00006)
 texture_filter = 4
-scale = Vector2(1.953125, 1.953125)
+scale = Vector2(1.7578125, 1.7578125)
 texture = ExtResource("2_h2yge")
 region_rect = Rect2(48, 40, 13, 16)
 
 [node name="KingSprite" type="Sprite2D" parent="BG" unique_id=1400261431]
+material = ExtResource("white_piece")
 position = Vector2(1554, 477)
 texture_filter = 4
-scale = Vector2(2.34375, 2.34375)
+scale = Vector2(2.109375, 2.109375)
 texture = ExtResource("3_1bvp3")
 region_rect = Rect2(92, 80, 13, 24)
 

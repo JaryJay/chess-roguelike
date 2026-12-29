@@ -20,11 +20,11 @@ var _base_square_color: Color
 var _is_drag_hovered: bool = false
 var _is_premove_highlighted: bool = false
 var is_selected: bool = false
-#var show_dot: bool = false
 
 @onready var square: Sprite2D = $Square
 
-@onready var dot: Sprite2D = $Dot
+@onready var _move_marker: Sprite2D = $MoveMarker
+@onready var _capture_marker: CaptureMarker = $CaptureMarker
 
 func init(new_pos: Vector2i) -> void:
 	_pos = new_pos
@@ -64,8 +64,13 @@ func pos() -> Vector2i:
 func set_selected(new_selected: bool) -> void:
 	is_selected = new_selected
 
-func set_show_dot(new_val: bool) -> void:
-	dot.visible = new_val
+func show_marker(is_capture: bool) -> void:
+	_move_marker.visible = not is_capture
+	_capture_marker.visible = is_capture
+
+func hide_marker() -> void:
+	_move_marker.hide()
+	_capture_marker.hide()
 
 func set_show_premove(new_val: bool) -> void:
 	_is_premove_highlighted = new_val

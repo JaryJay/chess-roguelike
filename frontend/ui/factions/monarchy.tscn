@@ -1,28 +1,29 @@
 [gd_scene format=3 uid="uid://022xgnb2eaff"]
 
-[ext_resource type="Texture2D" uid="uid://beevllaubek5f" path="res://frontend/pieces/textures/queen_white.tres" id="1_jqifa"]
+[ext_resource type="Texture2D" uid="uid://ckxww8l6snl2r" path="res://frontend/pieces/textures/queen.tres" id="1_jqifa"]
 [ext_resource type="Script" uid="uid://fw7gwivhmbco" path="res://frontend/pieces/piece_sprite_2d.gd" id="2_iaho2"]
-[ext_resource type="Texture2D" uid="uid://c3lglntwkebc8" path="res://frontend/pieces/textures/king_white.tres" id="4_jqifa"]
+[ext_resource type="Texture2D" uid="uid://mg8d3jvu6pgq" path="res://frontend/pieces/textures/king.tres" id="4_jqifa"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [node name="Monarchy" type="Node2D" unique_id=1960751716]
 
 [node name="Queen" type="Sprite2D" parent="." unique_id=1106870532]
+material = ExtResource("white_piece")
 self_modulate = Color(0.589096, 0.589096, 0.589096, 1)
 position = Vector2(88, -208)
 texture_filter = 4
-scale = Vector2(1.171875, 1.171875)
+scale = Vector2(1.0546875, 1.0546875)
 texture = ExtResource("1_jqifa")
 region_rect = Rect2(48, 83, 13, 21)
 script = ExtResource("2_iaho2")
-white_texture = ExtResource("1_jqifa")
 metadata/_custom_type_script = "uid://fw7gwivhmbco"
 
 [node name="King" type="Sprite2D" parent="." unique_id=2132324098]
+material = ExtResource("white_piece")
 position = Vector2(-72, -192)
 texture_filter = 4
-scale = Vector2(1.171875, 1.171875)
+scale = Vector2(1.0546875, 1.0546875)
 texture = ExtResource("4_jqifa")
 region_rect = Rect2(78, 81, 13, 23)
 script = ExtResource("2_iaho2")
-white_texture = ExtResource("4_jqifa")
 metadata/_custom_type_script = "uid://fw7gwivhmbco"

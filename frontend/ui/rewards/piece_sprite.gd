@@ -12,6 +12,7 @@ static func create(_piece_type: Piece.Type, pixel_scale: float, _row_height: flo
 	piece.row_height = _row_height
 	var sprite := Sprite2D.new()
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.material = PieceSprite2D.WHITE_MATERIAL
 	var texture := PieceIcon.texture_for(_piece_type)
 	var region_size := texture.get_size()
 	if texture is AtlasTexture:

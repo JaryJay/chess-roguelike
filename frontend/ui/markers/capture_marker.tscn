@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/ui/markers/capture_marker.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://frontend/ui/markers/capture_corner.tres" id="2_corner"]
+
+[sub_resource type="Animation" id="Animation_pulse"]
+resource_name = "pulse"
+length = 1.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Corners:scale")
+tracks/0/interp = 2
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(0.95, 0.95)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_pulse"]
+_data = {
+&"pulse": SubResource("Animation_pulse")
+}
+
+[node name="CaptureMarker" type="Node2D"]
+texture_filter = 4
+script = ExtResource("1_script")
+
+[node name="Corners" type="Node2D" parent="."]
+
+[node name="Corner1" type="Sprite2D" parent="Corners"]
+position = Vector2(-90, -90)
+rotation = 0.000000
+texture = ExtResource("2_corner")
+
+[node name="Corner2" type="Sprite2D" parent="Corners"]
+position = Vector2(90, -90)
+rotation = 1.570796
+texture = ExtResource("2_corner")
+
+[node name="Corner3" type="Sprite2D" parent="Corners"]
+position = Vector2(90, 90)
+rotation = 3.141593
+texture = ExtResource("2_corner")
+
+[node name="Corner4" type="Sprite2D" parent="Corners"]
+position = Vector2(-90, 90)
+rotation = 4.712389
+texture = ExtResource("2_corner")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_pulse")
+}

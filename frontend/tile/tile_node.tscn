@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://3a7o2ixjone3"]
 
 [ext_resource type="Script" uid="uid://6ntr6a0ov4gp" path="res://frontend/tile/tile_node.gd" id="1_s47jb"]
-[ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="2_qlk8e"]
+[ext_resource type="Texture2D" path="res://frontend/ui/markers/move.tres" id="2_move"]
+[ext_resource type="PackedScene" path="res://frontend/ui/markers/capture_marker.tscn" id="4_capture"]
 [ext_resource type="Texture2D" uid="uid://dgty26jbun1ji" path="res://assets/tile_sprite_sheet.png" id="3_tiles"]
 
 [sub_resource type="AtlasTexture" id="light_plain"]
@@ -186,14 +187,17 @@ texture_filter = 4
 scale = Vector2(0.1142857, 0.1142857)
 texture = SubResource("light_plain")
 
-[node name="Dot" type="Sprite2D" parent="." unique_id=1813078515]
+[node name="MoveMarker" type="Sprite2D" parent="." unique_id=1813078515]
 visible = false
 z_index = 2
 texture_filter = 4
-scale = Vector2(0.0390625, 0.0390625)
-texture = ExtResource("2_qlk8e")
-region_enabled = true
-region_rect = Rect2(547, 110, 171, 194)
+scale = Vector2(0.065, 0.065)
+texture = ExtResource("2_move")
+
+[node name="CaptureMarker" parent="." instance=ExtResource("4_capture")]
+visible = false
+z_index = 2
+scale = Vector2(0.065, 0.065)
 
 [node name="Label" type="Label" parent="." unique_id=1086754764]
 visible = false

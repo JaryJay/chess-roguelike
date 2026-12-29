@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://crgdww3iiftcu"]
 
-[ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight_black.tres" id="1_83pc3"]
+[ext_resource type="Texture2D" uid="uid://bc2cteqvfplr3" path="res://frontend/pieces/textures/knight.tres" id="1_83pc3"]
 
 [node name="standard" type="Button" unique_id=843649182]
 texture_filter = 4

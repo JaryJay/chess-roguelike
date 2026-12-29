@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://frontend/ui/inspect_ui.tscn" id="3_inspect"]
 [ext_resource type="PackedScene" path="res://frontend/ui/rewards/reward_card.tscn" id="4_card"]
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="5_sheet"]
+[ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [node name="RewardSelectUI" type="CanvasLayer"]
 script = ExtResource("1_ui")
@@ -101,60 +102,67 @@ position = Vector2(960, 962)
 script = ExtResource("2_army")
 
 [node name="Queen" type="Sprite2D" parent="Root/ArmyBar"]
+material = ExtResource("white_piece")
 position = Vector2(-216, 0)
 texture_filter = 4
-scale = Vector2(0.2734375, 0.2734375)
+scale = Vector2(0.24609375, 0.24609375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(856, 882, 275, 303)
+region_rect = Rect2(354, 103, 311, 341)
 
 [node name="Rook" type="Sprite2D" parent="Root/ArmyBar"]
+material = ExtResource("white_piece")
 position = Vector2(-144, 3.55)
 texture_filter = 4
-scale = Vector2(0.2734375, 0.2734375)
+scale = Vector2(0.24609375, 0.24609375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(1419, 161, 211, 277)
+region_rect = Rect2(51, 580, 237, 324)
 
 [node name="Bishop" type="Sprite2D" parent="Root/ArmyBar"]
+material = ExtResource("white_piece")
 position = Vector2(-72, 3.14)
 texture_filter = 4
-scale = Vector2(0.2734375, 0.2734375)
+scale = Vector2(0.24609375, 0.24609375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(1497, 528, 179, 280)
+region_rect = Rect2(1087, 83, 206, 361)
 
 [node name="Knight" type="Sprite2D" parent="Root/ArmyBar"]
+material = ExtResource("white_piece")
 position = Vector2(0, 1.91)
 texture_filter = 4
-scale = Vector2(0.2734375, 0.2734375)
+scale = Vector2(0.24609375, 0.24609375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(867, 527, 212, 289)
+region_rect = Rect2(1410, 122, 240, 322)
 
 [node name="Pawn" type="Sprite2D" parent="Root/ArmyBar"]
+material = ExtResource("white_piece")
 position = Vector2(72, 7.25)
 texture_filter = 4
-scale = Vector2(0.2734375, 0.2734375)
+scale = Vector2(0.24609375, 0.24609375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(906, 187, 167, 250)
+region_rect = Rect2(415, 624, 189, 280)
 
 [node name="Pawn2" type="Sprite2D" parent="Root/ArmyBar"]
+material = ExtResource("white_piece")
 position = Vector2(144, 7.25)
 texture_filter = 4
-scale = Vector2(0.2734375, 0.2734375)
+scale = Vector2(0.24609375, 0.24609375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(906, 187, 167, 250)
+region_rect = Rect2(415, 624, 189, 280)
 
 [node name="Berolina" type="Sprite2D" parent="Root/ArmyBar"]
+material = ExtResource("white_piece")
 position = Vector2(216, 6.29)
 texture_filter = 4
-scale = Vector2(0.2734375, 0.2734375)
+scale = Vector2(0.24609375, 0.24609375)
 texture = ExtResource("5_sheet")
 region_enabled = true
-region_rect = Rect2(911, 1313, 153, 257)
+region_rect = Rect2(766, 610, 167, 294)
 
 [node name="InspectUI" parent="." instance=ExtResource("3_inspect")]
 visible = false
