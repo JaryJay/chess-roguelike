@@ -39,9 +39,10 @@ godot --path . res://tests/test_inspect.tscn -- --quit-after-tests
 godot --path . res://tests/test_board_feedback.tscn -- --quit-after-tests
 godot --path . res://tests/test_moving.tscn -- --quit-after-tests
 godot --path . res://tests/test_first_fight.tscn -- --quit-after-tests
+godot --path . res://tests/test_run_menus.tscn -- --quit-after-tests
 ```
 
-`test_inspect`, `test_board_feedback`, `test_moving` and `test_first_fight` simulate touches, so they need a real window and don't work with `--headless`.
+`test_inspect`, `test_board_feedback`, `test_moving`, `test_first_fight` and `test_run_menus` simulate touches, so they need a real window and don't work with `--headless`.
 
 ## Project layout
 

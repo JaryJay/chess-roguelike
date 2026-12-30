@@ -114,7 +114,13 @@ func _test_fight() -> void:
 	game.pause_menu.show()
 	await _check_screen("pause", game.pause_menu)
 	game.pause_menu.hide()
-	game._on_concede_button_pressed()
+	game.concede_modal.show()
+	await _check_screen("concede", game.concede_modal)
+	game.concede_modal.hide()
+	game._show_fight_banner()
+	await _check_screen("banner", game.fight_banner)
+	game.fight_banner.hide()
+	game._on_confirm_concede_button_pressed()
 	await _wait(1.0)
 	game.replay_panel._show_notice("Find it under Replays in the main menu.")
 	await _check_replay_panel("review", game.replay_panel)
@@ -187,7 +193,7 @@ func _test_rewards() -> void:
 
 func _test_summary() -> void:
 	var game := await _open_game(15, BIG_ARMY)
-	game._end_run("defeat", "Defeat", "The Hollow King stopped you on fight 15")
+	game._end_run("defeat", "Defeat", "The Hollow King stopped you on fight 3-5")
 	await _wait(0.7)
 	await _check_screen("summary", game.run_summary)
 	await _close_game(game)
