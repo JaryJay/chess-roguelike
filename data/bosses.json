@@ -4,7 +4,7 @@
 		"name": "The Warden",
 		"avatar": "res://frontend/boss/warden_avatar.tscn",
 		"is_white": false,
-		"eval_randomness_override": 0.1,
+		"eval_randomness_multiplier": 0.6,
 		"enemy_credits_multiplier": 1.2,
 		"dialogue": {
 			"game_start": [
@@ -63,8 +63,8 @@
 		"name": "The Moon Witch",
 		"avatar": "res://frontend/boss/moon_witch_avatar.tscn",
 		"is_white": false,
-		"eval_randomness_override": 0.05,
-		"enemy_credits_multiplier": 1.3,
+		"eval_randomness_multiplier": 0.4,
+		"enemy_credits_multiplier": 1.2,
 		"dialogue": {
 			"game_start": [
 				"The moon told me you'd come. It also told me how you lose.",
@@ -122,8 +122,8 @@
 		"name": "The Hollow King",
 		"avatar": "res://frontend/boss/hollow_king_avatar.tscn",
 		"is_white": true,
-		"eval_randomness_override": 0.0,
-		"enemy_credits_multiplier": 1.4,
+		"eval_randomness_multiplier": 0.2,
+		"enemy_credits_multiplier": 1.2,
 		"dialogue": {
 			"game_start": [
 				"Kneel. You stand before the last king who matters.",

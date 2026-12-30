@@ -3,6 +3,7 @@ class_name Rewards
 ## - "swap": lose "remove_types", gain "add_types"
 ## - "gamble": a list of "possibilities", each with "remove_types",
 ##   "add_types" and a "weight"; one is picked at random
+## Either can have "useless_with", the ID of a relic that stops it from being offered
 
 const PATH_TO_REWARDS := "res://rewards.json"
 const COUCH_BERSERKER_CHANCE := 0.5
@@ -26,12 +27,14 @@ static func load_rewards() -> void:
 	for data: Dictionary in json.data:
 		var reward := _parse_reward(data)
 		if reward != null:
+			if data.has("useless_with"):
+				reward.useless_with = RuleSet.Relics[data["useless_with"].to_upper()]
 			rewards.append(reward)
 
 static func pick(game_setup: GameSetup, count: int) -> Array[Reward]:
 	var applicable: Array[Reward] = []
 	for reward in rewards:
-		if reward.is_applicable(game_setup):
+		if reward.is_applicable(game_setup) and not game_setup.relics & reward.useless_with:
 			applicable.append(reward)
 	applicable.shuffle()
 	# No faction starts with a berserker, so the couch would often do nothing without some help

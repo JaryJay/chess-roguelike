@@ -1,7 +1,8 @@
 extends Node
 
 ## Sends anonymous gameplay data to server/, only if the player agreed to share it.
-## Events wait on disk, so playing offline doesn't lose them.
+## Events wait on disk, so playing offline doesn't lose them. That's also where they stay until the
+## player has been asked, which happens after their first fight.
 
 ## Nothing is collected, and players aren't asked, while this is empty
 const URL := "https://checkrift-telemetry.jaryjay.workers.dev/events"
@@ -33,7 +34,9 @@ func is_available() -> bool:
 
 func set_sharing(enabled: bool) -> void:
 	Settings.save_share_data(enabled)
-	if not enabled:
+	if enabled:
+		flush()
+	else:
 		_http.cancel_request()
 		_sending = 0
 		_queue.clear()
@@ -41,7 +44,7 @@ func set_sharing(enabled: bool) -> void:
 
 func track(event_name: String, stats: RunStats, data: Dictionary) -> void:
 	var seq := stats.next_event_seq()
-	if not is_available() or not Settings.share_data:
+	if not is_available() or (Settings.asked_to_share_data and not Settings.share_data):
 		return
 	_queue.append({
 		"run_id": stats.run_id,

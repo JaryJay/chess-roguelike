@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://x8udnlohocwg" path="res://frontend/ui/factions/military.tscn" id="5_vjqtv"]
 [ext_resource type="PackedScene" uid="uid://cl65ob1w6brjk" path="res://frontend/ui/factions/the_squad.tscn" id="6_0lynk"]
 [ext_resource type="Texture2D" path="res://frontend/ui/menu_background.tres" id="menu_background"]
+[ext_resource type="PackedScene" path="res://frontend/ui/inspect_ui.tscn" id="inspect_ui"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_0lynk"]
 font_size = 56
@@ -160,6 +161,12 @@ layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Starting Army"
 
+[node name="InspectHint" type="Label" parent="UILayer/Control/Divs/Main/H"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Tap any piece to see how it moves"
+
 [node name="MarginContainer" type="MarginContainer" parent="UILayer/Control/Divs/Main/H" unique_id=1707886241]
 layout_mode = 2
 size_flags_vertical = 3
@@ -198,6 +205,8 @@ offset_right = 224.0
 offset_bottom = 124.0
 text = "Back"
 
+[node name="InspectUI" parent="." instance=ExtResource("inspect_ui")]
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=828659913]
 position = Vector2(960, 540)
 
@@ -217,5 +226,6 @@ position = Vector2(1300, 0)
 position = Vector2(1950, 0)
 
 [connection signal="gui_input" from="UILayer/Control/FactionSwipeArea" to="." method="_on_faction_swipe_area_gui_input"]
+[connection signal="piece_pressed" from="UILayer/Control/Divs/Main/H/MarginContainer/PiecesPreview" to="." method="_on_pieces_preview_piece_pressed"]
 [connection signal="pressed" from="UILayer/Control/BackButton" to="." method="_on_back_button_pressed"]
 [connection signal="pressed" from="UILayer/Control/StartButton" to="." method="_on_start_button_pressed"]

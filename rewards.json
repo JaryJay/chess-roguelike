@@ -30,59 +30,29 @@
 		]
 	},
 	{
-		"type": "gamble",
+		"type": "swap",
 		"display_name": "Knight's retirement plan",
-		"description": "Lose 1 knight to gain 2 to 3 pawns.",
-		"possibilities": [
-			{
-				"remove_types": [
-					"knight"
-				],
-				"add_types": [
-					"pawn",
-					"pawn"
-				],
-				"weight": 1
-			},
-			{
-				"remove_types": [
-					"knight"
-				],
-				"add_types": [
-					"pawn",
-					"pawn",
-					"pawn"
-				],
-				"weight": 1
-			}
+		"description": "Lose 1 knight to gain 3 pawns.",
+		"remove_types": [
+			"knight"
+		],
+		"add_types": [
+			"pawn",
+			"pawn",
+			"pawn"
 		]
 	},
 	{
-		"type": "gamble",
+		"type": "swap",
 		"display_name": "Bishop's retirement plan",
-		"description": "Lose 1 bishop to gain 2 to 3 pawns.",
-		"possibilities": [
-			{
-				"remove_types": [
-					"bishop"
-				],
-				"add_types": [
-					"pawn",
-					"pawn"
-				],
-				"weight": 1
-			},
-			{
-				"remove_types": [
-					"bishop"
-				],
-				"add_types": [
-					"pawn",
-					"pawn",
-					"pawn"
-				],
-				"weight": 1
-			}
+		"description": "Lose 1 bishop to gain 3 pawns.",
+		"remove_types": [
+			"bishop"
+		],
+		"add_types": [
+			"pawn",
+			"pawn",
+			"pawn"
 		]
 	},
 	{
@@ -185,19 +155,6 @@
 		]
 	},
 	{
-		"type": "swap",
-		"display_name": "Cavalry",
-		"description": "Lose 2 pawns to gain 2 knights.",
-		"remove_types": [
-			"pawn",
-			"pawn"
-		],
-		"add_types": [
-			"knight",
-			"knight"
-		]
-	},
-	{
 		"type": "gamble",
 		"display_name": "Blind swap",
 		"description": "Gamble: Lose 2 pawns to gain either 1 bishop or 1 rook.",
@@ -270,7 +227,7 @@
 	{
 		"type": "gamble",
 		"display_name": "Unleash the beast",
-		"description": "Gamble: Lose 1 knight to gain either 1 berserker or nothing.",
+		"description": "Gamble: Lose 1 knight to gain either 1 berserker or 2 pawns.",
 		"possibilities": [
 			{
 				"remove_types": [
@@ -285,9 +242,62 @@
 				"remove_types": [
 					"knight"
 				],
-				"add_types": [],
+				"add_types": [
+					"pawn",
+					"pawn"
+				],
 				"weight": 1
 			}
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Back in line",
+		"description": "Lose 1 berolina to gain 2 pawns.",
+		"remove_types": [
+			"berolina"
+		],
+		"add_types": [
+			"pawn",
+			"pawn"
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Diagonal thinking",
+		"description": "Lose 2 berolinas to gain 1 bishop and 1 pawn.",
+		"remove_types": [
+			"berolina",
+			"berolina"
+		],
+		"add_types": [
+			"bishop",
+			"pawn"
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Anger management",
+		"description": "Lose 1 berserker to gain 1 rook and 1 bishop.",
+		"remove_types": [
+			"berserker"
+		],
+		"add_types": [
+			"rook",
+			"bishop"
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Let me go back!",
+		"description": "Lose 1 berserker and 1 pawn to gain 1 queen.",
+		"useless_with": "therapy_couch",
+		"remove_types": [
+			"berserker",
+			"pawn"
+		],
+		"add_types": [
+			"queen"
 		]
 	}
 ]

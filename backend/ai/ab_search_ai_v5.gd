@@ -45,6 +45,8 @@ func get_move(board: Board) -> Move:
 	return best_move
 
 func _is_out_of_budget() -> bool:
+	if cancelled:
+		return true
 	# Always finish the first pass, so that every considered move gets a score
 	if _is_first_pass:
 		return false

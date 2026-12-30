@@ -1,5 +1,7 @@
 class_name GameSetup
 
+const BOSS_INTERVAL := 5
+
 # Starting conditions
 
 var classic_mode: bool = false
@@ -16,7 +18,9 @@ var relics: int = 0
 var is_boss_fight: bool = false
 var boss_index: int = -1
 
-# func create_starter_faction_pieces() -> void:
+## Such as "2-3" for the third fight on the way to the second boss
+static func fight_name(fight_number: int) -> String:
+	return "%d-%d" % [(fight_number - 1) / BOSS_INTERVAL + 1, (fight_number - 1) % BOSS_INTERVAL + 1]
 
 func _to_string() -> String:
 	var piece_types_str: String = ""

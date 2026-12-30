@@ -48,6 +48,8 @@ enum Type {
 ## The types a promoting piece can turn into
 const PROMOTION_TYPES: Array[Type] = [Type.QUEEN, Type.ROOK, Type.BISHOP, Type.KNIGHT]
 
+const NORMAL_CHESS_TYPES: Array[Type] = [Type.KING, Type.QUEEN, Type.ROOK, Type.BISHOP, Type.KNIGHT, Type.PAWN]
+
 const MOVED: int = 1
 
 var type: Type

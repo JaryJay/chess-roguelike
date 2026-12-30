@@ -5,15 +5,21 @@ const SETTINGS_PATH := "user://settings.cfg"
 static var premoving_enabled: bool = true
 ## Whether the player has found hold-to-inspect, so its hint can stop showing
 static var has_inspected: bool = false
+## Names of the pieces that aren't in normal chess and that the player has looked up
+static var inspected_pieces: Array = []
 static var share_data: bool = false
-static var asked_to_share_data: bool = false
+## True until the settings are loaded, so that tests don't record anything
+static var asked_to_share_data: bool = true
 
 static func load_user_settings() -> void:
+	asked_to_share_data = false
+	share_data = false
 	var config := ConfigFile.new()
 	if config.load(SETTINGS_PATH) != OK:
 		return
 	premoving_enabled = config.get_value("settings", "premoving_enabled", true)
 	has_inspected = config.get_value("hints", "has_inspected", false)
+	inspected_pieces = config.get_value("hints", "inspected_pieces", [])
 	share_data = config.get_value("settings", "share_data", false)
 	asked_to_share_data = config.has_section_key("settings", "share_data")
 
@@ -24,6 +30,12 @@ static func save_premoving_enabled(enabled: bool) -> void:
 static func save_has_inspected() -> void:
 	has_inspected = true
 	_save_value("hints", "has_inspected", true)
+
+static func save_inspected_piece(piece_name: String) -> void:
+	if inspected_pieces.has(piece_name):
+		return
+	inspected_pieces.append(piece_name)
+	_save_value("hints", "inspected_pieces", inspected_pieces)
 
 ## Go through Telemetry.set_sharing() instead, which also discards unsent data
 static func save_share_data(enabled: bool) -> void:

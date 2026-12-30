@@ -25,6 +25,7 @@ func _ready() -> void:
 	Telemetry.queue_path = "user://test_relics_telemetry.json"
 	Telemetry._queue.clear()
 	Settings.share_data = true
+	Settings.asked_to_share_data = true
 
 	test_library()
 	test_crozier()
@@ -36,6 +37,7 @@ func _ready() -> void:
 	test_wreath()
 	test_pick()
 	test_couch_rewards()
+	test_useless_rewards()
 	test_patterns()
 	test_random_games()
 	test_saved_offers()
@@ -255,6 +257,12 @@ func test_couch_rewards() -> void:
 				count += 1
 		counts.append(count)
 	_check(counts[1] > counts[0] * 1.3, "couch: berserkers are offered more often", str(counts))
+
+func test_useless_rewards() -> void:
+	var army: Array[Piece.Type] = [Piece.Type.BERSERKER, Piece.Type.PAWN]
+	var is_offered := func(relics: int) -> bool:
+		return Rewards.pick(_setup(army, -1, relics), 100).any(func(r: Reward): return r.display_name == "Let me go back!")
+	_check(is_offered.call(0) and not is_offered.call(R.THERAPY_COUCH), "couch: never offers a berserker for a queen")
 
 func _check_quietly(cond: bool, label: String) -> void:
 	if not cond:

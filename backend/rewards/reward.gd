@@ -9,6 +9,8 @@ enum Kind {
 
 var display_name: String
 var description: String
+## RuleSet.Relics flags that make this reward pointless
+var useless_with: int = 0
 
 func _init(_display_name: String, _description: String) -> void:
 	display_name = _display_name

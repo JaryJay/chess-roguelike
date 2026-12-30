@@ -22,6 +22,13 @@ func set_relics(flags: int) -> void:
 		button.pressed.connect(relic_pressed.emit.bind(relic))
 		_buttons[relic.flag] = button
 
+## From the bottom of the screen
+func space_taken() -> float:
+	if _buttons.is_empty():
+		return 0.0
+	var button_height: float = _buttons.values()[0].custom_minimum_size.y
+	return -offset_bottom + _buttons.size() * (button_height + get_theme_constant("separation"))
+
 func set_used(flag: RuleSet.Relics, used: bool) -> void:
 	if _buttons.has(flag):
 		_buttons[flag].set_used(used)
