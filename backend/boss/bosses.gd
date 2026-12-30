@@ -8,7 +8,8 @@ class BossData:
 	var avatar: String
 	## Matches the avatar's colours
 	var is_white: bool
-	var eval_randomness_override: float
+	## Applied to the difficulty's own randomness, so lower plays better
+	var eval_randomness_multiplier: float
 	var enemy_credits_multiplier: float
 	var dialogue: Dictionary
 
@@ -34,7 +35,7 @@ static func load_bosses() -> void:
 		bd.name = entry["name"]
 		bd.avatar = entry.get("avatar", "res://frontend/boss/warden_avatar.tscn")
 		bd.is_white = entry["is_white"]
-		bd.eval_randomness_override = entry["eval_randomness_override"]
+		bd.eval_randomness_multiplier = entry["eval_randomness_multiplier"]
 		bd.enemy_credits_multiplier = entry["enemy_credits_multiplier"]
 		bd.dialogue = entry["dialogue"]
 		_bosses.append(bd)
