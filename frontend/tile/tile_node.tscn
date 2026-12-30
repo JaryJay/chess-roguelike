@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://6ntr6a0ov4gp" path="res://frontend/tile/tile_node.gd" id="1_s47jb"]
 [ext_resource type="Texture2D" path="res://frontend/ui/markers/move.tres" id="2_move"]
 [ext_resource type="PackedScene" path="res://frontend/ui/markers/capture_marker.tscn" id="4_capture"]
+[ext_resource type="Texture2D" path="res://frontend/ui/markers/star.tres" id="5_star"]
 [ext_resource type="Texture2D" uid="uid://dgty26jbun1ji" path="res://assets/tile_sprite_sheet.png" id="3_tiles"]
 
 [sub_resource type="AtlasTexture" id="light_plain"]
@@ -198,6 +199,21 @@ texture = ExtResource("2_move")
 visible = false
 z_index = 2
 scale = Vector2(0.065, 0.065)
+
+[node name="SpecialMarker" type="Sprite2D" parent="."]
+visible = false
+z_index = 2
+texture_filter = 4
+scale = Vector2(0.065, 0.065)
+texture = ExtResource("5_star")
+
+[node name="SpecialTargetMarker" type="Sprite2D" parent="."]
+visible = false
+z_index = 2
+texture_filter = 4
+position = Vector2(5, -5)
+scale = Vector2(0.045, 0.045)
+texture = ExtResource("5_star")
 
 [node name="Label" type="Label" parent="." unique_id=1086754764]
 visible = false

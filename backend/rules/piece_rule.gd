@@ -12,6 +12,8 @@ var is_king: bool
 var is_pawn: bool
 ## Pieces with the "promotes" tag promote when they reach the far edge
 var can_promote: bool
+## Pieces with the "puppeteer" tag can move a neighboring enemy instead of themselves
+var is_puppeteer: bool
 ## Whether the piece needs its MOVED flag tracked (for castling or first-move bonuses)
 var tracks_moved: bool
 
@@ -30,6 +32,7 @@ func _init(_tags: Array[String], relative_moves: Array[PieceMoveAbility], _credi
 	is_king = tags.has("king")
 	is_pawn = tags.has("pawn")
 	can_promote = tags.has("promotes")
+	is_puppeteer = tags.has("puppeteer")
 	tracks_moved = _compute_tracks_moved()
 
 func get_moves(team: Team) -> Array[PieceMoveAbility]:

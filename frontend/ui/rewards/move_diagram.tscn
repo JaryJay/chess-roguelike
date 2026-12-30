@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://frontend/ui/markers/move_or_capture.tres" id="2_marker"]
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="3_sheet"]
 [ext_resource type="Texture2D" path="res://frontend/ui/markers/arrow.tres" id="4_arrow"]
+[ext_resource type="Texture2D" path="res://frontend/ui/markers/star.tres" id="5_star"]
 [ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_knight"]
@@ -500,6 +501,38 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_marker")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Puppet" type="TextureRect" parent="Grid/Square_4_2"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star" type="TextureRect" parent="Grid/Square_4_2/Puppet"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 17.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("5_star")
 expand_mode = 1
 stretch_mode = 5
 

@@ -12,6 +12,7 @@ const PIECE_TYPES := [
 	Piece.Type.PAWN,
 	Piece.Type.BEROLINA,
 	Piece.Type.BERSERKER,
+	Piece.Type.JESTER,
 ]
 
 ## `tiles` must be sorted from the top row to the bottom one

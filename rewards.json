@@ -289,5 +289,28 @@
 				"weight": 1
 			}
 		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Pulling strings",
+		"description": "Lose 1 knight to gain 1 jester.",
+		"remove_types": [
+			"knight"
+		],
+		"add_types": [
+			"jester"
+		]
+	},
+	{
+		"type": "swap",
+		"display_name": "Court entertainment",
+		"description": "Lose 2 pawns to gain 1 jester.",
+		"remove_types": [
+			"pawn",
+			"pawn"
+		],
+		"add_types": [
+			"jester"
+		]
 	}
 ]

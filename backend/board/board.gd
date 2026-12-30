@@ -65,7 +65,7 @@ func perform_move(move: Move) -> Board:
 	
 	assert(piece_map.has_piece(move.from), "No piece at the move's start")
 	var piece_to_move := piece_map.get_piece(move.from)
-	assert(piece_to_move.team == current_team_to_move, "You can't move someone else's piece")
+	assert((piece_to_move.team == current_team_to_move) != move.is_puppet(), "Only puppet moves can move someone else's piece")
 	if move.is_en_passant():
 		# The captured pawn sits beside the destination, not on it.
 		var ep_captured_pos := Vector2i(move.to.x, move.from.y)
@@ -102,6 +102,13 @@ func _board_with_move_applied(move: Move) -> Board:
 	var next_board := Board.new(tile_map, piece_map.duplicate())
 	next_board.team_to_move = team_to_move.opponent()
 	next_board.turn_number = turn_number + 1
+	for piece in piece_map.get_team_pieces(team_to_move):
+		if piece.is_distracted():
+			# Boards share their pieces, so this one must not be changed
+			var recovered := piece.duplicate()
+			recovered.info &= ~Piece.DISTRACTED
+			next_board.piece_map.remove_piece(piece.pos)
+			next_board.piece_map.put_piece(piece.pos, recovered)
 	
 	if move.is_castle():
 		_apply_castle_move(next_board, move, piece_to_move)
@@ -124,6 +131,8 @@ func _board_with_move_applied(move: Move) -> Board:
 		# steps) are only available once
 		if PieceRules.get_rule(piece_to_move.type).tracks_moved:
 			new_piece.info = new_piece.info | Piece.MOVED
+		if move.is_puppet():
+			new_piece.info |= Piece.DISTRACTED
 	next_board.piece_map.put_piece(move.to, new_piece)
 	return next_board
 
@@ -227,6 +236,10 @@ func _is_insufficient_material() -> bool:
 	
 	# King vs King
 	if non_king_pieces.is_empty():
+		return true
+	
+	# Jesters can't capture, so they never give check
+	if non_king_pieces.all(func(p): return p.type == Piece.Type.JESTER):
 		return true
 	
 	# If there are more than 2 non-king pieces, there must be sufficient material

@@ -15,6 +15,7 @@ func _ready() -> void:
 
 	test_random_games()
 	test_special_moves()
+	test_puppet_moves()
 	test_original_board_is_kept()
 	test_concede()
 	test_illegal_moves()
@@ -69,6 +70,25 @@ func _play_randomly(record: GameRecord, max_moves: int) -> Array[Board]:
 		boards.append(boards[-1].perform_move(move))
 	record.result = boards[-1].get_match_result()
 	return boards
+
+func test_puppet_moves() -> void:
+	var puppet_moves := 0
+	var ok := true
+	for i in 10:
+		var army: Array[Piece.Type] = [Piece.Type.JESTER, Piece.Type.JESTER, Piece.Type.JESTER, Piece.Type.ROOK]
+		var record := _create_record(PiecesGenerator.populate_board(TilesGenerator.generate_board(10), army, army))
+		var boards: Array[Board] = [record.start]
+		while boards.size() <= 80 and not boards[-1].is_match_over():
+			var moves := boards[-1].get_available_moves()
+			var puppets := moves.filter(func(m: Move): return m.is_puppet())
+			var move: Move = moves.pick_random() if puppets.is_empty() else puppets.pick_random()
+			puppet_moves += int(move.is_puppet())
+			record.moves.append(move)
+			boards.append(boards[-1].perform_move(move))
+		record.result = boards[-1].get_match_result()
+		var replayed := GameRecord.from_code(record.to_code()).replay()
+		ok = ok and replayed.size() == boards.size() and replayed[-1].hash() == boards[-1].hash()
+	_check(ok and puppet_moves > 0, "games with puppet moves can be replayed", "%d puppet moves" % puppet_moves)
 
 func _play(record: GameRecord, squares: Array) -> void:
 	for pair: Array in squares:

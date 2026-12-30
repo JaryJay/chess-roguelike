@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://608wmmxqw80c" path="res://frontend/pieces/piece_node.gd" id="1_flxqp"]
 [ext_resource type="Script" uid="uid://fw7gwivhmbco" path="res://frontend/pieces/piece_sprite_2d.gd" id="2_2n7nr"]
+[ext_resource type="Texture2D" path="res://assets/ui/markers/distracted.svg" id="3_distracted"]
 
 [node name="PieceNode" type="Node2D" unique_id=1333541789 groups=["piece_nodes"]]
 script = ExtResource("1_flxqp")
@@ -15,3 +16,10 @@ texture_filter = 4
 scale = Vector2(0.052734375, 0.052734375)
 script = ExtResource("2_2n7nr")
 metadata/_custom_type_script = "uid://fw7gwivhmbco"
+
+[node name="DistractedMarker" type="Sprite2D" parent="VisualPivot"]
+visible = false
+z_index = 1
+texture_filter = 4
+scale = Vector2(0.045, 0.045)
+texture = ExtResource("3_distracted")

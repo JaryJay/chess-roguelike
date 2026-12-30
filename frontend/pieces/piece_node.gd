@@ -1,7 +1,10 @@
 class_name PieceNode extends Node2D
 
+const DISTRACTED_TINT := Color(0.7, 0.7, 0.75)
+
 @onready var visual_pivot: Node2D = $VisualPivot
 @onready var piece_sprite_2d: PieceSprite2D = $VisualPivot/PieceSprite2D
+@onready var _distracted_marker: Sprite2D = $VisualPivot/DistractedMarker
 
 var _initialized := false
 var _id: int
@@ -17,6 +20,7 @@ var spawn_tween: Tween = null
 
 func _ready() -> void:
 	init_team_sprites()
+	_update_distracted()
 	add_to_group("piece_nodes")
 
 func piece() -> Piece:
@@ -27,6 +31,16 @@ func set_piece(new_piece: Piece) -> void:
 		assert(_piece)
 		assert(_piece.type == new_piece.type, "%s != %s" % [_piece.type, new_piece.type])
 	_piece = new_piece
+	if is_node_ready():
+		_update_distracted()
+
+func _update_distracted() -> void:
+	_distracted_marker.visible = _piece.is_distracted()
+	piece_sprite_2d.self_modulate = DISTRACTED_TINT if _piece.is_distracted() else Color.WHITE
+	# The margin above each piece makes them all stand on the same line
+	var texture := piece_sprite_2d.texture as AtlasTexture
+	var top := piece_sprite_2d.position.y + (texture.margin.position.y - texture.get_height() / 2.0) * piece_sprite_2d.scale.y
+	_distracted_marker.position.y = top - 1.0
 
 func move_to(target_position: Vector2, is_promotion: bool = false) -> void:
 	if _is_dragging:
@@ -96,7 +110,7 @@ func set_selected(new_selected: bool) -> void:
 	elif !new_selected and !_is_moving and !_is_dragging:
 		reset_visual_pivot()
 
-## Points out a piece that is stopping the player's move
+## Points out a piece that is stopping the player's move, or that is moving another
 func warn() -> void:
 	if _is_moving or _is_dragging:
 		return
