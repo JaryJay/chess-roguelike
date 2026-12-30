@@ -160,6 +160,8 @@ func test_hostile_codes() -> void:
 	var record := _create_record(_random_board())
 	_play_randomly(record, 30)
 	var original := record._to_bytes()
+	var error_counter := ErrorCounter.new()
+	OS.add_logger(error_counter)
 	for i in 1500:
 		var bytes := original.duplicate()
 		if i % 3 == 0:
@@ -171,7 +173,8 @@ func test_hostile_codes() -> void:
 		if loaded:
 			loaded.replay()
 			loaded.share_text()
-	_check(true, "hostile codes: no crash")
+	OS.remove_logger(error_counter)
+	_check(error_counter.errors.is_empty(), "hostile codes: no errors", "%d, first: %s" % [error_counter.errors.size(), error_counter.errors.slice(0, 1)])
 
 func test_run_save() -> void:
 	RunSave.path = "user://test_replay_run.save"
