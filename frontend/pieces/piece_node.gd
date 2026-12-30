@@ -6,7 +6,7 @@ const MIN_DISTRACTED_TIME := 1.8
 
 @onready var visual_pivot: Node2D = $VisualPivot
 @onready var piece_sprite_2d: PieceSprite2D = $VisualPivot/PieceSprite2D
-@onready var _distracted_marker: Sprite2D = $VisualPivot/DistractedMarker
+@onready var _distracted_marker: DistractedMarker = $VisualPivot/DistractedMarker
 @onready var _distracted_marker_scale := _distracted_marker.scale
 
 var _initialized := false
@@ -60,7 +60,7 @@ func _show_distracted() -> void:
 	# The margin above each piece makes them all stand on the same line
 	var texture := piece_sprite_2d.texture as AtlasTexture
 	var top := piece_sprite_2d.position.y + (texture.margin.position.y - texture.get_height() / 2.0) * piece_sprite_2d.scale.y
-	_distracted_marker.position.y = top - 1.0
+	_distracted_marker.position.y = top
 
 func _hide_distracted(instant: bool) -> void:
 	if _distracted_tween:
