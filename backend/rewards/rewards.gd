@@ -5,6 +5,7 @@ class_name Rewards
 ##   "add_types" and a "weight"; one is picked at random
 
 const PATH_TO_REWARDS := "res://rewards.json"
+const COUCH_BERSERKER_CHANCE := 0.5
 
 static var rewards: Array[Reward] = []
 
@@ -33,6 +34,11 @@ static func pick(game_setup: GameSetup, count: int) -> Array[Reward]:
 		if reward.is_applicable(game_setup):
 			applicable.append(reward)
 	applicable.shuffle()
+	# No faction starts with a berserker, so the couch would often do nothing without some help
+	if game_setup.relics & RuleSet.Relics.THERAPY_COUCH:
+		var berserker := applicable.find_custom(func(r: Reward): return r.can_give(Piece.Type.BERSERKER))
+		if berserker >= count and randf() < COUCH_BERSERKER_CHANCE:
+			applicable.insert(randi() % count, applicable.pop_at(berserker))
 	return applicable.slice(0, count)
 
 static func _parse_reward(data: Dictionary) -> Reward:

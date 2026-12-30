@@ -23,6 +23,7 @@ func _ready() -> void:
 		Settings.load_user_settings()
 		PieceRules.load_pieces()
 		Rewards.load_rewards()
+		RelicLibrary.load_relics()
 		Bosses.load_bosses()
 	_save = RunSave.read()
 	continue_button.visible = _save != null

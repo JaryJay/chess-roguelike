@@ -91,6 +91,7 @@ func _generate_board(game_setup: GameSetup) -> Board:
 		var boss_credits := int(game_setup.enemy_credits * boss_data.enemy_credits_multiplier)
 		var enemy_types := PiecesGenerator.generate_piece_types(boss_credits)
 		board = TilesGenerator.generate_boss_board(_count_pieces(game_setup.piece_types, enemy_types))
+		board.rules = RuleSet.new(game_setup.relics)
 		board = PiecesGenerator.populate_board(board, game_setup.piece_types, enemy_types)
 	elif game_setup.classic_mode:
 		board = TilesGenerator.generate_classic_board()
@@ -98,6 +99,7 @@ func _generate_board(game_setup: GameSetup) -> Board:
 	else:
 		var enemy_types := PiecesGenerator.generate_piece_types(game_setup.enemy_credits)
 		board = TilesGenerator.generate_board(_count_pieces(game_setup.piece_types, enemy_types))
+		board.rules = RuleSet.new(game_setup.relics)
 		board = PiecesGenerator.populate_board(board, game_setup.piece_types, enemy_types)
 	board.team_to_move = Team.white()
 	return board
@@ -200,7 +202,7 @@ func _on_hold_timer_timeout() -> void:
 	# Letting go of the pointer may have played a premove that ended the match
 	if b.is_match_over() and not is_replaying:
 		return
-	inspect_ui.open(piece.type, piece.team, piece.team.is_white())
+	inspect_ui.open(piece.type, piece.team, piece.team.is_white(), b.rules)
 	_inspect_hint.hide()
 	if not Settings.has_inspected:
 		Settings.save_has_inspected()
@@ -443,7 +445,8 @@ func _on_game_over(game_result: Match.Result) -> void:
 	inspect_ui.close()
 	game_over.emit(game_result)
 	if game_result == Match.Result.WIN or game_result == Match.Result.LOSE:
-		var defeated_team: Team = b.team_to_move
+		# Not always the team to move, since a stalemate can count as a win for either side
+		var defeated_team: Team = Team.ENEMY_AI if game_result == Match.Result.WIN else Team.PLAYER
 		var defeated_king_node: PieceNode = piece_nodes.get_king_node(defeated_team)
 
 		if is_boss_fight and game_result == Match.Result.WIN:
@@ -848,6 +851,16 @@ func perform_move_action(move_action: MoveAction) -> void:
 	var emitted_info := move_action.info | (Move.CAPTURE if captured_piece_node != null else 0)
 	move_performed.emit(prev_team_to_move, Move.new(from, move_action.to, emitted_info, move_action.promo_info), b)
 
+## Goes back to an earlier position on the player's turn
+func take_back(board: Board, last_move: Move) -> void:
+	_clear_premove()
+	_pending_premove_execute = false
+	_select_piece_node(null)
+	promotion_ui.hide()
+	temp_move_action = null
+	show_position(board, last_move)
+	input_state = InputState.NONE
+
 #region replaying
 
 func init_with_replay(first_board: Board) -> void:
@@ -951,7 +964,8 @@ func _reset_board_state() -> void:
 		check_glow.clear()
 
 func _create_board_ui() -> void:
-	_inspect_hint.visible = not ai_vs_ai_mode and not Settings.has_inspected
+	# Relics take its place on the screen
+	_inspect_hint.visible = not ai_vs_ai_mode and not Settings.has_inspected and b.rules.relics == 0
 	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
 	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
 		var pos := tile_node.pos()

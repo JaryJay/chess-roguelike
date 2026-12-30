@@ -16,6 +16,8 @@ const BIG_ARMY: Array[Piece.Type] = [
 	Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN,
 ]
 
+const TWO_RELICS := RuleSet.Relics.POCKET_WATCH | RuleSet.Relics.THERAPY_COUCH
+
 var _sizes: Array[Vector2i] = [
 	Vector2i(1280, 576), Vector2i(1600, 720), Vector2i(1920, 1080), Vector2i(2560, 1600)]
 var _screenshot_dir: String = ""
@@ -110,6 +112,11 @@ func _test_fight() -> void:
 	await _wait(1.0)
 	await _check_screen("inspect", game.board.inspect_ui)
 	game.board.inspect_ui.close()
+	await _wait(0.3)
+	for relic in RelicLibrary.relics:
+		game.relic_popup.open(relic)
+		await _check_screen("relic_%s" % relic.id, game.relic_popup)
+	game.relic_popup.close()
 	game.pause_menu.show()
 	await _check_screen("pause", game.pause_menu)
 	game.pause_menu.hide()
@@ -151,7 +158,7 @@ func _check_replay_panel(stage: String, panel: ReplayPanel) -> void:
 		_check(not frame.intersects(_rect_of(control)), "%s: the panel is clear of %s" % [stage, control.name], str(frame))
 
 func _test_boss_fight() -> void:
-	var game := await _open_game(15, BIG_ARMY)
+	var game := await _open_game(15, BIG_ARMY, TWO_RELICS)
 	await _wait(4.0)
 	game.boss_face_node.clear()
 	game.boss_face_node.say(LONG_SPEECH)
@@ -178,7 +185,17 @@ func _test_rewards() -> void:
 		await _check_screen("rewards_%d" % (i / Game.REWARD_COUNT), game.reward_select_ui)
 		for card in game.reward_select_ui._card_nodes:
 			var height: float = card.get_node("Face").size.y
-			_check(height <= RewardSelectUI.CARDS_SIZE.y, "%s fits on its card" % card.reward.display_name, str(height))
+			_check(height <= RewardSelectUI.CARDS_HEIGHT, "%s fits on its card" % card.reward.display_name, str(height))
+	var relics := RelicLibrary.relics
+	for offered: Array in [relics.slice(0, 3), relics.slice(3, 6), relics.slice(4, 7), Rewards.rewards.slice(9, 13)]:
+		var cards: Array[Reward] = []
+		cards.assign(offered)
+		game._offer_rewards(cards)
+		await _wait(1.0)
+		await _check_screen("rewards_%s" % offered[0].display_name, game.reward_select_ui)
+		for card in game.reward_select_ui._card_nodes:
+			var height: float = card.get_node("Face").size.y
+			_check(height <= RewardSelectUI.CARDS_HEIGHT, "%s fits on its card" % card.reward.display_name, str(height))
 	await _close_game(game)
 
 func _test_summary() -> void:
@@ -188,11 +205,12 @@ func _test_summary() -> void:
 	await _check_screen("summary", game.run_summary)
 	await _close_game(game)
 
-func _open_game(fight: int, army: Array[Piece.Type]) -> Game:
+func _open_game(fight: int, army: Array[Piece.Type], relics: int = 0) -> Game:
 	var setup := GameSetup.new()
 	setup.faction = Config.factions[0]
 	setup.difficulty = Config.difficulties[0]
 	setup.piece_types = army.duplicate()
+	setup.relics = relics
 	setup.enemy_credits = setup.difficulty.enemy_credits + (fight - 1) * setup.difficulty.enemy_credit_increment
 	var game: Game = load("res://frontend/game.tscn").instantiate()
 	add_child(game)

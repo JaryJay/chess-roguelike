@@ -24,6 +24,9 @@ func is_applicable(_game_setup: GameSetup) -> bool:
 func get_piece_types() -> Array[Piece.Type]:
 	return []
 
+func can_give(_piece_type: Piece.Type) -> bool:
+	return false
+
 func get_outcome_count() -> int:
 	return 1
 

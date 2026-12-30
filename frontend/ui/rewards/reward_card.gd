@@ -4,6 +4,9 @@ signal chosen(card: RewardCard)
 signal piece_pressed(icon: PieceIcon)
 
 const ICON_SIZE := Vector2(48, 62)
+const RELIC_ICON_SIZE := Vector2(0, 200)
+## Three lines, so that relic cards are all the same size
+const RELIC_DESCRIPTION_HEIGHT := 102.0
 const FACE_SIZE := Vector2(380, 500)
 const PRESSED_SCALE := 0.96
 const ROW_COLOR := Color("#23274a")
@@ -37,6 +40,7 @@ func init(_reward: Reward) -> void:
 			_build_army_outcomes(reward as ArmyReward)
 		Reward.Kind.RELIC:
 			_kind_label.text = "RELIC"
+			_add_relic_icon(reward as Relic)
 	_fit_face.call_deferred()
 
 func _fit_face() -> void:
@@ -126,6 +130,13 @@ func _build_army_outcomes(army_reward: ArmyReward) -> void:
 			_add_icon(h, piece_type)
 		if outcome.remove_types.is_empty() and outcome.add_types.is_empty():
 			h.add_child(_make_small_label("Nothing"))
+
+func _add_relic_icon(relic: Relic) -> void:
+	var icon := RelicIcon.new()
+	icon.custom_minimum_size = RELIC_ICON_SIZE
+	icon.set_relic(relic)
+	_outcomes.add_child(icon)
+	_description_label.custom_minimum_size.y = RELIC_DESCRIPTION_HEIGHT
 
 func _make_row() -> PanelContainer:
 	var row := PanelContainer.new()

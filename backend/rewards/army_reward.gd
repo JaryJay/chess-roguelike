@@ -44,6 +44,9 @@ func get_piece_types() -> Array[Piece.Type]:
 				piece_types.append(piece_type)
 	return piece_types
 
+func can_give(piece_type: Piece.Type) -> bool:
+	return outcomes.any(func(o: Outcome): return o.add_types.has(piece_type))
+
 func get_outcome_count() -> int:
 	return outcomes.size()
 

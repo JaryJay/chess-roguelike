@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/relics/relic_bar.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://frontend/relics/relic_button.tscn" id="2_button"]
+
+[node name="RelicBar" type="VBoxContainer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -252.0
+offset_right = 140.0
+offset_bottom = -40.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+script = ExtResource("1_script")
+
+[node name="Placeholder1" parent="." instance=ExtResource("2_button")]
+layout_mode = 2
+
+[node name="Placeholder2" parent="." instance=ExtResource("2_button")]
+layout_mode = 2

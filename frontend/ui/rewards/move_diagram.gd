@@ -7,8 +7,7 @@ const CAPTURE_MARKER := preload("res://frontend/ui/markers/capture_marker.tscn")
 const CAPTURE_MARKER_SIZE := CaptureMarker.SIZE * 0.065 * 48.0 / 16.0
 const FIRST_MOVE_ALPHA := 0.4
 
-static var _player_patterns: Dictionary[Piece.Type, MovePattern] = {}
-static var _enemy_patterns: Dictionary[Piece.Type, MovePattern] = {}
+static var _patterns: Dictionary[Array, MovePattern] = {}
 
 var piece_type: Piece.Type = Piece.Type.UNSET
 var pattern: MovePattern
@@ -24,11 +23,11 @@ func _ready() -> void:
 		var is_light := (i % MovePattern.SIZE + i / MovePattern.SIZE) % 2 == 0
 		square.color = TileNode.LIGHT_COLOR if is_light else TileNode.DARK_COLOR
 
-static func get_pattern(_piece_type: Piece.Type, team: Team = Team.PLAYER) -> MovePattern:
-	var cache := _player_patterns if team.is_player() else _enemy_patterns
-	if not cache.has(_piece_type):
-		cache[_piece_type] = MovePattern.compute(_piece_type, team)
-	return cache[_piece_type]
+static func get_pattern(_piece_type: Piece.Type, team: Team = Team.PLAYER, rules: RuleSet = RuleSet.standard()) -> MovePattern:
+	var key := [_piece_type, team.is_player(), rules.relics]
+	if not _patterns.has(key):
+		_patterns[key] = MovePattern.compute(_piece_type, team, rules)
+	return _patterns[key]
 
 static func apply_marker(marker: TextureRect, flags: int, marker_size: Vector2, capture_size: float) -> void:
 	for child in marker.get_children():
@@ -43,9 +42,9 @@ static func apply_marker(marker: TextureRect, flags: int, marker_size: Vector2, 
 	capture_marker.scale = Vector2.ONE * capture_size / CaptureMarker.SIZE
 	marker.add_child(capture_marker)
 
-func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true) -> void:
+func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true, rules: RuleSet = RuleSet.standard()) -> void:
 	piece_type = _piece_type
-	pattern = get_pattern(_piece_type, team)
+	pattern = get_pattern(_piece_type, team, rules)
 
 	# Drop the textures' board-placement margin so the piece fills its square
 	var texture := PieceIcon.texture_for(_piece_type)

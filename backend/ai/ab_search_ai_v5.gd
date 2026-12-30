@@ -139,18 +139,18 @@ func _search_captures(board: Board, alpha: float, beta: float) -> float:
 func _sort_captures(captures: Array[Move], board: Board) -> void:
 	var scores: Dictionary[Move, float] = {}
 	for move in captures:
-		scores[move] = _get_captured_worth(move, board) * 100 - board.piece_map.get_piece(move.from).get_worth()
+		scores[move] = _get_captured_worth(move, board) * 100 - board.rules.get_worth(board.piece_map.get_piece(move.from))
 	captures.sort_custom(func(a: Move, b: Move) -> bool: return scores[a] > scores[b])
 
 func _get_captured_worth(move: Move, board: Board) -> float:
 	var captured_pos := Vector2i(move.to.x, move.from.y) if move.is_en_passant() else move.to
-	return board.piece_map.get_piece(captured_pos).get_worth()
+	return board.rules.get_worth(board.piece_map.get_piece(captured_pos))
 
 ## Whether the move captures a defended piece with a more valuable one
 func _is_losing_capture(move: Move, board: Board) -> bool:
 	var piece := board.piece_map.get_piece(move.from)
 	# Trading a bishop for a knight is not considered losing
-	if piece.get_worth() <= _get_captured_worth(move, board) + 0.5:
+	if board.rules.get_worth(piece) <= _get_captured_worth(move, board) + 0.5:
 		return false
 	return board.is_square_under_attack(move.to, piece.team.opponent())
 
@@ -265,7 +265,7 @@ func _rows_to_promotion(piece: Piece, tile_map: BoardTileMap) -> int:
 	return tile_map.rows_to_far_edge(piece.pos, piece.team)
 
 func calculate_piece_worth(piece: Piece, board: Board) -> float:
-	var base_worth := piece.get_worth()
+	var base_worth := board.rules.get_worth(piece)
 	var worth := base_worth
 
 	var opposing_team := piece.team.opponent()
@@ -347,7 +347,7 @@ func calculate_king_mobility_penalty(board: Board, team: Team) -> float:
 func _evaluate_defensive_move(move: Move, piece: Piece, board: Board, opposing_team: Team) -> float:
 	# Evaluates the defensive value of a move based on piece safety
 	var strength := 0.0
-	var piece_worth := piece.get_worth()
+	var piece_worth := board.rules.get_worth(piece)
 	
 	var current_pos_attacker_worth: float = 0
 	var current_pos_threatened := false
@@ -359,15 +359,15 @@ func _evaluate_defensive_move(move: Move, piece: Piece, board: Board, opposing_t
 	# Check if current position is threatened by a less valuable piece
 	var attackers := board.get_pieces_attacking_square(piece.pos, opposing_team)
 	for attacker in attackers:
-		current_pos_attacker_worth = minf(current_pos_attacker_worth, attacker.get_worth())
+		current_pos_attacker_worth = minf(current_pos_attacker_worth, board.rules.get_worth(attacker))
 	
 	# Check if new position is threatened by a less valuable piece
 	var new_pos_attackers := board.get_pieces_attacking_square(move.to, opposing_team)
 	for attacker in new_pos_attackers:
-		new_pos_attacker_worth = minf(new_pos_attacker_worth, attacker.get_worth())
+		new_pos_attacker_worth = minf(new_pos_attacker_worth, board.rules.get_worth(attacker))
 
-	current_pos_threatened = current_pos_attacker_worth < piece.get_worth()
-	new_pos_threatened = new_pos_attacker_worth < piece.get_worth()
+	current_pos_threatened = current_pos_attacker_worth < board.rules.get_worth(piece)
+	new_pos_threatened = new_pos_attacker_worth < board.rules.get_worth(piece)
 
 	if current_pos_threatened and !new_pos_threatened:
 		# Moving from a threatened square to a safe square - this is defensive

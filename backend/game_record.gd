@@ -6,6 +6,8 @@ class_name GameRecord
 const CODE_PREFIX := "CR1-"
 # Bump whenever old codes can no longer be read
 const VERSION := 1
+## Only used for fights with relics, so that older versions can still read the rest
+const VERSION_WITH_RELICS := 2
 const CHECKSUM_SIZE := 4
 ## Codes come from strangers, so these limit how much work a bad one can cause
 const MAX_CODE_LENGTH := 20_000
@@ -82,6 +84,19 @@ func replay() -> Array[Board]:
 		board.previous_boards.clear()
 	return boards
 
+## Takes back the last moves. Returns the position before them, or null if there is none.
+func rewind(count: int) -> Board:
+	if count > moves.size():
+		return null
+	var board := _with_fresh_history(start)
+	for i in moves.size() - count:
+		var legal := _find_legal_move(board, moves[i])
+		if legal == null:
+			return null
+		board = board.perform_move(legal)
+	moves.resize(moves.size() - count)
+	return board
+
 # Keeps the fight itself from being affected by the clean up in replay()
 static func _with_fresh_history(board: Board) -> Board:
 	var copy := board.duplicate()
@@ -135,6 +150,8 @@ func details() -> String:
 	parts.append("Fight %d" % fight_number)
 	if boss_index >= 0 and boss_index < Bosses.count():
 		parts.append(Bosses.get_boss(boss_index).name)
+	for relic in RelicLibrary.from_flags(start.rules.relics):
+		parts.append(relic.display_name)
 	return " · ".join(parts)
 
 func share_text() -> String:
@@ -184,7 +201,10 @@ func _to_bytes() -> PackedByteArray:
 	if conceded: flags |= FLAG_CONCEDED
 
 	var stream := StreamPeerBuffer.new()
-	stream.put_u8(VERSION)
+	var relics := start.rules.relics
+	stream.put_u8(VERSION_WITH_RELICS if relics else VERSION)
+	if relics:
+		stream.put_u16(relics)
 	stream.put_u8(flags)
 	stream.put_u8(RESULTS.find(result))
 	stream.put_u16(fight_number)
@@ -229,7 +249,11 @@ func _to_bytes() -> PackedByteArray:
 ## Returns null instead of trusting anything that would break the game
 static func _from_bytes(bytes: PackedByteArray) -> GameRecord:
 	var reader := Reader.new(bytes)
-	if reader.u8() != VERSION:
+	var version := reader.u8()
+	if version != VERSION and version != VERSION_WITH_RELICS:
+		return null
+	var relics := reader.u16() if version == VERSION_WITH_RELICS else 0
+	if relics & ~RuleSet.ALL_RELICS:
 		return null
 	var record := GameRecord.new()
 	var flags := reader.u8()
@@ -258,7 +282,7 @@ static func _from_bytes(bytes: PackedByteArray) -> GameRecord:
 	var tile_map := BoardTileMap.new()
 	tile_map.set_tiles(tiles)
 
-	var board := Board.new(tile_map)
+	var board := Board.new(tile_map, null, RuleSet.new(relics))
 	board.team_to_move = Team.PLAYER if flags & FLAG_PLAYER_MOVES_FIRST else Team.ENEMY_AI
 	var kings := {Team.PLAYER: 0, Team.ENEMY_AI: 0}
 	for i in reader.u8():

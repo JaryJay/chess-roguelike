@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/preview_relics.gd" id="1_tr"]
+
+[node name="PreviewRelics" type="Node"]
+script = ExtResource("1_tr")

@@ -1,0 +1,40 @@
+[
+	{
+		"id": "pocket_watch",
+		"display_name": "Pocket Watch",
+		"description": "Once per fight, take back your last move and the enemy's reply."
+	},
+	{
+		"id": "crozier",
+		"display_name": "Crozier",
+		"description": "Your bishops can also step one square up, down, left or right.",
+		"needs_any": ["bishop"]
+	},
+	{
+		"id": "four_leaf_clover",
+		"display_name": "Four-Leaf Clover",
+		"description": "Choose from 4 upgrades after each fight instead of 3."
+	},
+	{
+		"id": "seven_league_boots",
+		"display_name": "Seven-League Boots",
+		"description": "Your pawns and berolinas can always move two squares.",
+		"needs_any": ["pawn", "berolina"]
+	},
+	{
+		"id": "laurel_wreath",
+		"display_name": "Laurel Wreath",
+		"description": "Stalemates count as wins, no matter who is stuck."
+	},
+	{
+		"id": "janus_mask",
+		"display_name": "Janus Mask",
+		"description": "Your pawns can step one square back. Berolinas step back diagonally.",
+		"needs_any": ["pawn", "berolina"]
+	},
+	{
+		"id": "therapy_couch",
+		"display_name": "Therapy Couch",
+		"description": "ALL berserkers can move like queens, even the enemy's."
+	}
+]

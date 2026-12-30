@@ -56,12 +56,12 @@ func _input(event: InputEvent) -> void:
 	if is_back or (is_press and button.button_index == MOUSE_BUTTON_LEFT):
 		close()
 
-func open(piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true) -> void:
+func open(piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true, rules: RuleSet = RuleSet.standard()) -> void:
 	shown_type = piece_type
 	is_open = true
 	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
 	_show_piece(piece_type, is_white)
-	_diagram.set_piece(piece_type, team, is_white)
+	_diagram.set_piece(piece_type, team, is_white, rules)
 	_show_notes(_diagram.pattern)
 	_build_legend(_diagram.pattern)
 	show()

@@ -5,7 +5,7 @@ signal finished
 
 const CARD_SCENE: PackedScene = preload("res://frontend/ui/rewards/reward_card.tscn")
 const CARD_SPACING := 450.0
-const CARDS_SIZE := Vector2(1350, 580)
+const CARDS_HEIGHT := 580.0
 const MAX_CARDS_SCALE := 1.3
 const RESULT_HOLD_TIME := 0.1
 
@@ -33,7 +33,8 @@ func _ready() -> void:
 
 func _fit_cards() -> void:
 	_cards.position = _card_area.position + _card_area.size / 2.0
-	var fit := minf(_card_area.size.x / CARDS_SIZE.x, _card_area.size.y / CARDS_SIZE.y)
+	var cards_width := CARD_SPACING * maxi(_card_nodes.size(), 3)
+	var fit := minf(_card_area.size.x / cards_width, _card_area.size.y / CARDS_HEIGHT)
 	_cards.scale = Vector2.ONE * minf(fit, MAX_CARDS_SCALE)
 
 func _fit_army_bar() -> void:
@@ -48,7 +49,8 @@ func open(game_setup: GameSetup, rewards: Array[Reward]) -> void:
 		card.queue_free()
 	_card_nodes.clear()
 
-	_title_label.text = "Tap an upgrade to choose it"
+	var has_relics := not rewards.is_empty() and rewards[0].get_kind() == Reward.Kind.RELIC
+	_title_label.text = "Tap a relic to choose it" if has_relics else "Tap an upgrade to choose it"
 	_army_bar.set_piece_types(game_setup.piece_types)
 	show()
 	_root.modulate.a = 0.0
@@ -69,6 +71,7 @@ func open(game_setup: GameSetup, rewards: Array[Reward]) -> void:
 		card.piece_pressed.connect(_on_piece_pressed)
 		_card_nodes.append(card)
 		_deal_in(card, i, rewards.size())
+	_fit_cards()
 
 func _deal_in(card: RewardCard, index: int, total: int) -> void:
 	var target := Vector2((index - (total - 1) / 2.0) * CARD_SPACING, 0)
@@ -89,7 +92,7 @@ func _deal_in(card: RewardCard, index: int, total: int) -> void:
 ## `source` is the tapped PieceIcon or PieceSprite
 func _on_piece_pressed(source) -> void:
 	if not _busy:
-		_inspect_ui.open(source.piece_type)
+		_inspect_ui.open(source.piece_type, Team.PLAYER, true, RuleSet.new(_game_setup.relics))
 
 func _on_card_chosen(card: RewardCard) -> void:
 	if _busy:
