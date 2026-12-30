@@ -98,7 +98,7 @@ func _test_going_back() -> void:
 func _test_asking_after_loss() -> void:
 	_forget_settings()
 	await _open([])
-	_game._on_concede_button_pressed()
+	_game._on_confirm_concede_button_pressed()
 	await _wait(0.1)
 	_check(_asking() and not _game.run_summary.visible, "the question comes before the summary")
 	_press_button("ShareButton")

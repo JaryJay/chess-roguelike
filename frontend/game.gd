@@ -2,6 +2,11 @@ class_name Game extends Node2D
 
 @onready var board: BoardNode = $BoardNode
 @onready var pause_menu: Control = $PauseLayer/Modal
+@onready var concede_modal: Control = $PauseLayer/ConcedeModal
+@onready var concede_button: Button = $PauseLayer/Modal/Rect/H/ConcedeButton
+@onready var exit_button: Button = $PauseLayer/Modal/Rect/H/ExitButton
+@onready var fight_label: Label = $UILayer/HUD/FightLabel
+@onready var side_banner: Control = $UILayer/HUD/SideBanner
 @onready var premoving_checkbox: CheckButton = $PauseLayer/Modal/Rect/H/PremovingCheckBox
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
@@ -27,23 +32,29 @@ var _after_review: Callable
 var _result_pending: bool = false
 const GEAR_WHITE := preload("res://assets/ui/gear_white.png")
 const GEAR_BLACK := preload("res://assets/ui/gear_black.png")
-const BOSS_INTERVAL := 5
+const BOSS_INTERVAL := GameSetup.BOSS_INTERVAL
 const NUM_BOSSES := 3
 const REWARD_COUNT := 3
 const WIN_DELAY := 1.0
 const LOSS_DELAY := 1.2
 # Long enough to read the boss's last line
 const BOSS_DELAY := 2.8
+const SIDE_BANNER_TIME := 1.8
+# Beside the boss's portrait
+const BOSS_FIGHT_LABEL_X := 330.0
 
 func _ready() -> void:
 	pause_menu.visibility_changed.connect(_update_hud)
+	concede_modal.visibility_changed.connect(_update_hud)
 
-# The menu doesn't cover the whole screen, so the HUD would stick out from behind it
+# The menus don't cover the whole screen, so the HUD would stick out from behind them
 func _update_hud() -> void:
-	hud.visible = not pause_menu.visible
+	hud.visible = not (pause_menu.visible or concede_modal.visible)
 
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
+	# Forgets the side from an earlier run, so that a run starting as black points it out
+	Team.player_is_white = true
 	_init_settings_ui()
 	_track("run_started")
 	_start_fight()
@@ -62,16 +73,19 @@ func init_with_save(save: RunSave) -> void:
 
 func _init_settings_ui() -> void:
 	premoving_checkbox.button_pressed = Settings.premoving_enabled
-	# Phone apps aren't expected to quit themselves
-	$PauseLayer/Modal/Rect/H/QuitButton.visible = not OS.has_feature("mobile")
 
 # Note: initial board's game_over signal is connected via the scene file
 func _start_fight(saved_board: Board = null, saved_record: GameRecord = null) -> void:
 	_apply_boss_setup_if_needed()
+	side_banner.hide()
 	if not saved_board:
+		var was_white := Team.player_is_white
 		_pick_side()
+		if Team.player_is_white != was_white:
+			_show_side_banner()
 		stats.start_fight()
 	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
+	_update_fight_label()
 	_bind_board()
 	board.init_with_game_setup(game_setup, saved_board)
 	_record = saved_record if saved_record else GameRecord.create(game_setup, fight_number, board.b)
@@ -123,6 +137,23 @@ func _pick_side() -> void:
 	else:
 		Team.player_is_white = not game_setup.difficulty.random_side or randf() < 0.5
 
+func _show_side_banner() -> void:
+	%SideLabel.text = "You play as %s" % ("white" if Team.player_is_white else "black")
+	%SideIcon.material = PieceSprite2D.material_for(Team.player_is_white)
+	side_banner.show()
+	side_banner.modulate.a = 0.0
+	var tw := side_banner.create_tween()
+	tw.tween_property(side_banner, "modulate:a", 1.0, 0.25)
+	tw.tween_interval(SIDE_BANNER_TIME)
+	tw.tween_property(side_banner, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(side_banner.hide)
+
+func _update_fight_label() -> void:
+	fight_label.visible = not game_setup.classic_mode
+	fight_label.text = "Fight %s" % GameSetup.fight_name(fight_number)
+	if game_setup.is_boss_fight:
+		fight_label.position.x = BOSS_FIGHT_LABEL_X
+
 func _setup_boss_controller_if_needed() -> void:
 	if game_setup.is_boss_fight:
 		var boss_data := Bosses.get_boss(game_setup.boss_index)
@@ -140,7 +171,9 @@ func _show_first_turn() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("open_settings"):
-		if pause_menu.visible:
+		if concede_modal.visible:
+			_on_keep_playing_button_pressed()
+		elif pause_menu.visible:
 			_close_pause_menu()
 		else:
 			_open_pause_menu()
@@ -165,9 +198,9 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 			if not game_setup.is_boss_fight:
 				_after(WIN_DELAY, _review_fight.bind(_advance_after_win))
 		Match.Result.LOSE:
-			var subtitle := "Checkmated on fight %d" % fight_number
+			var subtitle := "Checkmated on fight %s" % GameSetup.fight_name(fight_number)
 			if game_setup.is_boss_fight:
-				subtitle = "%s stopped you on fight %d" % [Bosses.get_boss(game_setup.boss_index).name, fight_number]
+				subtitle = "%s stopped you on fight %s" % [Bosses.get_boss(game_setup.boss_index).name, GameSetup.fight_name(fight_number)]
 			elif game_setup.classic_mode:
 				subtitle = "You were checkmated"
 			_after(BOSS_DELAY if game_setup.is_boss_fight else LOSS_DELAY,
@@ -206,7 +239,10 @@ func _offer_rewards(rewards: Array[Reward]) -> void:
 	_offered_rewards = rewards
 	_save_run(null, rewards)
 	ui_layer.hide()
-	reward_select_ui.open(game_setup, rewards)
+	var next_fight := "Next Fight: %s" % GameSetup.fight_name(fight_number)
+	if fight_number % BOSS_INTERVAL == 0:
+		next_fight += " Boss"
+	reward_select_ui.open(game_setup, rewards, next_fight)
 
 func _on_reward_select_ui_reward_applied(reward: Reward, outcome: int) -> void:
 	_track("reward_chosen", {
@@ -219,6 +255,10 @@ func _on_reward_select_ui_reward_applied(reward: Reward, outcome: int) -> void:
 func _end_run(result: String, title: String, subtitle: String) -> void:
 	if _run_over:
 		return
+	_finish_run(result)
+	_show_summary(title, subtitle)
+
+func _finish_run(result: String) -> void:
 	_track("run_ended", {
 		"result": result,
 		"fights_won": stats.fights_won,
@@ -231,6 +271,8 @@ func _end_run(result: String, title: String, subtitle: String) -> void:
 	})
 	_run_over = true
 	RunSave.delete()
+
+func _show_summary(title: String, subtitle: String) -> void:
 	_clear_board()
 	ui_layer.hide()
 	reward_select_ui.hide()
@@ -241,7 +283,7 @@ func _end_run(result: String, title: String, subtitle: String) -> void:
 func _review_fight(next: Callable) -> void:
 	_after_review = next
 	ui_layer.hide()
-	pause_menu.hide()
+	_hide_pause_menus()
 	boss_face_node.hide()
 	replay_panel.open_after_fight(board, _record)
 
@@ -267,7 +309,7 @@ func _clear_board() -> void:
 		piece_node.remove_from_group("piece_nodes")
 	for tile_node: TileNode in get_tree().get_nodes_in_group("tile_nodes"):
 		tile_node.remove_from_group("tile_nodes")
-	pause_menu.hide()
+	_hide_pause_menus()
 	boss_face_node.hide()
 	turn_indicator.hide()
 
@@ -275,22 +317,35 @@ func _cancel_board_pointer() -> void:
 	if is_instance_valid(board):
 		board.cancel_pointer()
 
-func _on_concede_button_pressed() -> void:
+func _hide_pause_menus() -> void:
 	pause_menu.hide()
-	if _result_pending:
+	concede_modal.hide()
+
+func _on_concede_button_pressed() -> void:
+	%ConcedeDescription.text = "This will end your game." if game_setup.classic_mode else "This will end your run."
+	concede_modal.show()
+	pause_menu.hide()
+
+func _on_keep_playing_button_pressed() -> void:
+	_open_pause_menu()
+	concede_modal.hide()
+
+func _on_confirm_concede_button_pressed() -> void:
+	_hide_pause_menus()
+	if _result_pending or _run_over:
 		return
-	var end_run := _end_run.bind("conceded", "Run over", "Conceded on fight %d" % fight_number)
+	# Before the review, so that leaving during it can't undo conceding
+	_finish_run("conceded")
+	var show_summary := _show_summary.bind("Run over", "Conceded on fight %s" % GameSetup.fight_name(fight_number))
 	if game_setup.classic_mode:
-		end_run = _end_run.bind("conceded", "Game over", "You conceded")
-	if _record.moves.is_empty():
-		end_run.call()
+		show_summary = _show_summary.bind("Game over", "You conceded")
+	if reward_select_ui.visible or _record.moves.is_empty():
+		show_summary.call()
 		return
 	_result_pending = true
 	_record.result = Match.Result.LOSE
 	_record.conceded = true
-	# Otherwise closing the app during the review would undo conceding
-	RunSave.delete()
-	_review_fight(end_run)
+	_review_fight(show_summary)
 
 func _on_reward_select_ui_finished() -> void:
 	recreate_board()
@@ -314,13 +369,19 @@ func _bind_board() -> void:
 			_save_run(after_board))
 
 func _on_run_summary_closed() -> void:
-	get_tree().change_scene_to_file("res://main.tscn" if game_setup.classic_mode else "res://frontend/ui/game_creation.tscn")
+	_leave("res://main.tscn" if game_setup.classic_mode else "res://frontend/ui/game_creation.tscn")
+
+# The run is already saved after every move
+func _on_exit_button_pressed() -> void:
+	_leave("res://main.tscn")
+
+func _leave(scene_path: String) -> void:
+	get_tree().change_scene_to_file(scene_path)
 	queue_free()
 
-func _on_quit_button_pressed() -> void:
-	get_tree().quit()
-
 func _open_pause_menu() -> void:
+	concede_button.visible = not (_result_pending or _run_over)
+	exit_button.text = "Exit" if _run_over else "Save & Exit"
 	pause_menu.show()
 	_cancel_board_pointer()
 	pause_menu.modulate.a = 0.0

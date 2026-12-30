@@ -2,6 +2,8 @@ extends Node2D
 
 const FACTION_SPACING := 650.0
 const SNAP_DURATION := 0.25
+const TAP_DISTANCE := 20.0
+const SWIPE_DISTANCE := 80.0
 const MAX_DIM_DISTANCE := 2.0
 const INDICATOR_INACTIVE_COLOR := Color("#4a518a")
 const INDICATOR_ACTIVE_COLOR := Color("#f9f2ed")
@@ -213,7 +215,7 @@ func _on_faction_swipe_area_gui_input(event: InputEvent) -> void:
 			_swipe_start_pos = event.position
 			_slider_pos_at_drag_start = faction_slider.position
 		elif _swipe_dragging:
-			_finish_faction_swipe()
+			_finish_faction_swipe(event.position)
 	elif event is InputEventScreenDrag:
 		if _swipe_dragging:
 			var delta: Vector2 = event.position - _swipe_start_pos
@@ -225,17 +227,32 @@ func _on_faction_swipe_area_gui_input(event: InputEvent) -> void:
 				_swipe_start_pos = event.position
 				_slider_pos_at_drag_start = faction_slider.position
 			elif _swipe_dragging:
-				_finish_faction_swipe()
+				_finish_faction_swipe(event.position)
 	elif event is InputEventMouseMotion:
 		if _swipe_dragging and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			var delta: Vector2 = event.position - _swipe_start_pos
 			faction_slider.position = _clamp_slider_pos(_slider_pos_at_drag_start + Vector2(delta.x, 0))
 
-func _finish_faction_swipe() -> void:
-	var new_idx := _nearest_faction_idx_from_slider_pos(faction_slider.position)
+func _finish_faction_swipe(end_pos: Vector2) -> void:
 	_swipe_dragging = false
+	var distance := end_pos.x - _swipe_start_pos.x
+	var new_idx := _nearest_faction_idx_from_slider_pos(faction_slider.position)
+	if absf(distance) < TAP_DISTANCE:
+		new_idx = _faction_idx_at(end_pos)
+	elif new_idx == faction_idx and absf(distance) > SWIPE_DISTANCE:
+		new_idx = clampi(faction_idx - int(signf(distance)), 0, num_factions - 1)
+	if new_idx == faction_idx:
+		_snap_slider_to_faction(faction_idx, false)
+		return
 	faction_idx = new_idx
 	_on_faction_changed()
+
+## The current one if there's no faction there
+func _faction_idx_at(swipe_area_pos: Vector2) -> int:
+	var screen_pos: Vector2 = $UILayer/Control/FactionSwipeArea.get_global_transform_with_canvas() * swipe_area_pos
+	var world_pos := get_canvas_transform().affine_inverse() * screen_pos
+	var idx := roundi((world_pos.x - faction_slider.global_position.x) / FACTION_SPACING)
+	return idx if idx >= 0 and idx < num_factions else faction_idx
 
 func _on_back_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://main.tscn")

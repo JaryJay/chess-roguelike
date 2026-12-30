@@ -132,7 +132,7 @@ func details() -> String:
 	var difficulty := Config.difficulties.find_custom(func(d: Difficulty): return d.name == difficulty_name)
 	if difficulty != -1 and not classic_mode:
 		parts.append(Config.difficulties[difficulty].display_name)
-	parts.append("Fight %d" % fight_number)
+	parts.append("Fight %s" % (str(fight_number) if classic_mode else GameSetup.fight_name(fight_number)))
 	if boss_index >= 0 and boss_index < Bosses.count():
 		parts.append(Bosses.get_boss(boss_index).name)
 	return " · ".join(parts)

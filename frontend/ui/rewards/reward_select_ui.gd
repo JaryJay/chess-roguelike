@@ -11,6 +11,7 @@ const RESULT_HOLD_TIME := 0.1
 
 @onready var _root: Control = $Root
 @onready var _title_label: Label = %TitleLabel
+@onready var _next_fight_label: Label = %NextFightLabel
 @onready var _cards: Node2D = %Cards
 @onready var _card_area: Control = %CardArea
 @onready var _army_bar: ArmyBar = %ArmyBar
@@ -40,7 +41,7 @@ func _fit_army_bar() -> void:
 	_army_bar.global_position = _army_area.global_position + _army_area.size / 2.0
 	_army_bar.max_width = _army_area.size.x
 
-func open(game_setup: GameSetup, rewards: Array[Reward]) -> void:
+func open(game_setup: GameSetup, rewards: Array[Reward], next_fight: String = "") -> void:
 	assert(is_node_ready(), "RewardSelectUI must be ready before opening")
 	_game_setup = game_setup
 	_busy = false
@@ -49,6 +50,7 @@ func open(game_setup: GameSetup, rewards: Array[Reward]) -> void:
 	_card_nodes.clear()
 
 	_title_label.text = "Tap an upgrade to choose it"
+	_next_fight_label.text = next_fight
 	_army_bar.set_piece_types(game_setup.piece_types)
 	show()
 	_root.modulate.a = 0.0

@@ -170,7 +170,7 @@ func _test_conceding_while_thinking() -> void:
 	await _open_board(board, SPAWN_TIME + 0.1, setup)
 	_check(_board().ai_thread2._is_thinking, "the enemy is thinking")
 	var start := Time.get_ticks_msec()
-	_game._on_concede_button_pressed()
+	_game._on_confirm_concede_button_pressed()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var elapsed := Time.get_ticks_msec() - start
