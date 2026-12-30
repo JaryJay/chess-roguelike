@@ -983,7 +983,7 @@ func show_position(board: Board, last_move: Move) -> void:
 		if same == -1:
 			leaving.append(node)
 		else:
-			node.set_piece(arriving.pop_at(same))
+			node.set_piece(arriving.pop_at(same), true)
 
 	var changing: Array[Piece] = []
 	for piece in arriving:
@@ -992,7 +992,7 @@ func show_position(board: Board, last_move: Move) -> void:
 			changing.append(piece)
 			continue
 		var node: PieceNode = leaving.pop_at(mover)
-		node.set_piece(piece)
+		node.set_piece(piece, true)
 		node.move_to(node.calculate_target_position())
 	# What's left was captured or promoted, or is coming back from that
 	for piece in changing:

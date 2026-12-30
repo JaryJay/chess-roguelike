@@ -1,10 +1,13 @@
 class_name PieceNode extends Node2D
 
 const DISTRACTED_TINT := Color(0.7, 0.7, 0.75)
+## The AI can reply instantly, which would end its piece's distraction before anyone sees it
+const MIN_DISTRACTED_TIME := 1.8
 
 @onready var visual_pivot: Node2D = $VisualPivot
 @onready var piece_sprite_2d: PieceSprite2D = $VisualPivot/PieceSprite2D
 @onready var _distracted_marker: Sprite2D = $VisualPivot/DistractedMarker
+@onready var _distracted_marker_scale := _distracted_marker.scale
 
 var _initialized := false
 var _id: int
@@ -17,30 +20,70 @@ var _drag_z_index: int = 0
 var _saved_scale: Vector2 = Vector2.ONE
 var _feedback_tween: Tween = null
 var spawn_tween: Tween = null
+var _distracted_tween: Tween = null
+var _distracted_at: int = 0
 
 func _ready() -> void:
 	init_team_sprites()
-	_update_distracted()
+	if _piece.is_distracted():
+		_show_distracted()
 	add_to_group("piece_nodes")
 
 func piece() -> Piece:
 	return _piece
 
-func set_piece(new_piece: Piece) -> void:
+## `instant` is for jumping between positions in a replay
+func set_piece(new_piece: Piece, instant: bool = false) -> void:
+	var was_distracted := _piece != null and _piece.is_distracted()
+	var has_moved := _piece != null and _piece.pos != new_piece.pos
 	if _initialized:
 		assert(_piece)
 		assert(_piece.type == new_piece.type, "%s != %s" % [_piece.type, new_piece.type])
 	_piece = new_piece
-	if is_node_ready():
-		_update_distracted()
+	if not is_node_ready():
+		return
+	if _piece.is_distracted():
+		if not was_distracted:
+			_show_distracted()
+	elif _distracted_marker.visible:
+		_hide_distracted(instant or has_moved)
 
-func _update_distracted() -> void:
-	_distracted_marker.visible = _piece.is_distracted()
-	piece_sprite_2d.self_modulate = DISTRACTED_TINT if _piece.is_distracted() else Color.WHITE
+func _show_distracted() -> void:
+	_distracted_at = Time.get_ticks_msec()
+	piece_sprite_2d.self_modulate = DISTRACTED_TINT
+	_distracted_marker.show()
+	_distracted_marker.scale = Vector2.ZERO
+	if _distracted_tween:
+		_distracted_tween.kill()
+	_distracted_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_distracted_tween.tween_property(_distracted_marker, "scale", _distracted_marker_scale, 0.3)
 	# The margin above each piece makes them all stand on the same line
 	var texture := piece_sprite_2d.texture as AtlasTexture
 	var top := piece_sprite_2d.position.y + (texture.margin.position.y - texture.get_height() / 2.0) * piece_sprite_2d.scale.y
 	_distracted_marker.position.y = top - 1.0
+
+func _hide_distracted(instant: bool) -> void:
+	if _distracted_tween:
+		_distracted_tween.kill()
+	if instant:
+		_distracted_marker.hide()
+		piece_sprite_2d.self_modulate = Color.WHITE
+		return
+	var time_shown := (Time.get_ticks_msec() - _distracted_at) / 1000.0
+	_distracted_tween = create_tween()
+	if time_shown < 0.3:
+		_distracted_tween.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_distracted_tween.tween_property(_distracted_marker, "scale", _distracted_marker_scale, 0.3 - time_shown)
+	_distracted_tween.tween_interval(maxf(MIN_DISTRACTED_TIME - maxf(time_shown, 0.3), 0.0))
+	_distracted_tween.tween_property(_distracted_marker, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_distracted_tween.parallel().tween_property(piece_sprite_2d, "self_modulate", Color.WHITE, 0.15)
+	_distracted_tween.tween_callback(_distracted_marker.hide)
+
+func _sway() -> void:
+	_stop_feedback_tween()
+	_feedback_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	for angle: float in [0.2, -0.2, 0.16, -0.12, 0.06, 0.0]:
+		_feedback_tween.tween_property(visual_pivot, "rotation", angle, 0.2)
 
 func move_to(target_position: Vector2, is_promotion: bool = false) -> void:
 	if _is_dragging:
@@ -67,7 +110,11 @@ func move_to(target_position: Vector2, is_promotion: bool = false) -> void:
 		dust_particles.position = Vector2(0, 8)
 	)
 	tween.tween_property(self, "position", target_position, 0.05).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_CIRC)
-	tween.tween_callback(func(): _is_moving = false)
+	tween.tween_callback(func():
+		_is_moving = false
+		if _distracted_marker.visible:
+			_sway()
+	)
 
 func init_team_sprites() -> void:
 	assert(_initialized)

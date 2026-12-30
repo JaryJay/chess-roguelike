@@ -245,10 +245,22 @@ func _test_puppeteer() -> void:
 	_tap(Vector2i(3, 1))
 	_tap(Vector2i(4, 2))
 	_check(_board().b.team_to_move == Team.ENEMY_AI and _stars().is_empty(), "moving the enemy ends the turn")
+	_check(_is_distracted(Vector2i(4, 2)), "the moved enemy looks distracted")
 	await _wait(0.6)
 	_check(_highlighted() == [Vector2i(3, 1), Vector2i(4, 2)], "the puppet's move is highlighted")
 	_check(_lit_at(Vector2i(3, 0)), "the exposed king is lit")
 	_screenshot("puppet_moved")
+
+	await _open(PUPPET_GRID)
+	_tap(Vector2i(2, 2))
+	_tap(Vector2i(3, 1))
+	_tap(Vector2i(4, 2))
+	_enemy_plays(Vector2i(3, 0), Vector2i(4, 0))
+	await _wait(0.75)
+	_check(_board().b.team_to_move == Team.PLAYER and _is_distracted(Vector2i(4, 2)), "an instant reply doesn't hide the distraction")
+	_screenshot("puppet_after_reply")
+	await _wait(1.5)
+	_check(not _is_distracted(Vector2i(4, 2)), "the enemy's distraction ends on its own")
 
 func _test_enemy_puppeteer() -> void:
 	await _open("""
@@ -279,7 +291,7 @@ P.......
 	_tap(Vector2i(4, 1))
 	_check(_board().b.team_to_move == Team.PLAYER, "a distracted piece can't be moved")
 	_play(Vector2i(0, 5), Vector2i(0, 4))
-	await _wait(0.4)
+	await _wait(1.6)
 	_check(not _is_distracted(Vector2i(4, 4)), "the distraction ends after the player's turn")
 
 func _is_distracted(pos: Vector2i) -> bool:
