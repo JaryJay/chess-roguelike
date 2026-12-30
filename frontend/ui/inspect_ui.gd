@@ -6,7 +6,7 @@ const LEGEND_ENTRIES: Array = [
 	[MovePattern.CAPTURE, "Captures only"],
 ]
 const FIRST_MOVE_TEXT := "Faded: first move only"
-const PUPPET_TEXT := "Special: moves a neighboring enemy"
+const PUPPET_TEXT := "Moves a neighboring enemy (not kings)"
 const PUPPET_NOTES := "Enemies it moves get distracted:\nthey can't move on their next turn."
 ## Size the stage is laid out for; it scales to fit the screen
 const STAGE_SIZE := Vector2(1560, 1000)
