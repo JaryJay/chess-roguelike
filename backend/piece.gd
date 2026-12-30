@@ -49,6 +49,8 @@ enum Type {
 ## The types a promoting piece can turn into
 const PROMOTION_TYPES: Array[Type] = [Type.QUEEN, Type.ROOK, Type.BISHOP, Type.KNIGHT]
 
+const NORMAL_CHESS_TYPES: Array[Type] = [Type.KING, Type.QUEEN, Type.ROOK, Type.BISHOP, Type.KNIGHT, Type.PAWN]
+
 const MOVED: int = 1
 ## Set on a puppeted piece until its owner has taken a turn. It still attacks and guards squares.
 const DISTRACTED: int = 2

@@ -7,7 +7,7 @@ const LEGEND_ENTRIES: Array = [
 ]
 const FIRST_MOVE_TEXT := "Faded: first move only"
 const PUPPET_TEXT := "Special: moves a neighboring enemy"
-const PUPPET_NOTES := "Enemies it moves are too distracted to move next turn."
+const PUPPET_NOTES := "Enemies it moves get distracted:\nthey can't move on their next turn."
 ## Size the stage is laid out for; it scales to fit the screen
 const STAGE_SIZE := Vector2(1560, 1000)
 const PIECE_SCALE := 1.575
@@ -61,6 +61,8 @@ func _input(event: InputEvent) -> void:
 func open(piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true) -> void:
 	shown_type = piece_type
 	is_open = true
+	if piece_type not in Piece.NORMAL_CHESS_TYPES:
+		Settings.save_inspected_piece(Piece.TYPE_TO_STRING[piece_type])
 	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
 	_show_piece(piece_type, is_white)
 	_diagram.set_piece(piece_type, team, is_white)

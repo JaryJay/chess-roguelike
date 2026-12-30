@@ -130,6 +130,8 @@ func is_dragging() -> bool:
 	return _is_dragging
 
 func begin_drag() -> void:
+	if spawn_tween and spawn_tween.is_valid():
+		spawn_tween.custom_step(10.0)
 	_is_dragging = true
 	_stop_feedback_tween()
 	reset_visual_pivot()

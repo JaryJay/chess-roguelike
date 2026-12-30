@@ -484,12 +484,28 @@ func test_new_upgrades() -> void:
 		var got := [_count(setup.piece_types, BO), _count(setup.piece_types, BZ), _count(setup.piece_types, P)]
 		_check(got == cases[upgrade_name], "upgrade '%s' result" % upgrade_name, str(got))
 
+	# Ways out of berolinas and berserkers: name -> the army it leaves
+	var special_army: Array[Piece.Type] = [BO, BO, BZ, P]
+	var exits := {
+		"Back in line": [BO, BZ, P, P, P],
+		"Diagonal thinking": [BZ, P, Piece.Type.BISHOP, P],
+		"Anger management": [BO, BO, P, Piece.Type.ROOK, Piece.Type.BISHOP],
+		"Let me go back!": [BO, BO, Piece.Type.QUEEN],
+	}
+	for upgrade_name: String in exits:
+		var setup := GameSetup.new()
+		setup.piece_types = special_army.duplicate()
+		var u := _find_upgrade(upgrade_name)
+		_check(u.is_applicable(setup), "upgrade '%s' applies" % upgrade_name)
+		u.apply(setup)
+		_check(setup.piece_types == exits[upgrade_name], "upgrade '%s' result" % upgrade_name, str(setup.piece_types))
+
 	# Gamble: check every outcome is one of the allowed ones
 	for i in 20:
 		var setup := GameSetup.new()
 		setup.piece_types = army.duplicate()
 		_find_upgrade("Unleash the beast").apply(setup)
-		if not (_count(setup.piece_types, Piece.Type.KNIGHT) == 0 and _count(setup.piece_types, BZ) in [0, 1]):
+		if not (_count(setup.piece_types, Piece.Type.KNIGHT) == 0 and [_count(setup.piece_types, BZ), _count(setup.piece_types, P)] in [[1, 2], [0, 4]]):
 			_check(false, "upgrade 'Unleash the beast' outcome", str(setup.piece_types))
 			return
 	_check(true, "'Unleash the beast' only produces allowed outcomes (20 trials)")

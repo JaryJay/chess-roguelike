@@ -166,7 +166,7 @@
 		]
 	},
 	"berserker": {
-		"credit_cost": 600,
+		"credit_cost": 650,
 		"moves": [
 			{
 				"dir": [1, 0]
