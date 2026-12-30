@@ -5,8 +5,8 @@ class_name Game extends Node2D
 @onready var concede_modal: Control = $PauseLayer/ConcedeModal
 @onready var concede_button: Button = $PauseLayer/Modal/Rect/H/ConcedeButton
 @onready var exit_button: Button = $PauseLayer/Modal/Rect/H/ExitButton
-@onready var fight_label: Label = $UILayer/HUD/FightLabel
-@onready var side_banner: Control = $UILayer/HUD/SideBanner
+@onready var fight_label: Label = $PauseLayer/Modal/Rect/H/FightLabel
+@onready var fight_banner: Control = $UILayer/HUD/FightBanner
 @onready var premoving_checkbox: CheckButton = $PauseLayer/Modal/Rect/H/PremovingCheckBox
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
@@ -28,6 +28,7 @@ var _run_over: bool = false
 var _offered_rewards: Array[Reward] = []
 var _record: GameRecord
 var _after_review: Callable
+var _banner_tween: Tween
 ## True between the end of a fight and whatever follows it, when conceding must not change the result
 var _result_pending: bool = false
 const GEAR_WHITE := preload("res://assets/ui/gear_white.png")
@@ -39,9 +40,7 @@ const WIN_DELAY := 1.0
 const LOSS_DELAY := 1.2
 # Long enough to read the boss's last line
 const BOSS_DELAY := 2.8
-const SIDE_BANNER_TIME := 1.8
-# Beside the boss's portrait
-const BOSS_FIGHT_LABEL_X := 330.0
+const BANNER_TIME := 1.8
 
 func _ready() -> void:
 	pause_menu.visibility_changed.connect(_update_hud)
@@ -53,8 +52,6 @@ func _update_hud() -> void:
 
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
-	# Forgets the side from an earlier run, so that a run starting as black points it out
-	Team.player_is_white = true
 	_init_settings_ui()
 	_track("run_started")
 	_start_fight()
@@ -77,21 +74,17 @@ func _init_settings_ui() -> void:
 # Note: initial board's game_over signal is connected via the scene file
 func _start_fight(saved_board: Board = null, saved_record: GameRecord = null) -> void:
 	_apply_boss_setup_if_needed()
-	side_banner.hide()
 	if not saved_board:
-		var was_white := Team.player_is_white
 		_pick_side()
-		if Team.player_is_white != was_white:
-			_show_side_banner()
 		stats.start_fight()
 	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
-	_update_fight_label()
 	_bind_board()
 	board.init_with_game_setup(game_setup, saved_board)
 	_record = saved_record if saved_record else GameRecord.create(game_setup, fight_number, board.b)
 	_result_pending = board.b.is_match_over()
 	_setup_boss_controller_if_needed()
 	_show_first_turn()
+	_show_fight_banner()
 	_save_run(board.b)
 
 func _save_run(current_board: Board, rewards: Array[Reward] = []) -> void:
@@ -137,22 +130,27 @@ func _pick_side() -> void:
 	else:
 		Team.player_is_white = not game_setup.difficulty.random_side or randf() < 0.5
 
-func _show_side_banner() -> void:
+func _show_fight_banner() -> void:
+	if _banner_tween:
+		_banner_tween.kill()
+	fight_banner.hide()
+	if board.b.is_match_over():
+		return
+	%BannerFightLabel.visible = not game_setup.classic_mode
+	%BannerFightLabel.text = _fight_text()
 	%SideLabel.text = "You play as %s" % ("white" if Team.player_is_white else "black")
 	%SideIcon.material = PieceSprite2D.material_for(Team.player_is_white)
-	side_banner.show()
-	side_banner.modulate.a = 0.0
-	var tw := side_banner.create_tween()
-	tw.tween_property(side_banner, "modulate:a", 1.0, 0.25)
-	tw.tween_interval(SIDE_BANNER_TIME)
-	tw.tween_property(side_banner, "modulate:a", 0.0, 0.4)
-	tw.tween_callback(side_banner.hide)
+	fight_banner.show()
+	fight_banner.modulate.a = 0.0
+	_banner_tween = create_tween()
+	_banner_tween.tween_property(fight_banner, "modulate:a", 1.0, 0.25)
+	_banner_tween.tween_interval(BANNER_TIME)
+	_banner_tween.tween_property(fight_banner, "modulate:a", 0.0, 0.4)
+	_banner_tween.tween_callback(fight_banner.hide)
 
-func _update_fight_label() -> void:
-	fight_label.visible = not game_setup.classic_mode
-	fight_label.text = "Fight %s" % GameSetup.fight_name(fight_number)
-	if game_setup.is_boss_fight:
-		fight_label.position.x = BOSS_FIGHT_LABEL_X
+func _fight_text(prefix: String = "Fight") -> String:
+	var text := "%s %s" % [prefix, GameSetup.fight_name(fight_number)]
+	return text + " Boss" if fight_number % BOSS_INTERVAL == 0 else text
 
 func _setup_boss_controller_if_needed() -> void:
 	if game_setup.is_boss_fight:
@@ -239,10 +237,7 @@ func _offer_rewards(rewards: Array[Reward]) -> void:
 	_offered_rewards = rewards
 	_save_run(null, rewards)
 	ui_layer.hide()
-	var next_fight := "Next Fight: %s" % GameSetup.fight_name(fight_number)
-	if fight_number % BOSS_INTERVAL == 0:
-		next_fight += " Boss"
-	reward_select_ui.open(game_setup, rewards, next_fight)
+	reward_select_ui.open(game_setup, rewards, _fight_text("Next Fight:"))
 
 func _on_reward_select_ui_reward_applied(reward: Reward, outcome: int) -> void:
 	_track("reward_chosen", {
@@ -380,6 +375,8 @@ func _leave(scene_path: String) -> void:
 	queue_free()
 
 func _open_pause_menu() -> void:
+	fight_label.visible = not game_setup.classic_mode
+	fight_label.text = _fight_text("Next Fight:" if reward_select_ui.visible else "Fight")
 	concede_button.visible = not (_result_pending or _run_over)
 	exit_button.text = "Exit" if _run_over else "Save & Exit"
 	pause_menu.show()

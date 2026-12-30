@@ -1,6 +1,6 @@
 extends Node
 
-## Checks leaving and conceding a run, fight numbers, the side banner and choosing a faction.
+## Checks leaving and conceding a run, fight numbers, the banner and choosing a faction.
 ##
 ## User args (after --):
 ##   --screenshots=<dir>  save PNGs of each stage to <dir>
@@ -33,7 +33,7 @@ func _ready() -> void:
 	await _test_leaving()
 	await _test_conceding()
 	await _test_next_fight()
-	await _test_side_banner()
+	await _test_fight_banner()
 	await _test_factions()
 
 	RunSave.delete()
@@ -47,8 +47,8 @@ func _test_fight_names() -> void:
 
 func _test_leaving() -> void:
 	await _open(3)
-	_check(_game.fight_label.text == "Fight 1-3", "the fight number shows")
 	_game._on_pause_button_pressed()
+	_check(_game.fight_label.is_visible_in_tree() and _game.fight_label.text == "Fight 1-3", "the pause menu has the fight number")
 	await _wait(0.4)
 	_screenshot("pause")
 	_check(_game.exit_button.text == "Save & Exit" and _game.concede_button.visible, "a run can be left or conceded")
@@ -60,7 +60,7 @@ func _test_leaving() -> void:
 	await _wait(0.5)
 	_game = get_tree().root.get_children().filter(func(n: Node): return n is Game).back()
 	_check(_game.fight_number == 3, "continuing goes back to the same fight")
-	_check(not _game.side_banner.visible, "continuing doesn't announce the side")
+	_check(_banner() == "Fight 1-3, You play as white", "continuing shows the banner again")
 
 func _test_conceding() -> void:
 	await _open(2)
@@ -94,22 +94,23 @@ func _test_next_fight() -> void:
 		_check(_game.reward_select_ui._next_fight_label.text == expected, "upgrades after fight %d say %s" % [fight, expected])
 		_screenshot("upgrades_%d" % fight)
 	_game._open_pause_menu()
+	_check(_game.fight_label.text == "Next Fight: 2-1", "the pause menu has the next fight while choosing an upgrade")
 	_game.concede_button.pressed.emit()
 	_press("ConfirmButton")
 	await _wait(0.4)
 	_check(_game.run_summary.visible and not _game.reward_select_ui.visible, "a run can be conceded while choosing an upgrade")
 
-func _test_side_banner() -> void:
+func _test_fight_banner() -> void:
 	await _open(BLACK_BOSS_FIGHT - 1)
-	_check(not _game.side_banner.visible, "nothing is announced while the side stays the same")
+	_check(_banner() == "Fight 3-4, You play as white", "each fight starts with its number and side")
 	_game._clear_board()
 	_game.fight_number = BLACK_BOSS_FIGHT
 	_game.recreate_board()
 	await _wait(0.8)
-	_check(_game.side_banner.visible and _game.get_node("%SideLabel").text == "You play as black", "turning black is announced")
-	_screenshot("side")
+	_check(_banner() == "Fight 3-5 Boss, You play as black", "bosses and playing as black are pointed out")
+	_screenshot("banner")
 	await _wait(2.5)
-	_check(not _game.side_banner.visible, "the banner goes away by itself")
+	_check(not _game.fight_banner.visible, "the banner goes away by itself")
 	_screenshot("boss")
 	Team.player_is_white = true
 
@@ -155,6 +156,11 @@ func _mouse_button(pos: Vector2, pressed: bool) -> void:
 	event.pressed = pressed
 	event.position = pos
 	get_viewport().push_input(event, true)
+
+func _banner() -> String:
+	if not _game.fight_banner.is_visible_in_tree():
+		return ""
+	return "%s, %s" % [_game.get_node("%BannerFightLabel").text, _game.get_node("%SideLabel").text]
 
 func _press(button_name: String) -> void:
 	(_game.concede_modal.find_child(button_name) as Button).pressed.emit()

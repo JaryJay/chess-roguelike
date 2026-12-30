@@ -125,18 +125,7 @@ script = ExtResource("10_gear_script")
 visible = false
 layout_mode = 1
 
-[node name="FightLabel" type="Label" parent="UILayer/HUD"]
-layout_mode = 1
-offset_left = 50.0
-offset_top = 32.0
-offset_right = 350.0
-offset_bottom = 84.0
-theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 40
-text = "Fight 1-1"
-vertical_alignment = 1
-
-[node name="SideBanner" type="PanelContainer" parent="UILayer/HUD"]
+[node name="FightBanner" type="PanelContainer" parent="UILayer/HUD"]
 visible = false
 layout_mode = 1
 anchors_preset = 8
@@ -148,12 +137,12 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="H" type="HBoxContainer" parent="UILayer/HUD/SideBanner"]
+[node name="H" type="HBoxContainer" parent="UILayer/HUD/FightBanner"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
 
-[node name="SideIcon" type="TextureRect" parent="UILayer/HUD/SideBanner/H"]
+[node name="SideIcon" type="TextureRect" parent="UILayer/HUD/FightBanner/H"]
 unique_name_in_owner = true
 texture_filter = 4
 custom_minimum_size = Vector2(60, 80)
@@ -163,11 +152,23 @@ texture = ExtResource("13_king")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SideLabel" type="Label" parent="UILayer/HUD/SideBanner/H"]
+[node name="V" type="VBoxContainer" parent="UILayer/HUD/FightBanner/H"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="BannerFightLabel" type="Label" parent="UILayer/HUD/FightBanner/H/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Fight 1-1"
+
+[node name="SideLabel" type="Label" parent="UILayer/HUD/FightBanner/H/V"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 44
 text = "You play as black"
 
 [node name="PauseLayer" type="CanvasLayer" parent="." unique_id=1144448722]
@@ -211,6 +212,11 @@ layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Paused"
 label_settings = SubResource("LabelSettings_pfcdr")
+horizontal_alignment = 1
+
+[node name="FightLabel" type="Label" parent="PauseLayer/Modal/Rect/H"]
+layout_mode = 2
+text = "Fight 1-1"
 horizontal_alignment = 1
 
 [node name="PremovingCheckBox" type="CheckButton" parent="PauseLayer/Modal/Rect/H" unique_id=1728682171]
