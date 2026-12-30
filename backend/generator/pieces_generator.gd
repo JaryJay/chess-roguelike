@@ -1,6 +1,9 @@
 class_name PiecesGenerator
 
-const MIN_PAWN_RUNWAY := 4
+## Arrangements to choose from when holes box some pieces in
+const ARRANGEMENTS_TO_TRY := 40
+## The most home squares an arrangement can leave empty behind the pawns
+const MAX_GAPS := 4
 
 ## Only the types that can be generated
 ## Note that the king is not included here
@@ -44,7 +47,6 @@ static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Te
 				king_row_tiles.append(t)
 	
 	assert(king_row_tiles.size() > 0, "No tiles found for king's back row")
-	king.pos = king_row_tiles.pick_random()
 	
 	# Arrange the rest in this team's half, closest to home first.
 	# The king's tile must be removed after halving: each army removes a different
@@ -52,19 +54,46 @@ static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Te
 	var home_first := tiles.duplicate()
 	if team.is_player():
 		home_first.reverse()
-	var own_half := home_first.slice(0, tiles.size() / 2)
-	own_half.erase(king.pos)
-	_place_pieces(board, pieces, king, own_half, team)
+	var home_half := home_first.slice(0, tiles.size() / 2)
+	
+	var best_positions: Array = []
+	var fewest_boxed_in := INF
+	for i in ARRANGEMENTS_TO_TRY:
+		king.pos = king_row_tiles.pick_random()
+		var own_half := home_half.duplicate()
+		own_half.erase(king.pos)
+		# Starts with a tight formation, and loosens up if that doesn't work
+		_place_pieces(board, pieces, king, own_half, team, MAX_GAPS * i / (ARRANGEMENTS_TO_TRY - 1))
+		var boxed_in := pieces.filter(func(p: Piece): return is_boxed_in(p, board)).size()
+		if boxed_in < fewest_boxed_in:
+			fewest_boxed_in = boxed_in
+			best_positions = pieces.map(func(p: Piece): return p.pos)
+		if boxed_in == 0:
+			break
+	for i in army_size:
+		pieces[i].pos = best_positions[i]
 
-## Pieces fill the squares closest to home, and pawns line up in front of them.
+## Whether the piece couldn't move even if every other piece was out of the way
+static func is_boxed_in(piece: Piece, board: Board) -> bool:
+	var empty_board := Board.new(board.tile_map, BoardPieceMap.new())
+	return piece.get_available_moves(empty_board).is_empty()
+
+## Pawns want half of the board's rows ahead of them
+static func min_pawn_runway(board: Board) -> int:
+	var tiles := board.tile_map.get_all_tiles()
+	return (tiles[-1].y - tiles[0].y + 1) / 2
+
+## Pieces fill the squares closest to home, except for up to `gaps` of them, and pawns line up in front.
 ## Pawns prefer squares with enough room ahead that also shield a piece, then any
 ## with enough room, then whichever have the most room.
-static func _place_pieces(board: Board, pieces: Array[Piece], king: Piece, own_half: Array[Vector2i], team: Team) -> void:
+static func _place_pieces(board: Board, pieces: Array[Piece], king: Piece, own_half: Array[Vector2i], team: Team, gaps: int) -> void:
 	var pawns := pieces.filter(func(p: Piece): return PieceRules.get_rule(p.type).can_promote)
 	var others := pieces.filter(func(p: Piece): return p != king and not PieceRules.get_rule(p.type).can_promote)
 	
-	var piece_tiles := own_half.slice(0, others.size())
+	var num_home_tiles := mini(others.size() + gaps, own_half.size() - pawns.size())
+	var piece_tiles := own_half.slice(0, num_home_tiles)
 	piece_tiles.shuffle()
+	piece_tiles.resize(others.size())
 	for i: int in others.size():
 		others[i].pos = piece_tiles[i]
 	
@@ -72,8 +101,9 @@ static func _place_pieces(board: Board, pieces: Array[Piece], king: Piece, own_h
 	var shielding: Array[Vector2i] = []
 	var roomy: Array[Vector2i] = []
 	var cramped: Array[Vector2i] = []
-	for tile: Vector2i in own_half.slice(others.size()):
-		if board.tile_map.runway(tile, team) < MIN_PAWN_RUNWAY:
+	var min_runway := min_pawn_runway(board)
+	for tile: Vector2i in own_half.slice(num_home_tiles):
+		if board.tile_map.runway(tile, team) < min_runway:
 			cramped.append(tile)
 		elif tile + backward == king.pos or piece_tiles.has(tile + backward):
 			shielding.append(tile)
@@ -82,7 +112,12 @@ static func _place_pieces(board: Board, pieces: Array[Piece], king: Piece, own_h
 	cramped.sort_custom(func(a: Vector2i, b: Vector2i):
 		return board.tile_map.runway(a, team) > board.tile_map.runway(b, team))
 	
-	var pawn_tiles := shielding + roomy + cramped
+	# With gaps, pawns also spread out to open lines for the pieces behind them
+	var pawn_tiles := shielding + roomy
+	if gaps > 0:
+		pawn_tiles = pawn_tiles.slice(0, pawns.size() + gaps)
+		pawn_tiles.shuffle()
+	pawn_tiles += cramped
 	for i: int in pawns.size():
 		pawns[i].pos = pawn_tiles[i]
 
