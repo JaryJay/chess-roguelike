@@ -49,6 +49,7 @@ func _ready() -> void:
 	test_new_upgrades()
 	test_reward_outcomes()
 	test_reward_pick()
+	test_jesters_are_rare()
 	test_move_patterns()
 	test_promotion_zone()
 	test_board_generation()
@@ -550,6 +551,27 @@ func test_reward_pick() -> void:
 	Rewards.rewards = no_rewards
 	_check(Rewards.pick(none_apply, 3).is_empty(), "Rewards.pick with no rewards returns nothing")
 	Rewards.rewards = saved
+
+func test_jesters_are_rare() -> void:
+	seed(1)
+	var counts := {}
+	for i in 5000:
+		var type := PiecesGenerator.generate_piece_type(1000)
+		counts[type] = counts.get(type, 0) + 1
+	var ratio: float = counts.get(Piece.Type.JESTER, 0) / float(counts[Piece.Type.KNIGHT])
+	_check(ratio > 0.2 and ratio < 0.4, "enemy armies have about 0.3 jesters per knight", str(ratio))
+
+	for faction in Config.factions:
+		var setup := GameSetup.new()
+		setup.piece_types = faction.piece_types
+		var offers := 0
+		for i in 5000:
+			if Rewards.pick(setup, 3).any(func(r: Reward): return r.get_piece_types().has(Piece.Type.JESTER)):
+				offers += 1
+		var chance := offers / 5000.0
+		print("  jester offered to %s: %.1f%%" % [faction.name, chance * 100])
+		_check(chance > 0.03 and chance < 0.2, "jesters are a rare reward for %s" % faction.name, str(chance))
+	randomize()
 
 func _pattern_has(pattern: MovePattern, offset: Vector2i, flags: int) -> bool:
 	return pattern.squares.get(offset, 0) == flags

@@ -2,6 +2,8 @@ class_name PieceRule
 
 var tags: Array[String]
 var credit_cost: int
+## How often enemy armies and rewards include the piece, relative to a normal piece at 1
+var frequency: float
 ## Move abilities in board coordinates for each side. Player pieces face up the
 ## board (-y) and enemy pieces face down (+y), so the two lists differ only for
 ## pieces with asymmetric moves.
@@ -19,9 +21,10 @@ var tracks_moved: bool
 
 ## `relative_moves` use pieces.json's team-relative convention: +x is right and
 ## +y is forward, from the point of view of the team that owns the piece.
-func _init(_tags: Array[String], relative_moves: Array[PieceMoveAbility], _credit_cost: int) -> void:
+func _init(_tags: Array[String], relative_moves: Array[PieceMoveAbility], _credit_cost: int, _frequency: float = 1.0) -> void:
 	tags = _tags
 	credit_cost = _credit_cost
+	frequency = _frequency
 	player_moves = []
 	enemy_moves = []
 	for move in relative_moves:

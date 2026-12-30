@@ -55,7 +55,7 @@ static func load_pieces() -> void:
 				moves.append(PieceMoveAbility.new(dir, dist, first_move_dist, CAPTURE_MODES[capture_str]))
 		
 		assert(Piece.STRING_TO_TYPE.has(piece_type), "Unknown piece type '%s' in pieces.json" % piece_type)
-		piece_type_to_rules[Piece.STRING_TO_TYPE[piece_type]] = PieceRule.new(tags, moves, credit_cost)
+		piece_type_to_rules[Piece.STRING_TO_TYPE[piece_type]] = PieceRule.new(tags, moves, credit_cost, pieces[piece_type].get("frequency", 1.0))
 
 static func get_rule(piece_type: Piece.Type) -> PieceRule:
 	return piece_type_to_rules[piece_type]

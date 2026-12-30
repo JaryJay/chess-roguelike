@@ -44,6 +44,14 @@ func get_piece_types() -> Array[Piece.Type]:
 				piece_types.append(piece_type)
 	return piece_types
 
+## As rare as the rarest piece it can give
+func get_frequency() -> float:
+	var frequency := 1.0
+	for outcome in outcomes:
+		for piece_type in outcome.add_types:
+			frequency = minf(frequency, PieceRules.get_rule(piece_type).frequency)
+	return frequency
+
 func get_outcome_count() -> int:
 	return outcomes.size()
 
@@ -54,15 +62,10 @@ func get_outcome_chance(index: int) -> float:
 	return outcomes[index].weight / total_weight
 
 func roll_outcome() -> int:
-	var total_weight := 0.0
+	var weights: Array[float] = []
 	for outcome in outcomes:
-		total_weight += outcome.weight
-	var value := randf() * total_weight
-	for i in outcomes.size():
-		if value < outcomes[i].weight:
-			return i
-		value -= outcomes[i].weight
-	return outcomes.size() - 1
+		weights.append(outcome.weight)
+	return WeightedRandom.pick_index(weights)
 
 func apply(game_setup: GameSetup, outcome: int = -1) -> void:
 	if outcome == -1:

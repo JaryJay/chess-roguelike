@@ -187,6 +187,7 @@
 	},
 	"jester": {
 		"credit_cost": 350,
+		"frequency": 0.3,
 		"tags": ["puppeteer"],
 		"moves": [
 			{
