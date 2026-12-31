@@ -207,7 +207,7 @@ func _to_bytes() -> PackedByteArray:
 	var relics := start.rules.relics
 	stream.put_u8(VERSION_WITH_RELICS if relics else VERSION)
 	if relics:
-		stream.put_u16(relics)
+		stream.put_u32(relics)
 	stream.put_u8(flags)
 	stream.put_u8(RESULTS.find(result))
 	stream.put_u16(fight_number)
@@ -255,7 +255,7 @@ static func _from_bytes(bytes: PackedByteArray) -> GameRecord:
 	var version := reader.u8()
 	if version != VERSION and version != VERSION_WITH_RELICS:
 		return null
-	var relics := reader.u16() if version == VERSION_WITH_RELICS else 0
+	var relics := reader.u32() if version == VERSION_WITH_RELICS else 0
 	if relics & ~RuleSet.ALL_RELICS:
 		return null
 	var record := GameRecord.new()
@@ -345,5 +345,9 @@ class Reader:
 	func u16() -> int:
 		var taken := take(2)
 		return 0 if failed else taken.decode_u16(0)
+
+	func u32() -> int:
+		var taken := take(4)
+		return 0 if failed else taken.decode_u32(0)
 
 #endregion

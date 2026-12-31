@@ -325,6 +325,9 @@ func test_random_games() -> void:
 			"random game %d: same moves after saving" % i)
 	var plain := GameRecord.create(_setup(army, -1), 1, _board(PAWN_GRID))
 	_check(Marshalls.base64_to_raw(plain.to_code().trim_prefix(GameRecord.CODE_PREFIX).left(4))[0] == 1, "codes: unchanged without relics")
+	plain.start.rules = RuleSet.new(1 << 31)
+	_check(plain._to_bytes().decode_u32(1) == 1 << 31, "codes: room for 32 relics")
+	_check(GameRecord.from_code(plain.to_code()) == null, "codes: unknown relics are refused")
 
 func test_saved_offers() -> void:
 	var save := RunSave.new()
