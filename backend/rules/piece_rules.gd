@@ -59,3 +59,11 @@ static func load_pieces() -> void:
 
 static func get_rule(piece_type: Piece.Type) -> PieceRule:
 	return piece_type_to_rules[piece_type]
+
+## For showing armies: the king, then the most expensive pieces first
+static func is_shown_before(a: Piece.Type, b: Piece.Type) -> bool:
+	if a == Piece.Type.KING or b == Piece.Type.KING:
+		return a == Piece.Type.KING and b != Piece.Type.KING
+	var cost_a := get_rule(a).credit_cost
+	var cost_b := get_rule(b).credit_cost
+	return cost_a > cost_b if cost_a != cost_b else a < b

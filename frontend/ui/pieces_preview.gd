@@ -6,7 +6,7 @@ signal piece_pressed(piece_type: Piece.Type)
 
 func set_piece_types(piece_types: Array[Piece.Type], team: Team = Team.PLAYER) -> void:
 	var sorted_piece_types: Array[Piece.Type] = piece_types.duplicate()
-	sorted_piece_types.sort()
+	sorted_piece_types.sort_custom(PieceRules.is_shown_before)
 
 	for child: Control in get_children():
 		if child != piece_texture_rect_template:

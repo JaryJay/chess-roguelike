@@ -23,7 +23,7 @@ func set_piece_types(piece_types: Array[Piece.Type]) -> void:
 		piece.queue_free()
 	_pieces.clear()
 	var sorted_types := piece_types.duplicate()
-	sorted_types.sort()
+	sorted_types.sort_custom(PieceRules.is_shown_before)
 	for piece_type: Piece.Type in sorted_types:
 		_insert_piece(piece_type)
 	_snap_to_layout()
@@ -95,7 +95,7 @@ func _input(event: InputEvent) -> void:
 func _insert_piece(piece_type: Piece.Type) -> PieceSprite:
 	var piece := PieceSprite.create(piece_type, PIECE_SCALE, ROW_HEIGHT)
 	var index := 0
-	while index < _pieces.size() and _pieces[index].piece_type <= piece_type:
+	while index < _pieces.size() and not PieceRules.is_shown_before(piece_type, _pieces[index].piece_type):
 		index += 1
 	add_child(piece)
 	if index < _pieces.size():
