@@ -10,6 +10,7 @@ static var max_board_size: int
 ## Boards for big armies can have more rows than this, so that they don't get too wide
 static var max_rows: int
 static var min_rows: int
+static var boss_min_rows: int
 ## Width of a board's middle compared to its ends. Below 1 is an hourglass, above 1 is round.
 static var min_middle_width: float
 static var max_middle_width: float
@@ -45,6 +46,7 @@ static func load_config() -> void:
 	assert(max_board_size >= 8 and max_board_size <= 16, "Max board size must fit a classic board, and Board.hash() supports up to 16")
 	min_rows = config["min_rows"]
 	max_rows = config["max_rows"]
+	boss_min_rows = config["boss_min_rows"]
 	assert(min_rows <= max_rows and max_rows <= max_board_size, "Rows must be a valid range that fits on the grid")
 	min_middle_width = config["min_middle_width"]
 	max_middle_width = config["max_middle_width"]

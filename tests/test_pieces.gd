@@ -664,13 +664,13 @@ func test_board_generation() -> void:
 			problems["too crowded"] = problems.get("too crowded", 0) + 1
 		if tiles.size() < (Config.boss_min_tiles if is_boss else Config.min_tiles):
 			problems["too small"] = problems.get("too small", 0) + 1
-		if tiles[-1].y - tiles[0].y + 1 < Config.min_rows:
+		if tiles[-1].y - tiles[0].y + 1 < (Config.boss_min_rows if is_boss else Config.min_rows):
 			problems["too short"] = problems.get("too short", 0) + 1
 		if _count_connected(b, tiles[0]) != tiles.size():
 			problems["disconnected"] = problems.get("disconnected", 0) + 1
 		if is_boss and tiles.any(func(t: Vector2i): return not b.tile_map.has_tile(Vector2i(11 - t.x, t.y)) or not b.tile_map.has_tile(Vector2i(t.x, 11 - t.y))):
 			problems["not mirrored"] = problems.get("not mirrored", 0) + 1
-		if is_boss and range(12).any(func(y: int): return not b.tile_map.has_tile(Vector2i(5, y))):
+		if is_boss and range(tiles[0].y, tiles[-1].y + 1).any(func(y: int): return not b.tile_map.has_tile(Vector2i(5, y))):
 			problems["split in two"] = problems.get("split in two", 0) + 1
 
 		b = PiecesGenerator.populate_board(b, player_types, enemy_types)

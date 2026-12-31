@@ -1,7 +1,8 @@
 {
 	"max_board_size": 12,
-	"min_rows": 6,
+	"min_rows": 7,
 	"max_rows": 8,
+	"boss_min_rows": 10,
 	"min_middle_width": 0.55,
 	"max_middle_width": 2.0,
 	"min_empty_squares": 0.5,

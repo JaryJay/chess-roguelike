@@ -26,12 +26,15 @@ static func generate_board(num_pieces: int) -> Board:
 		cols = _cols_for(num_tiles, outline, fill)
 	return _board_from(_grow(mini(cols, Config.max_board_size), outline, num_tiles, false))
 
-## Boss boards use every row of the grid and are mirrored both ways
+## Boss boards are mirrored both ways, with an even number of rows and columns to line up with the center of the grid
 static func generate_boss_board(num_pieces: int) -> Board:
 	var num_tiles := maxi(ceili(num_pieces / (1.0 - Config.boss_empty_squares)), Config.boss_min_tiles)
-	var outline := _outline(Config.max_board_size, _random_middle_width())
+	var rows := randi_range(ceili(Config.boss_min_rows / 2.0), Config.max_board_size / 2) * 2
+	while rows < Config.max_board_size and num_tiles > int(rows * Config.max_board_size * MAX_FILL):
+		rows += 2
+	var outline := _outline(rows, _random_middle_width())
 	var cols := _cols_for(num_tiles, outline, randf_range(MIN_FILL, MAX_FILL))
-	cols += cols % 2 # Lines up with the center of the grid
+	cols += cols % 2
 	return _board_from(_grow(mini(cols, Config.max_board_size), outline, num_tiles, true))
 
 ## Picks evenly on a log scale, so that 0.5 and 2 are equally far from 1
