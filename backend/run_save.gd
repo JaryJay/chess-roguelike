@@ -15,7 +15,9 @@ var player_is_white: bool
 var board: Board = null
 ## How the current fight got to `board`. Null whenever that is, and in older saves.
 var record: GameRecord = null
-## The rewards to choose from, empty unless the player is choosing one
+## Whether the Pocket Watch was used in the current fight
+var used_pocket_watch := false
+## The rewards or relics to choose from, empty unless the player is choosing one
 var rewards: Array[Reward] = []
 
 func write() -> void:
@@ -26,6 +28,8 @@ func write() -> void:
 		"difficulty": game_setup.difficulty.name,
 		"piece_types": game_setup.piece_types,
 		"enemy_credits": game_setup.enemy_credits,
+		"relics": game_setup.relics,
+		"used_pocket_watch": used_pocket_watch,
 		"fight_number": fight_number,
 		"stats": stats.to_dict(),
 		"player_is_white": player_is_white,
@@ -72,16 +76,19 @@ static func read() -> RunSave:
 		save.game_setup.faction = Config.factions[faction]
 	save.game_setup.piece_types.assign(data["piece_types"])
 	save.game_setup.enemy_credits = data["enemy_credits"]
+	# Missing from older saves
+	save.game_setup.relics = data.get("relics", 0)
+	save.used_pocket_watch = data.get("used_pocket_watch", false)
 	save.fight_number = data["fight_number"]
 	save.stats = RunStats.from_dict(data["stats"])
 	save.player_is_white = data["player_is_white"]
 	if not data["board"].is_empty():
-		save.board = _board_from_dict(data["board"])
+		save.board = _board_from_dict(data["board"], RuleSet.new(save.game_setup.relics))
 		save.record = GameRecord.from_code(data.get("record", ""))
 	for reward_name: String in data["rewards"]:
-		var reward := Rewards.rewards.find_custom(func(r: Reward): return r.display_name == reward_name)
-		if reward != -1:
-			save.rewards.append(Rewards.rewards[reward])
+		for reward: Reward in Rewards.rewards + RelicLibrary.relics:
+			if reward.display_name == reward_name:
+				save.rewards.append(reward)
 	return save
 
 static func delete() -> void:
@@ -97,16 +104,16 @@ static func _board_to_dict(b: Board) -> Dictionary:
 	data["previous"] = b.previous_boards.map(_position_to_dict)
 	return data
 
-static func _board_from_dict(data: Dictionary) -> Board:
+static func _board_from_dict(data: Dictionary, rules: RuleSet) -> Board:
 	var tiles: Array[Vector2i] = []
 	tiles.assign(data["tiles"])
 	var tile_map := BoardTileMap.new()
 	tile_map.set_tiles(tiles)
-	var b := _position_from_dict(data, tile_map)
+	var b := _position_from_dict(data, tile_map, rules)
 	b.turn_number = data["turn_number"]
 	b.position_counts = data["position_counts"]
 	for previous: Dictionary in data["previous"]:
-		b.previous_boards.append(_position_from_dict(previous, tile_map))
+		b.previous_boards.append(_position_from_dict(previous, tile_map, rules))
 	return b
 
 static func _position_to_dict(b: Board) -> Dictionary:
@@ -116,8 +123,8 @@ static func _position_to_dict(b: Board) -> Dictionary:
 			func(p: Piece): return [p.type, p.team.is_player(), p.pos, p.info]),
 	}
 
-static func _position_from_dict(data: Dictionary, tile_map: BoardTileMap) -> Board:
-	var b := Board.new(tile_map)
+static func _position_from_dict(data: Dictionary, tile_map: BoardTileMap, rules: RuleSet) -> Board:
+	var b := Board.new(tile_map, null, rules)
 	b.team_to_move = Team.PLAYER if data["player_to_move"] else Team.ENEMY_AI
 	for p: Array in data["pieces"]:
 		b.piece_map.put_piece(p[2], Piece.new(p[0], Team.PLAYER if p[1] else Team.ENEMY_AI, p[2], p[3]))

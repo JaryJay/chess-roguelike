@@ -37,6 +37,10 @@ func setup(boss_data: Bosses.BossData, board_node: BoardNode, ai_thread: AIThrea
 	board_node.boss_intro_finished.connect(_say.bind("game_start", true))
 	boss_face.setup(boss_data)
 
+## For when the position changes without anyone moving
+func forget_evaluation() -> void:
+	_previous_eval = NAN
+
 # Search results are only comparable with each other, so blunders are judged from one AI turn to
 # the next. Positive favours the player.
 func _on_ai_move_found(_move: Move, evaluation: float) -> void:

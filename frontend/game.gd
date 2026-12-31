@@ -15,6 +15,8 @@ class_name Game extends Node2D
 @onready var ui_layer: CanvasLayer = $UILayer
 @onready var hud: Control = $UILayer/HUD
 @onready var pause_button: TextureButton = $UILayer/HUD/PauseButton
+@onready var relic_bar: RelicBar = $UILayer/HUD/RelicBar
+@onready var relic_popup: RelicPopup = $RelicPopup
 @onready var turn_indicator: TurnIndicator = $UILayer/HUD/TurnIndicator
 @onready var boss_face_node: BossFaceNode = $BossFaceNode
 @onready var boss_fight_controller: BossFightController = $BossFightController
@@ -26,6 +28,9 @@ var fight_number: int = 1
 var stats := RunStats.new()
 var _run_over: bool = false
 var _offered_rewards: Array[Reward] = []
+## What to offer once the player has a relic
+var _next_rewards: Array[Reward] = []
+var _used_pocket_watch := false
 var _record: GameRecord
 var _after_review: Callable
 var _banner_tween: Tween
@@ -36,6 +41,8 @@ const GEAR_BLACK := preload("res://assets/ui/gear_black.png")
 const BOSS_INTERVAL := GameSetup.BOSS_INTERVAL
 const NUM_BOSSES := 3
 const REWARD_COUNT := 3
+const CLOVER_REWARD_COUNT := 4
+const RELIC_COUNT := 3
 const WIN_DELAY := 1.0
 const LOSS_DELAY := 1.2
 # Long enough to read the boss's last line
@@ -61,6 +68,7 @@ func init_with_save(save: RunSave) -> void:
 	fight_number = save.fight_number
 	stats = save.stats
 	Team.player_is_white = save.player_is_white
+	_used_pocket_watch = save.used_pocket_watch
 	_init_settings_ui()
 	if save.rewards.is_empty():
 		_start_fight(save.board, save.record)
@@ -77,11 +85,15 @@ func _start_fight(saved_board: Board = null, saved_record: GameRecord = null) ->
 	if not saved_board:
 		_pick_side()
 		stats.start_fight()
+		_used_pocket_watch = false
 	pause_button.texture_normal = GEAR_WHITE if Team.player_is_white else GEAR_BLACK
 	_bind_board()
 	board.init_with_game_setup(game_setup, saved_board)
 	_record = saved_record if saved_record else GameRecord.create(game_setup, fight_number, board.b)
 	_result_pending = board.b.is_match_over()
+	relic_bar.set_relics(game_setup.relics)
+	turn_indicator.make_room_for_relics(game_setup.relics != 0)
+	_update_pocket_watch()
 	_setup_boss_controller_if_needed()
 	_show_first_turn()
 	_show_fight_banner()
@@ -94,6 +106,7 @@ func _save_run(current_board: Board, rewards: Array[Reward] = []) -> void:
 	save.game_setup = game_setup
 	save.fight_number = fight_number
 	save.stats = stats
+	save.used_pocket_watch = _used_pocket_watch
 	save.player_is_white = Team.player_is_white
 	save.board = current_board
 	save.record = _record if current_board else null
@@ -181,6 +194,9 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 	saved_game_result = game_result
 	_record.result = game_result
 	_result_pending = true
+	relic_popup.close()
+	if game_result == Match.Result.WIN and not board.b.is_team_in_check(Team.ENEMY_AI):
+		relic_bar.pulse(RuleSet.Relics.LAUREL_WREATH)
 	_track("fight_ended", {
 		"result": Match.Result.find_key(game_result).to_lower(),
 		"boss": Bosses.get_boss(game_setup.boss_index).name if game_setup.is_boss_fight else "",
@@ -231,7 +247,14 @@ func _advance_after_win() -> void:
 	if game_setup.classic_mode:
 		recreate_board()
 	else:
-		_offer_rewards(Rewards.pick(game_setup, REWARD_COUNT))
+		var relics: Array[Reward] = []
+		if game_setup.is_boss_fight:
+			relics = RelicLibrary.pick(game_setup, RELIC_COUNT)
+		_offer_rewards(relics if not relics.is_empty() else _pick_upgrades())
+
+func _pick_upgrades() -> Array[Reward]:
+	var has_clover := game_setup.relics & RuleSet.Relics.FOUR_LEAF_CLOVER
+	return Rewards.pick(game_setup, CLOVER_REWARD_COUNT if has_clover else REWARD_COUNT)
 
 func _offer_rewards(rewards: Array[Reward]) -> void:
 	_offered_rewards = rewards
@@ -245,7 +268,9 @@ func _on_reward_select_ui_reward_applied(reward: Reward, outcome: int) -> void:
 		"chosen": reward.display_name,
 		"outcome": outcome,
 	})
-	_save_run(null)
+	if reward.get_kind() == Reward.Kind.RELIC:
+		_next_rewards = _pick_upgrades()
+	_save_run(null, _next_rewards)
 
 func _end_run(result: String, title: String, subtitle: String) -> void:
 	if _run_over:
@@ -279,6 +304,7 @@ func _review_fight(next: Callable) -> void:
 	_after_review = next
 	ui_layer.hide()
 	_hide_pause_menus()
+	relic_popup.close()
 	boss_face_node.hide()
 	replay_panel.open_after_fight(board, _record)
 
@@ -343,6 +369,14 @@ func _on_confirm_concede_button_pressed() -> void:
 	_review_fight(show_summary)
 
 func _on_reward_select_ui_finished() -> void:
+	# The run was conceded while a reward was still animating
+	if _run_over:
+		return
+	if not _next_rewards.is_empty():
+		var rewards := _next_rewards
+		_next_rewards = []
+		_offer_rewards(rewards)
+		return
 	recreate_board()
 
 func recreate_board() -> void:
@@ -361,7 +395,36 @@ func _bind_board() -> void:
 			stats.record_move(mover, move)
 			_record.moves.append(move)
 			turn_indicator.show_turn(after_board)
-			_save_run(after_board))
+			_save_run(after_board)
+			_update_pocket_watch())
+
+func _can_take_back() -> bool:
+	return game_setup.relics & RuleSet.Relics.POCKET_WATCH != 0 and not _used_pocket_watch and not _result_pending \
+		and board.b.team_to_move == Team.PLAYER and _record.moves.size() >= 2
+
+func _update_pocket_watch() -> void:
+	relic_bar.set_used(RuleSet.Relics.POCKET_WATCH, _used_pocket_watch)
+	relic_popup.set_pocket_watch(_can_take_back(), _used_pocket_watch)
+
+func _on_relic_popup_take_back_pressed() -> void:
+	if not _can_take_back():
+		return
+	var after := board.b
+	var undone := _record.moves.slice(-2)
+	var before := _record.rewind(undone.size())
+	if before == null:
+		return
+	_used_pocket_watch = true
+	stats.undo_moves(before, after, undone)
+	boss_fight_controller.forget_evaluation()
+	board.take_back(before, _record.moves.back() if not _record.moves.is_empty() else null)
+	turn_indicator.show_turn(before)
+	_save_run(before)
+	_update_pocket_watch()
+
+func _on_relic_bar_relic_pressed(relic: Relic) -> void:
+	_cancel_board_pointer()
+	relic_popup.open(relic)
 
 func _on_run_summary_closed() -> void:
 	_leave("res://main.tscn" if game_setup.classic_mode else "res://frontend/ui/game_creation.tscn")

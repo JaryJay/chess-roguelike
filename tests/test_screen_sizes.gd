@@ -16,6 +16,8 @@ const BIG_ARMY: Array[Piece.Type] = [
 	Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN, Piece.Type.PAWN,
 ]
 
+const TWO_RELICS := RuleSet.Relics.POCKET_WATCH | RuleSet.Relics.THERAPY_COUCH
+
 var _sizes: Array[Vector2i] = [
 	Vector2i(1280, 576), Vector2i(1600, 720), Vector2i(1920, 1080), Vector2i(2560, 1600)]
 var _screenshot_dir: String = ""
@@ -111,6 +113,11 @@ func _test_fight() -> void:
 	await _wait(1.0)
 	await _check_screen("inspect", game.board.inspect_ui)
 	game.board.inspect_ui.close()
+	await _wait(0.3)
+	for relic in RelicLibrary.relics:
+		game.relic_popup.open(relic)
+		await _check_screen("relic_%s" % relic.id, game.relic_popup)
+	game.relic_popup.close()
 	game.pause_menu.show()
 	await _check_screen("pause", game.pause_menu)
 	game.pause_menu.hide()
@@ -161,11 +168,13 @@ func _check_replay_panel(stage: String, panel: ReplayPanel) -> void:
 		_check(not frame.intersects(_rect_of(control)), "%s: the panel is clear of %s" % [stage, control.name], str(frame))
 
 func _test_boss_fight() -> void:
-	var game := await _open_game(15, BIG_ARMY)
+	var game := await _open_game(15, BIG_ARMY, TWO_RELICS)
 	await _wait(4.0)
 	game.boss_face_node.clear()
 	game.boss_face_node.say(LONG_SPEECH)
 	await _wait(3.0)
+	game.board._inspect_hint.text = "New piece: Berserker\nHold it to see how it moves"
+	game.board._inspect_hint.show()
 	await _check_screen("boss", game)
 	_check_board(game, "boss")
 	# Fold a phone or resize the window halfway through a fight
@@ -179,7 +188,7 @@ func _test_boss_fight() -> void:
 	await _close_game(game)
 
 func _test_rewards() -> void:
-	var game := await _open_game(2, BIG_ARMY)
+	var game := await _open_game(2, BIG_ARMY, TWO_RELICS)
 	game._clear_board()
 	for i in range(0, Rewards.rewards.size(), Game.REWARD_COUNT):
 		var offered := Rewards.rewards.slice(i, i + Game.REWARD_COUNT)
@@ -188,7 +197,32 @@ func _test_rewards() -> void:
 		await _check_screen("rewards_%d" % (i / Game.REWARD_COUNT), game.reward_select_ui)
 		for card in game.reward_select_ui._card_nodes:
 			var height: float = card.get_node("Face").size.y
-			_check(height <= RewardSelectUI.CARDS_SIZE.y, "%s fits on its card" % card.reward.display_name, str(height))
+			_check(height <= RewardSelectUI.CARDS_HEIGHT, "%s fits on its card" % card.reward.display_name, str(height))
+	var relics := RelicLibrary.relics
+	for offered: Array in [relics.slice(0, 3), relics.slice(3, 6), relics.slice(4, 7), Rewards.rewards.slice(9, 13)]:
+		var cards: Array[Reward] = []
+		cards.assign(offered)
+		game._offer_rewards(cards)
+		await _wait(1.0)
+		await _check_screen("rewards_%s" % offered[0].display_name, game.reward_select_ui)
+		for card in game.reward_select_ui._card_nodes:
+			var height: float = card.get_node("Face").size.y
+			_check(height <= RewardSelectUI.CARDS_HEIGHT, "%s fits on its card" % card.reward.display_name, str(height))
+	var ui := game.reward_select_ui
+	_check(ui._relic_bar._buttons.size() == 2, "rewards: owned relics are shown")
+	ui._relic_bar._buttons[RuleSet.Relics.POCKET_WATCH].pressed.emit()
+	_check(ui._relic_popup.visible and not ui._relic_popup._take_back_button.visible, "rewards: the watch can be read but not used")
+	await _check_screen("rewards_popup", ui._relic_popup)
+	var piece: PieceSprite = ui._army_bar.get_pieces()[0]
+	var pixel := get_window().get_final_transform() * piece.get_global_transform_with_canvas().origin
+	_mouse_button(pixel, true)
+	_mouse_button(pixel, false)
+	await _wait(0.1)
+	_check(not ui._inspect_ui.visible and not ui._relic_popup.visible, "rewards: tapping behind the popup only closes it")
+	_mouse_button(pixel, true)
+	_mouse_button(pixel, false)
+	await _wait(0.1)
+	_check(ui._inspect_ui.visible, "rewards: pieces can be tapped again afterwards")
 	await _close_game(game)
 
 func _test_summary() -> void:
@@ -198,11 +232,12 @@ func _test_summary() -> void:
 	await _check_screen("summary", game.run_summary)
 	await _close_game(game)
 
-func _open_game(fight: int, army: Array[Piece.Type]) -> Game:
+func _open_game(fight: int, army: Array[Piece.Type], relics: int = 0) -> Game:
 	var setup := GameSetup.new()
 	setup.faction = Config.factions[0]
 	setup.difficulty = Config.difficulties[0]
 	setup.piece_types = army.duplicate()
+	setup.relics = relics
 	setup.enemy_credits = setup.difficulty.enemy_credits + (fight - 1) * setup.difficulty.enemy_credit_increment
 	var game: Game = load("res://frontend/game.tscn").instantiate()
 	add_child(game)

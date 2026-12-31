@@ -291,6 +291,7 @@
 		"type": "swap",
 		"display_name": "Let me go back!",
 		"description": "Lose 1 berserker and 1 pawn to gain 1 queen.",
+		"useless_with": "therapy_couch",
 		"remove_types": [
 			"berserker",
 			"pawn"
