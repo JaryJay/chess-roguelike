@@ -16,6 +16,8 @@ const LAST_MOVE_COLOR := Color("e8962e")
 @export var dark_texture: Texture2D
 @export var dark_promotion_texture: Texture2D
 @export var dark_variants: Array[Texture2D]
+@export var light_ledge_texture: Texture2D
+@export var dark_ledge_texture: Texture2D
 
 var _pos: Vector2i
 var _base_square_color: Color
@@ -25,6 +27,7 @@ var _is_last_move: bool = false
 var is_selected: bool = false
 
 @onready var square: Sprite2D = $Square
+@onready var _ledge: Sprite2D = $Ledge
 
 @onready var _move_marker: Sprite2D = $MoveMarker
 @onready var _capture_marker: CaptureMarker = $CaptureMarker
@@ -48,6 +51,11 @@ func init(new_pos: Vector2i) -> void:
 
 func show_as_promotion_tile() -> void:
 	square.texture = light_promotion_texture if _is_light() else dark_promotion_texture
+
+## The front face of the tile, for when there is no tile below to cover it
+func show_ledge() -> void:
+	_ledge.texture = light_ledge_texture if _is_light() else dark_ledge_texture
+	_ledge.show()
 
 func _is_light() -> bool:
 	return (_pos.x + _pos.y) % 2 == 0
