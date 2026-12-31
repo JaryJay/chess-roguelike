@@ -258,7 +258,7 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(-0.5, 82.8182), Vector2(-0.5, 75.8182), Vector2(-0.5, 89.8182), Vector2(-0.5, 77.8182), Vector2(-0.5, 88.8182), Vector2(-0.5, 85.8182), Vector2(-0.5, 82.8182)]
+"values": [Vector2(-0.5, 82.8182), Vector2(-0.5, 79.3182), Vector2(-0.5, 86.3182), Vector2(-0.5, 80.3182), Vector2(-0.5, 85.8182), Vector2(-0.5, 84.3182), Vector2(-0.5, 82.8182)]
 }
 tracks/3/type = "value"
 tracks/3/path = NodePath("robe:rotation")
@@ -276,7 +276,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0, 0.3, 0.45, 1.2, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(-3, -36.6818), Vector2(-3, -40.6818), Vector2(-3, -27.6818), Vector2(-3, -29.6818), Vector2(-3, -36.6818)]
+"values": [Vector2(-3, -36.6818), Vector2(-3, -38.6818), Vector2(-3, -32.1818), Vector2(-3, -33.1818), Vector2(-3, -36.6818)]
 }
 tracks/5/type = "value"
 tracks/5/path = NodePath("head:rotation")
@@ -285,7 +285,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0, 0.3, 0.55, 0.72, 0.89, 1.06, 1.23, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.0000, -0.0698, 0.1396, -0.1396, 0.1222, -0.1047, 0.0524, 0.0000]
+"values": [0.0000, -0.0349, 0.0698, -0.0698, 0.0611, -0.0524, 0.0262, 0.0000]
 }
 tracks/6/type = "value"
 tracks/6/path = NodePath("staff:position")
@@ -294,7 +294,7 @@ tracks/6/keys = {
 "times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(75.5, 16.8182), Vector2(75.5, 9.81818), Vector2(75.5, 23.8182), Vector2(75.5, 11.8182), Vector2(75.5, 22.8182), Vector2(75.5, 19.8182), Vector2(75.5, 16.8182)]
+"values": [Vector2(75.5, 16.8182), Vector2(75.5, 13.3182), Vector2(75.5, 20.3182), Vector2(75.5, 14.3182), Vector2(75.5, 19.8182), Vector2(75.5, 18.3182), Vector2(75.5, 16.8182)]
 }
 tracks/7/type = "value"
 tracks/7/path = NodePath("staff:rotation")
@@ -303,7 +303,7 @@ tracks/7/keys = {
 "times": PackedFloat32Array(0, 0.3, 0.45, 0.76, 1, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [0.0000, -0.2443, 0.2793, -0.1745, 0.2094, 0.0000]
+"values": [0.0000, -0.1221, 0.1396, -0.0872, 0.1047, 0.0000]
 }
 tracks/8/type = "value"
 tracks/8/path = NodePath("hand_l:position")
@@ -312,7 +312,7 @@ tracks/8/keys = {
 "times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1.2, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(-61.5, 48.8182), Vector2(-45.5, 22.8182), Vector2(-59.5, 56.8182), Vector2(-45.5, 22.8182), Vector2(-59.5, 56.8182), Vector2(-59.5, 56.8182), Vector2(-61.5, 48.8182)]
+"values": [Vector2(-61.5, 48.8182), Vector2(-53.5, 35.8182), Vector2(-60.5, 52.8182), Vector2(-53.5, 35.8182), Vector2(-60.5, 52.8182), Vector2(-60.5, 52.8182), Vector2(-61.5, 48.8182)]
 }
 tracks/9/type = "value"
 tracks/9/path = NodePath("hand_l:rotation")
@@ -330,7 +330,7 @@ tracks/10/keys = {
 "times": PackedFloat32Array(0, 0.3, 0.45, 0.62, 0.76, 1, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(79.5, 52.3182), Vector2(79.5, 45.3182), Vector2(79.5, 59.3182), Vector2(79.5, 47.3182), Vector2(79.5, 58.3182), Vector2(79.5, 55.3182), Vector2(79.5, 52.3182)]
+"values": [Vector2(79.5, 52.3182), Vector2(79.5, 48.8182), Vector2(79.5, 55.8182), Vector2(79.5, 49.8182), Vector2(79.5, 55.3182), Vector2(79.5, 53.8182), Vector2(79.5, 52.3182)]
 }
 tracks/11/type = "value"
 tracks/11/path = NodePath("hand_r:rotation")

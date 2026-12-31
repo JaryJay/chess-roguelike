@@ -2,6 +2,8 @@ class_name BossFightController extends Node
 
 const BLUNDER_THRESHOLD := 1.5
 const DIALOGUE_COOLDOWN := 8.0
+## Losing anything worth less than a knight doesn't bother the boss
+const MIN_WORTH_TO_MIND := 3.0
 const REACTIONS := {
 	"game_start": &"laugh",
 	"game_win": &"laugh",
@@ -9,8 +11,6 @@ const REACTIONS := {
 	"player_blunders": &"laugh",
 	"player_in_check": &"laugh",
 	"ai_loses_piece": &"frustrated",
-	"ai_in_check": &"frustrated",
-	"ai_blunders": &"frustrated",
 }
 
 var boss_face: BossFaceNode
@@ -61,10 +61,16 @@ func _on_move_performed(mover_team: Team, move: Move, board_after: Board) -> voi
 		_handle_ai_move.call_deferred(move, board_after)
 
 func _handle_player_move(move: Move, board_after: Board) -> void:
-	if move.is_capture():
+	if _captured_worth(move, board_after) >= MIN_WORTH_TO_MIND:
 		_say("ai_loses_piece")
 	elif board_after.is_team_in_check(Team.ENEMY_AI):
 		_say("ai_in_check")
+
+func _captured_worth(move: Move, board_after: Board) -> float:
+	# En passant only captures pawns, and lands on an empty square
+	if not move.is_capture() or move.is_en_passant():
+		return 0.0
+	return board_after.previous_boards[0].piece_map.get_piece(move.to).get_worth()
 
 func _handle_ai_move(move: Move, board_after: Board) -> void:
 	if board_after.is_match_over():
@@ -87,9 +93,6 @@ func _on_boss_checkmate_complete() -> void:
 	_say("game_lose", true)
 
 func _say(key: String, bypass_cooldown: bool = false) -> void:
-	if REACTIONS.has(key):
-		boss_face.react(REACTIONS[key])
-
 	if bypass_cooldown:
 		boss_face.clear() # Start and end lines must not wait behind older ones
 	else:
@@ -97,6 +100,9 @@ func _say(key: String, bypass_cooldown: bool = false) -> void:
 		if now - _last_said_at < DIALOGUE_COOLDOWN:
 			return
 		_last_said_at = now
+
+	if REACTIONS.has(key):
+		boss_face.react(REACTIONS[key])
 
 	if not _boss_data.dialogue.has(key):
 		return
