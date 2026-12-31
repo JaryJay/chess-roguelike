@@ -14,6 +14,8 @@ func _ready() -> void:
 		run_tests()
 
 func run_tests() -> void:
+	var error_counter := ErrorCounter.new()
+	OS.add_logger(error_counter)
 	Config.load_config()
 	PieceRules.load_pieces()
 
@@ -36,10 +38,15 @@ func run_tests() -> void:
 	test_en_passant_only_immediately()
 	test_en_passant_no_double_push()
 	
-	print("All AI tests passed")
+	OS.remove_logger(error_counter)
+	var failed := error_counter.errors.size()
+	if failed > 0:
+		printerr("TestAI: %d errors\n%s" % [failed, "\n".join(error_counter.errors)])
+	else:
+		print("All AI tests passed")
 	# Pass --quit-after-tests as a user arg to exit when done (e.g. on CI)
 	if "--quit-after-tests" in OS.get_cmdline_user_args():
-		get_tree().quit()
+		get_tree().quit(1 if failed > 0 else 0)
 
 func test_mate_in_one() -> void:
 	var b := create_board_from_grid("""
