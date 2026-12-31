@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://frontend/settings/data_consent.tscn" id="12_consent"]
 [ext_resource type="PackedScene" path="res://frontend/replay/replay_panel.tscn" id="11_replay"]
 [ext_resource type="PackedScene" path="res://frontend/ui/turn_indicator.tscn" id="8_turn"]
+[ext_resource type="PackedScene" path="res://frontend/relics/relic_bar.tscn" id="14_relics"]
+[ext_resource type="PackedScene" path="res://frontend/relics/relic_popup.tscn" id="15_popup"]
 [ext_resource type="Texture2D" path="res://frontend/pieces/textures/king.tres" id="13_king"]
 [ext_resource type="Script" path="res://frontend/ui/gear_button.gd" id="10_gear_script"]
 [ext_resource type="Texture2D" path="res://assets/ui/gear_white.png" id="9_gear"]
@@ -125,6 +127,9 @@ script = ExtResource("10_gear_script")
 visible = false
 layout_mode = 1
 
+[node name="RelicBar" parent="UILayer/HUD" instance=ExtResource("14_relics")]
+layout_mode = 1
+
 [node name="FightBanner" type="PanelContainer" parent="UILayer/HUD"]
 visible = false
 layout_mode = 1
@@ -170,6 +175,8 @@ layout_mode = 2
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 44
 text = "You play as black"
+
+[node name="RelicPopup" parent="." instance=ExtResource("15_popup")]
 
 [node name="PauseLayer" type="CanvasLayer" parent="." unique_id=1144448722]
 layer = 8
@@ -312,6 +319,8 @@ script = ExtResource("6_bossctrl")
 
 [connection signal="game_over" from="BoardNode" to="." method="_on_board_node_game_over"]
 [connection signal="pressed" from="UILayer/HUD/PauseButton" to="." method="_on_pause_button_pressed"]
+[connection signal="relic_pressed" from="UILayer/HUD/RelicBar" to="." method="_on_relic_bar_relic_pressed"]
+[connection signal="take_back_pressed" from="RelicPopup" to="." method="_on_relic_popup_take_back_pressed"]
 [connection signal="toggled" from="PauseLayer/Modal/Rect/H/PremovingCheckBox" to="." method="_on_premoving_checkbox_toggled"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ResumeButton" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ConcedeButton" to="." method="_on_concede_button_pressed"]

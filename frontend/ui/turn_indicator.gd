@@ -9,6 +9,8 @@ const ENEMY_TURN_OVER_TIME := 0.4
 const ENEMY_PAUSE := 0.2
 const PLAYER_TURN_OVER_TIME := 0.6
 const PLAYER_PAUSE := 6.0
+const BOTTOM_OFFSET := -90.0
+const BOTTOM_OFFSET_ABOVE_RELICS := -164.0
 
 @onready var _enemy_icon: TextureRect = $EnemyIcon
 @onready var _player_icon: TextureRect = $PlayerIcon
@@ -29,6 +31,9 @@ func show_turn(board: Board) -> void:
 	else:
 		_swap(_enemy_icon, _player_icon)
 		_keep_turning_over(_player_icon, PLAYER_PAUSE, PLAYER_TURN_OVER_TIME)
+
+func make_room_for_relics(has_relics: bool) -> void:
+	offset_bottom = BOTTOM_OFFSET_ABOVE_RELICS if has_relics else BOTTOM_OFFSET
 
 func _set_hidden(icon: TextureRect) -> void:
 	icon.modulate.a = 0.0

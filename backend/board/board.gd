@@ -6,6 +6,8 @@ var tile_map: BoardTileMap
 var piece_map: BoardPieceMap
 var team_to_move: Team
 var previous_boards: Array[Board] = []
+## Shared by every board of a fight
+var rules: RuleSet
 
 # The following fields are not included in the hash
 var turn_number: int = 1
@@ -13,9 +15,10 @@ var turn_number: int = 1
 var position_counts: Dictionary = {}
 var _match_result: Match.Result = Match.Result.UNCOMPUTED
 
-func _init(_tile_map: BoardTileMap = null, _piece_map: BoardPieceMap = null) -> void:
+func _init(_tile_map: BoardTileMap = null, _piece_map: BoardPieceMap = null, _rules: RuleSet = null) -> void:
 	tile_map = _tile_map if _tile_map else BoardTileMap.new()
 	piece_map = _piece_map if _piece_map else BoardPieceMap.new()
+	rules = _rules if _rules else RuleSet.standard()
 	team_to_move = Team.PLAYER
 
 func get_available_moves() -> Array[Move]:
@@ -86,8 +89,9 @@ func perform_move(move: Move) -> Board:
 	
 	# If the move is a capture, promotion, or pawn-like move, then the board
 	# is changed "permanently" so we don't have to store all the previous
-	# board positions.
-	if !move.is_capture() and !move.is_promotion() and !PieceRules.get_rule(piece_to_move.type).can_promote:
+	# board positions. Pawns that can go back don't change it permanently.
+	var is_one_way: bool = PieceRules.get_rule(piece_to_move.type).can_promote and not rules.can_pawns_go_back(piece_to_move.team)
+	if !move.is_capture() and !move.is_promotion() and !is_one_way:
 		next_board.position_counts = position_counts.duplicate()
 	var pos_hash := next_board.hash()
 	next_board.position_counts[pos_hash] = next_board.position_counts.get(pos_hash, 0) + 1
@@ -99,7 +103,7 @@ func perform_move(move: Move) -> Board:
 ## Like perform_move, but leaves out previous_boards and position_counts
 func _board_with_move_applied(move: Move) -> Board:
 	var piece_to_move := piece_map.get_piece(move.from)
-	var next_board := Board.new(tile_map, piece_map.duplicate())
+	var next_board := Board.new(tile_map, piece_map.duplicate(), rules)
 	next_board.team_to_move = team_to_move.opponent()
 	next_board.turn_number = turn_number + 1
 	for piece in piece_map.get_team_pieces(team_to_move):
@@ -225,7 +229,7 @@ func _compute_match_result() -> Match.Result:
 			else:
 				return Match.Result.WIN
 		else:
-			return Match.Result.DRAW_STALEMATE
+			return Match.Result.WIN if rules.has(RuleSet.Relics.LAUREL_WREATH) else Match.Result.DRAW_STALEMATE
 	
 	return Match.Result.IN_PROGRESS
 
@@ -244,6 +248,10 @@ func _is_insufficient_material() -> bool:
 	
 	# If there are more than 2 non-king pieces, there must be sufficient material
 	if non_king_pieces.size() > 2:
+		return false
+	
+	# A bishop that can also step sideways is enough to force checkmate
+	if non_king_pieces.any(func(p: Piece): return p.type == Piece.Type.BISHOP and rules.has_strong_bishops(p.team)):
 		return false
 	
 	# King + Bishop vs King or King + Knight vs King
@@ -295,7 +303,7 @@ func get_pieces_attacking_square(pos: Vector2i, attacking_team: Team) -> Array[P
 func duplicate() -> Board:
 	# In the future, tile_map can change. For now, it's safe to pass the same
 	# instance
-	var new_board := Board.new(tile_map, piece_map.duplicate())
+	var new_board := Board.new(tile_map, piece_map.duplicate(), rules)
 	new_board.team_to_move = team_to_move
 	new_board.turn_number = turn_number
 	new_board.position_counts = position_counts.duplicate()

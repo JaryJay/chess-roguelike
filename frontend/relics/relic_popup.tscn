@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/relics/relic_popup.gd" id="1_script"]
+[ext_resource type="Script" path="res://frontend/relics/relic_icon.gd" id="2_icon"]
+[ext_resource type="Texture2D" path="res://frontend/relics/textures/pocket_watch.tres" id="3_watch"]
+
+[node name="RelicPopup" type="CanvasLayer"]
+layer = 7
+visible = false
+script = ExtResource("1_script")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.035, 0.09, 0.72)
+
+[node name="Rect" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"ModalPanel"
+
+[node name="V" type="VBoxContainer" parent="Rect"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="IconPanel" type="PanelContainer" parent="Rect/V"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"CardPanel"
+
+[node name="Icon" type="TextureRect" parent="Rect/V/IconPanel"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 2
+texture = ExtResource("3_watch")
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("2_icon")
+
+[node name="Name" type="Label" parent="Rect/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 48
+text = "Pocket Watch"
+horizontal_alignment = 1
+
+[node name="Description" type="Label" parent="Rect/V"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Once per fight, take back your last move and the enemy's reply."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TakeBackButton" type="Button" parent="Rect/V"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Take back move"
+
+[node name="CloseButton" type="Button" parent="Rect/V"]
+layout_mode = 2
+text = "Close"
+
+[connection signal="gui_input" from="Dim" to="." method="_on_dim_gui_input"]
+[connection signal="pressed" from="Rect/V/TakeBackButton" to="." method="_on_take_back_button_pressed"]
+[connection signal="pressed" from="Rect/V/CloseButton" to="." method="_on_close_button_pressed"]

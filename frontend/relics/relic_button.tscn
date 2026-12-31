@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/relics/relic_button.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://frontend/relics/textures/pocket_watch.tres" id="3_watch"]
+
+[node name="RelicButton" type="TextureButton"]
+texture_filter = 4
+custom_minimum_size = Vector2(100, 100)
+offset_right = 100.0
+offset_bottom = 100.0
+pivot_offset_ratio = Vector2(0.5, 0.5)
+focus_mode = 0
+texture_normal = ExtResource("3_watch")
+ignore_texture_size = true
+stretch_mode = 5
+script = ExtResource("1_script")

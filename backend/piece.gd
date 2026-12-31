@@ -84,7 +84,7 @@ func get_own_moves(b: Board) -> Array[Move]:
 	var rule := PieceRules.get_rule(type)
 	
 	var moves: Array[Move] = []
-	for move_ability: PieceMoveAbility in rule.get_moves(team):
+	for move_ability: PieceMoveAbility in b.rules.get_moves(type, team):
 		moves.append_array(_get_moves_for_ability(move_ability, b))
 	
 	# The pawn handles its own promotions in _pawn_get_additional_moves
@@ -112,7 +112,7 @@ func is_attacking_square(p: Vector2i, b: Board) -> bool:
 	if rule.is_pawn and _pawn_is_attacking_square(p, b):
 		return true
 	
-	for move_ability: PieceMoveAbility in rule.get_moves(team):
+	for move_ability: PieceMoveAbility in b.rules.get_moves(type, team):
 		if move_ability.capture_mode == PieceMoveAbility.CaptureMode.NEVER:
 			continue
 		if _is_attacking_from_ray(p, move_ability.dir, b, _get_ability_dist(move_ability)):
@@ -237,7 +237,7 @@ func _pawn_get_additional_moves(b: Board) -> Array[Move]:
 	var facing_dir := _get_pawn_facing_direction()
 	
 	# If info = 0, we have never moved
-	if info == 0:
+	if info == 0 or b.rules.pawns_always_double_step(team):
 		# 1 or 2 squares forward, no captures allowed
 		available_moves.append_array(_get_moves_along_rays([facing_dir], b, 2, false))
 	else:
@@ -293,6 +293,9 @@ func _pawn_get_en_passant_moves(b: Board) -> Array[Move]:
 		if prev.piece_map.has_piece(adjacent):
 			continue
 		if not prev.piece_map.has_piece(double_push_start):
+			continue
+		# Another pawn could have stepped beside us while this one stayed put
+		if b.piece_map.has_piece(double_push_start):
 			continue
 		var prev_piece := prev.piece_map.get_piece(double_push_start)
 		if prev_piece.type != Piece.Type.PAWN or not prev_piece.team.is_hostile_to(team):

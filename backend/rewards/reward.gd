@@ -9,6 +9,8 @@ enum Kind {
 
 var display_name: String
 var description: String
+## RuleSet.Relics flags that make this reward pointless
+var useless_with: int = 0
 
 func _init(_display_name: String, _description: String) -> void:
 	display_name = _display_name
@@ -23,6 +25,9 @@ func is_applicable(_game_setup: GameSetup) -> bool:
 
 func get_piece_types() -> Array[Piece.Type]:
 	return []
+
+func can_give(_piece_type: Piece.Type) -> bool:
+	return false
 
 ## How often this is offered, relative to a normal reward at 1
 func get_frequency() -> float:

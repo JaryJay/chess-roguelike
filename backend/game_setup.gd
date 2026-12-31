@@ -12,6 +12,8 @@ var difficulty: Difficulty = null
 ## Excluding king
 var piece_types: Array[Piece.Type] = []
 var enemy_credits: int = 0
+## RuleSet.Relics flags
+var relics: int = 0
 
 var is_boss_fight: bool = false
 var boss_index: int = -1

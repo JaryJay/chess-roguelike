@@ -25,6 +25,16 @@ func record_move(mover: Team, move: Move) -> void:
 		else:
 			lost += 1
 
+## Takes the moves between two positions out of the totals again
+func undo_moves(before: Board, after: Board, undone: Array[Move]) -> void:
+	captured -= before.piece_map.get_team_pieces(Team.ENEMY_AI).size() - after.piece_map.get_team_pieces(Team.ENEMY_AI).size()
+	lost -= before.piece_map.get_team_pieces(Team.PLAYER).size() - after.piece_map.get_team_pieces(Team.PLAYER).size()
+	for i in undone.size():
+		if (before.team_to_move == Team.PLAYER) == (i % 2 == 0):
+			moves -= 1
+			if undone[i].is_promotion():
+				promotions -= 1
+
 func start_fight() -> void:
 	_fight_start_moves = moves
 	_fight_start_seconds = seconds()

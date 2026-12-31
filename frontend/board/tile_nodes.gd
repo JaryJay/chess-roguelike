@@ -41,6 +41,8 @@ func create_tile_nodes(tile_positions: Array[Vector2i], ripple: bool = false) ->
 		var tile_node: TileNode = tile_node_scene.instantiate()
 		add_child(tile_node)
 		tile_node.init(tile_pos)
+		if tile_pos + Vector2i.DOWN not in tile_positions:
+			tile_node.show_ledge()
 		_tile_nodes[tile_pos.y][tile_pos.x] = tile_node
 		_cached_tile_count += 1
 
