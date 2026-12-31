@@ -8,23 +8,23 @@
 		"enemy_credits_multiplier": 1.2,
 		"dialogue": {
 			"game_start": [
-				"Halt. None pass while I hold the gate.",
-				"Another challenger. State your business, then fall.",
+				"None pass while I hold the gate.",
+				"Not again. Haven't you people learned your lesson?",
 				"I've guarded this board since before you learned to castle."
 			],
 			"game_win": [
-				"The gate holds. As always.",
-				"Turn back, and train harder.",
+				"I've won so many fights, I lost track.",
+				"Keep training for another 500 years.",
 				"You fought bravely. Not well, but bravely."
 			],
 			"game_lose": [
-				"The gate... is breached.",
-				"My watch ends. Yours begins.",
-				"Well struck. Go on, before I change my mind."
+				"I must be getting old...",
+				"You have more potential than I thought...",
+				"Well done."
 			],
 			"game_draw": [
-				"Neither yields. So be it.",
-				"A standoff. I can stand here longer than you."
+				"Alright, we'll call it a draw.",
+				"Remarkable! I want a rematch!"
 			],
 			"player_in_check": [
 				"Check. Yield, trespasser.",
@@ -33,8 +33,8 @@
 			],
 			"ai_in_check": [
 				"You strike at my liege?",
-				"Hah! My shield still holds.",
-				"A bold charge."
+				"You annoy me.",
+				"Bold move."
 			],
 			"player_loses_piece": [
 				"One intruder fewer.",
@@ -42,19 +42,19 @@
 				"To the dungeon with that one."
 			],
 			"ai_loses_piece": [
-				"A good soldier, lost.",
+				"I definitely saw that coming.",
 				"You will answer for that.",
-				"Close ranks!"
+				"That is a sacrifice I'm willing to make."
 			],
 			"player_blunders": [
-				"You leave your gate wide open.",
+				"You left your guard down.",
 				"Did no one teach you to guard your flank?",
-				"An honorable foe would not make that so easy."
+				"An honorable foe would not make this so easy."
 			],
 			"ai_blunders": [
 				"My guard slipped.",
 				"This armor is heavy, you know.",
-				"A lapse. It will not happen twice."
+				"'Tis only a scratch."
 			]
 		}
 	},
@@ -101,9 +101,9 @@
 				"Another for my collection."
 			],
 			"ai_loses_piece": [
-				"I was fond of that one!",
+				"I was fond of that piece!",
 				"Seven years of bad luck for you.",
-				"You'll pay for that in newts."
+				"Don't make me hurt you..."
 			],
 			"player_blunders": [
 				"Did my hex work already?",
@@ -111,7 +111,7 @@
 				"The stars are laughing at you."
 			],
 			"ai_blunders": [
-				"Wrong spell.",
+				"...I should have looked further ahead.",
 				"Ignore that. You saw nothing.",
 				"My crystal ball is smudged."
 			]
@@ -132,7 +132,7 @@
 			],
 			"game_win": [
 				"Long live the king.",
-				"Join my court. You'll have plenty of time to practice.",
+				"Your arrogance is your downfall!",
 				"Your crown will look fine among my others."
 			],
 			"game_lose": [
@@ -141,18 +141,18 @@
 				"A thousand years, undone by you."
 			],
 			"game_draw": [
-				"A truce? I have eternity to break it.",
-				"Two kings, and neither falls."
+				"A truce? Fine.",
+				"I haven't had a draw since back when I was still alive."
 			],
 			"player_in_check": [
 				"Check. I remember how that feels.",
 				"Your reign ends soon.",
-				"The grave is patient. I am not."
+				"Fun fact: I've already dug your grave for you. Jump in when you're ready."
 			],
 			"ai_in_check": [
-				"You dare? I have no heart to stop.",
-				"Treason.",
-				"I have died before. It did not take."
+				"How dare you?",
+				"My jaw just dropped. Let me pick it back up.",
+				"I have died before. What can you do to me?"
 			],
 			"player_loses_piece": [
 				"Another subject for my court.",
@@ -172,7 +172,7 @@
 			"ai_blunders": [
 				"My skull is empty today.",
 				"A king does not err. You imagined it.",
-				"Centuries of rot take their toll."
+				"I'm extremely sleep deprived."
 			]
 		}
 	}
