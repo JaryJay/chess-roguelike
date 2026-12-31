@@ -43,6 +43,7 @@ enum Type {
 	RESERVED_29 = 2**38,
 	RESERVED_30 = 2**39,
 	RESERVED_31 = 2**40,
+	JESTER = 2**41,
 }
 
 ## The types a promoting piece can turn into
@@ -51,6 +52,8 @@ const PROMOTION_TYPES: Array[Type] = [Type.QUEEN, Type.ROOK, Type.BISHOP, Type.K
 const NORMAL_CHESS_TYPES: Array[Type] = [Type.KING, Type.QUEEN, Type.ROOK, Type.BISHOP, Type.KNIGHT, Type.PAWN]
 
 const MOVED: int = 1
+## Set on a puppeted piece until its owner has taken a turn. It still attacks and guards squares.
+const DISTRACTED: int = 2
 
 var type: Type
 var team: Team
@@ -66,6 +69,15 @@ func _init(_type: Type, _team: Team, _pos: Vector2i = Vector2i.ZERO, _info: int 
 ## Returns all available moves for the current player
 ## Will include illegal moves, which should be filtered out by the caller
 func get_available_moves(b: Board) -> Array[Move]:
+	if is_distracted():
+		return []
+	var moves := get_own_moves(b)
+	if PieceRules.get_rule(type).is_puppeteer:
+		moves.append_array(_get_puppet_moves(b))
+	return moves
+
+## Like get_available_moves, but only the moves where this piece itself moves
+func get_own_moves(b: Board) -> Array[Move]:
 	assert(type != Type.UNSET, "Type must be set")
 	assert(b.tile_map.has_tile(pos), "There should be a tile at the current piece position")
 	
@@ -86,6 +98,9 @@ func get_available_moves(b: Board) -> Array[Move]:
 	
 	return moves
 
+func is_distracted() -> bool:
+	return info & DISTRACTED != 0
+
 func is_attacking_square(p: Vector2i, b: Board) -> bool:
 	assert(type != Type.UNSET, "Type must be set")
 	assert(b.tile_map.has_tile(p), "There should be a tile at the target position")
@@ -105,6 +120,25 @@ func is_attacking_square(p: Vector2i, b: Board) -> bool:
 	return false
 
 #region get_available_moves implementation
+
+const NEIGHBORS: Array[Vector2i] = [
+	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0),
+	Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
+]
+
+## These may expose the enemy's king, but never capture or promote
+func _get_puppet_moves(b: Board) -> Array[Move]:
+	var moves: Array[Move] = []
+	for dir in NEIGHBORS:
+		if not b.piece_map.has_piece(pos + dir):
+			continue
+		var puppet := b.piece_map.get_piece(pos + dir)
+		if not puppet.team.is_hostile_to(team) or puppet.type == Type.KING:
+			continue
+		for move in puppet.get_own_moves(b):
+			if not move.is_capture() and not move.is_promotion():
+				moves.append(Move.new(puppet.pos, move.to, Move.PUPPET))
+	return moves
 
 const BOARD_LENGTH_UPPER_BOUND: int = 20
 
@@ -371,6 +405,8 @@ func get_worth() -> float:
 			return 1
 		Piece.Type.BERSERKER:
 			return 6.5
+		Piece.Type.JESTER:
+			return 3.5
 	assert(false, "Impossible!!!")
 	return 0
 
@@ -397,6 +433,7 @@ const STRING_TO_TYPE: Dictionary[String, Piece.Type] = {
 	"pawn": Piece.Type.PAWN,
 	"berolina": Piece.Type.BEROLINA,
 	"berserker": Piece.Type.BERSERKER,
+	"jester": Piece.Type.JESTER,
 }
 const TYPE_TO_STRING: Dictionary[Piece.Type, String] = {
 	Piece.Type.KING: "king",
@@ -407,4 +444,5 @@ const TYPE_TO_STRING: Dictionary[Piece.Type, String] = {
 	Piece.Type.PAWN: "pawn",
 	Piece.Type.BEROLINA: "berolina",
 	Piece.Type.BERSERKER: "berserker",
+	Piece.Type.JESTER: "jester",
 }

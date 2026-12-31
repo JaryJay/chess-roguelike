@@ -21,6 +21,7 @@ const PIECE_TYPES: Array[Piece.Type] = [
 	Piece.Type.PAWN,
 	Piece.Type.BEROLINA,
 	Piece.Type.BERSERKER,
+	Piece.Type.JESTER,
 ]
 const RESULTS: Array[Match.Result] = [
 	Match.Result.IN_PROGRESS,
@@ -91,10 +92,12 @@ static func _with_fresh_history(board: Board) -> Board:
 	return copy
 
 static func _find_legal_move(board: Board, move: Move) -> Move:
-	if not board.piece_map.has_piece(move.from) or board.piece_map.get_piece(move.from).team != board.team_to_move:
+	if not board.piece_map.has_piece(move.from):
 		return null
-	for legal in board.get_available_moves_from(move.from):
-		if legal.to == move.to and legal.promo_info == move.promo_info:
+	var is_puppet := board.piece_map.get_piece(move.from).team != board.team_to_move
+	var moves := board.get_available_moves() if is_puppet else board.get_available_moves_from(move.from)
+	for legal in moves:
+		if legal.from == move.from and legal.to == move.to and legal.promo_info == move.promo_info:
 			return legal
 	return null
 

@@ -6,6 +6,8 @@ const LEGEND_ENTRIES: Array = [
 	[MovePattern.CAPTURE, "Captures only"],
 ]
 const FIRST_MOVE_TEXT := "Faded: first move only"
+const PUPPET_TEXT := "Moves a neighboring enemy (not kings)"
+const PUPPET_NOTES := "Enemies it moves get distracted:\nthey can't move on their next turn."
 ## Size the stage is laid out for; it scales to fit the screen
 const STAGE_SIZE := Vector2(1560, 1000)
 const PIECE_SCALE := 1.575
@@ -125,7 +127,7 @@ func _show_piece(piece_type: Piece.Type, is_white: bool) -> void:
 	_name_label.text = PieceIcon.display_name_for(piece_type)
 
 func _show_notes(pattern: MovePattern) -> void:
-	_notes_label.text = "Promotes on the far edge." if pattern.promotes else ""
+	_notes_label.text = "Promotes on the far edge." if pattern.promotes else PUPPET_NOTES if pattern.puppets else ""
 
 func _build_legend(pattern: MovePattern) -> void:
 	for child in _legend.get_children():
@@ -141,6 +143,8 @@ func _build_legend(pattern: MovePattern) -> void:
 			_legend.add_child(_make_legend_row(entry[0], entry[1]))
 	if has_first_move:
 		_legend.add_child(_make_legend_row(MovePattern.MOVE | MovePattern.FIRST_MOVE_ONLY, FIRST_MOVE_TEXT))
+	if pattern.puppets:
+		_legend.add_child(_make_legend_row(MovePattern.SPECIAL, PUPPET_TEXT))
 
 func _make_legend_row(flags: int, text: String) -> Control:
 	var row := HBoxContainer.new()

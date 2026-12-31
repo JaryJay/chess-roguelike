@@ -35,6 +35,8 @@ func _ready() -> void:
 	await _test_premove()
 	await _test_promotion()
 	await _test_castling()
+	await _test_puppeteer()
+	await _test_enemy_puppeteer()
 	await _test_real_reply()
 	await _test_resume_enemy_in_check()
 	await _test_new_fight()
@@ -216,6 +218,91 @@ R...K..R""")
 	await _wait(0.6)
 	_check(_highlighted() == [Vector2i(4, 7), Vector2i(6, 7)], "castling highlights the king's move")
 	_check(_lit_at(Vector2i(5, 0)), "the castled rook's check lights the enemy king")
+
+const PUPPET_GRID := """
+...k....
+...b...p
+..J.....
+........
+........
+........
+P.......
+...R...K"""
+
+func _test_puppeteer() -> void:
+	await _open(PUPPET_GRID)
+	_tap(Vector2i(2, 2))
+	await _wait(0.3)
+	_check(_stars() == [Vector2i(3, 1)], "a star marks the enemy that can be moved")
+	_screenshot("puppet_targets")
+	_tap(Vector2i(3, 1))
+	await _wait(0.3)
+	_check(_board().b.team_to_move == Team.PLAYER and _stars().size() > 1, "choosing the enemy stars where it can go")
+	_screenshot("puppet_moves")
+	_tap(Vector2i(2, 3))
+	await _wait(0.2)
+	_check(_board().b.team_to_move == Team.PLAYER and _stars() == [Vector2i(3, 1)], "tapping elsewhere steps back to the jester")
+	_tap(Vector2i(3, 1))
+	_tap(Vector2i(4, 2))
+	_check(_board().b.team_to_move == Team.ENEMY_AI and _stars().is_empty(), "moving the enemy ends the turn")
+	_check(_is_distracted(Vector2i(4, 2)), "the moved enemy looks distracted")
+	await _wait(0.6)
+	_check(_highlighted() == [Vector2i(3, 1), Vector2i(4, 2)], "the puppet's move is highlighted")
+	_check(_lit_at(Vector2i(3, 0)), "the exposed king is lit")
+	_screenshot("puppet_moved")
+
+	await _open(PUPPET_GRID)
+	_tap(Vector2i(2, 2))
+	_tap(Vector2i(3, 1))
+	_tap(Vector2i(4, 2))
+	_enemy_plays(Vector2i(3, 0), Vector2i(4, 0))
+	await _wait(0.75)
+	_check(_board().b.team_to_move == Team.PLAYER and _is_distracted(Vector2i(4, 2)), "an instant reply doesn't hide the distraction")
+	_screenshot("puppet_after_reply")
+	await _wait(1.5)
+	_check(not _is_distracted(Vector2i(4, 2)), "the enemy's distraction ends on its own")
+
+func _test_enemy_puppeteer() -> void:
+	await _open("""
+k.......
+........
+........
+...j....
+..R.....
+........
+P.......
+.......K""")
+	_play(Vector2i(0, 6), Vector2i(0, 5))
+	await _wait(0.4)
+	_tap(Vector2i(2, 4))
+	_tap(Vector2i(2, 7))
+	_check(_board().premove_action != null, "a premove is set on a piece next to the enemy jester")
+	for move: Move in _board().b.get_available_moves_from(Vector2i(3, 3)):
+		if move.is_puppet() and move.to == Vector2i(4, 4):
+			_board()._on_ai_thread_move_found(move)
+			break
+	await _wait(0.6)
+	_check(_highlighted() == [Vector2i(2, 4), Vector2i(4, 4)], "the enemy jester can move the player's rook")
+	_check(_board().b.team_to_move == Team.PLAYER and _board().premove_action == null, "being moved cancels the piece's premove")
+	_check(_is_distracted(Vector2i(4, 4)), "the moved rook looks distracted")
+	_screenshot("distracted")
+	_tap(Vector2i(4, 4))
+	_check(await _starts_warning(Vector2i(4, 4)), "tapping a distracted piece makes it react")
+	_tap(Vector2i(4, 1))
+	_check(_board().b.team_to_move == Team.PLAYER, "a distracted piece can't be moved")
+	_play(Vector2i(0, 5), Vector2i(0, 4))
+	await _wait(1.6)
+	_check(not _is_distracted(Vector2i(4, 4)), "the distraction ends after the player's turn")
+
+func _is_distracted(pos: Vector2i) -> bool:
+	return _board().piece_nodes.get_piece_node_by_pos(pos)._distracted_marker.visible
+
+func _stars() -> Array[Vector2i]:
+	var result: Array[Vector2i] = []
+	for tile_node: TileNode in _board().tile_nodes.get_all_tile_nodes():
+		if tile_node._special_marker.visible or tile_node._special_target_marker.visible:
+			result.append(tile_node.pos())
+	return result
 
 func _test_real_reply() -> void:
 	await _open(QUIET_GRID, false)

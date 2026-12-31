@@ -29,11 +29,18 @@ static func load_rewards() -> void:
 
 static func pick(game_setup: GameSetup, count: int) -> Array[Reward]:
 	var applicable: Array[Reward] = []
+	var weights: Array[float] = []
 	for reward in rewards:
 		if reward.is_applicable(game_setup):
 			applicable.append(reward)
-	applicable.shuffle()
-	return applicable.slice(0, count)
+			weights.append(reward.get_frequency())
+
+	var picked: Array[Reward] = []
+	while picked.size() < count and not applicable.is_empty():
+		var index := WeightedRandom.pick_index(weights)
+		picked.append(applicable.pop_at(index))
+		weights.remove_at(index)
+	return picked
 
 static func _parse_reward(data: Dictionary) -> Reward:
 	var display_name: String = data["display_name"]

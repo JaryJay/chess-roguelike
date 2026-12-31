@@ -208,6 +208,8 @@ func sort_moves_by_strength_desc(moves: Array[Move], board: Board) -> void:
 	)
 
 func estimate_move_strength(move: Move, board: Board) -> float:
+	if move.is_puppet():
+		return _estimate_puppet_strength(move, board)
 	var strength := 0.0
 	
 	var piece := board.piece_map.get_piece(move.from)
@@ -259,6 +261,29 @@ func estimate_move_strength(move: Move, board: Board) -> float:
 	
 	return strength + randf_range(-strength_estimation_randomness, strength_estimation_randomness)
 
+## The puppet is stuck for a turn, so it can be captured where it lands, and what it guarded is weaker
+func _estimate_puppet_strength(move: Move, board: Board) -> float:
+	var team := board.team_to_move
+	var puppet := board.piece_map.get_piece(move.from)
+	var strength := 1.0
+	if move.is_check():
+		strength += 4.0
+	var attackers := board.get_pieces_attacking_square(move.to, team)
+	if not attackers.is_empty():
+		var is_defended := board.get_pieces_attacking_square(move.to, puppet.team).any(
+			func(p: Piece): return p != puppet)
+		var cost: float = attackers.map(func(p: Piece): return p.get_worth()).min() if is_defended else 0.0
+		strength += maxf(puppet.get_worth() - cost, 0.0) * 1.5
+	for piece in board.piece_map.get_team_pieces(puppet.team):
+		# It no longer defends a piece that can be captured
+		if piece.type != Piece.Type.KING and puppet.is_attacking_square(piece.pos, board) \
+		and board.is_square_under_attack(piece.pos, team):
+			strength += piece.get_worth() * 0.5
+	for piece in board.piece_map.get_team_pieces(team):
+		if puppet.is_attacking_square(piece.pos, board):
+			strength += piece.get_worth() * 0.3 if piece.type != Piece.Type.KING else 2.0
+	return strength + randf_range(-strength_estimation_randomness, strength_estimation_randomness)
+
 func _rows_to_promotion(piece: Piece, tile_map: BoardTileMap) -> int:
 	var steps := tile_map.runway(piece.pos, piece.team)
 	var end := piece.pos + piece._get_pawn_facing_direction() * steps
@@ -306,6 +331,13 @@ func calculate_piece_worth(piece: Piece, board: Board) -> float:
 	elif piece.type == Piece.Type.BISHOP:
 		var available_moves := piece.get_available_moves(board)
 		worth += available_moves.size() * 0.08 - 0.3
+	elif piece.type == Piece.Type.JESTER:
+		# The payoff of walking up to a valuable piece is often too far ahead to be found by searching
+		var best_target := 0.0
+		for enemy in enemy_pieces:
+			if enemy.type != Piece.Type.KING:
+				best_target = maxf(best_target, enemy.get_worth() * _get_closeness(piece.pos.distance_to(enemy.pos)))
+		worth += best_target * 0.08
 	
 	if only_king_left:
 		assert(enemy_pieces[0].type == Piece.Type.KING)

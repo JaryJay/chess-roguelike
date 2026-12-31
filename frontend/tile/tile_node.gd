@@ -28,6 +28,8 @@ var is_selected: bool = false
 
 @onready var _move_marker: Sprite2D = $MoveMarker
 @onready var _capture_marker: CaptureMarker = $CaptureMarker
+@onready var _special_marker: Sprite2D = $SpecialMarker
+@onready var _special_target_marker: Sprite2D = $SpecialTargetMarker
 
 func init(new_pos: Vector2i) -> void:
 	_pos = new_pos
@@ -71,7 +73,16 @@ func show_marker(is_capture: bool) -> void:
 	_move_marker.visible = not is_capture
 	_capture_marker.visible = is_capture
 
+func show_special_marker() -> void:
+	_special_marker.show()
+
+## Sits in the corner, so that it doesn't cover the piece on this tile
+func show_special_target_marker() -> void:
+	_special_target_marker.show()
+
 func hide_marker() -> void:
+	_special_marker.hide()
+	_special_target_marker.hide()
 	_move_marker.hide()
 	_capture_marker.hide()
 

@@ -8,16 +8,26 @@ const CENTER := Vector2i(SIZE >> 1, SIZE >> 1)
 const MOVE := 1
 const CAPTURE := 2
 const FIRST_MOVE_ONLY := 4
+## Never part of `squares`, since special moves depend on the pieces nearby
+const SPECIAL := 8
+
+## A bishop here never lands next to the puppeteer, so the two kinds of moves stay apart
+const PUPPET_TYPE := Piece.Type.BISHOP
+const PUPPET_OFFSET := Vector2i(1, -1)
 
 var squares: Dictionary[Vector2i, int] = {}
 var unbounded_dirs: Array[Vector2i] = []
 var promotes: bool = false
+var puppets: bool = false
+## Where a puppeteer could send an example enemy standing at PUPPET_OFFSET
+var puppet_squares: Array[Vector2i] = []
 
 static func compute(piece_type: Piece.Type, team: Team = Team.PLAYER) -> MovePattern:
 	assert(SIZE <= Config.max_board_size, "Move diagram grid must fit on the board")
 	var pattern := MovePattern.new()
 	var rule := PieceRules.get_rule(piece_type)
 	pattern.promotes = rule.can_promote
+	pattern.puppets = rule.is_puppeteer
 	for ability in rule.get_moves(team):
 		if ability.dist >= SIZE:
 			pattern.unbounded_dirs.append(ability.dir)
@@ -36,6 +46,10 @@ static func compute(piece_type: Piece.Type, team: Team = Team.PLAYER) -> MovePat
 	for offset in later_moves:
 		if not pattern.squares.has(offset):
 			pattern.squares[offset] = later_moves[offset]
+	if pattern.puppets:
+		for move in _moves_on_board(piece_type, team, Piece.MOVED, CENTER + PUPPET_OFFSET, PUPPET_TYPE):
+			if move.is_puppet():
+				pattern.puppet_squares.append(move.to - CENTER)
 	return pattern
 
 static func _find_squares(piece_type: Piece.Type, team: Team, info: int) -> Dictionary[Vector2i, int]:
@@ -57,7 +71,7 @@ static func _find_squares(piece_type: Piece.Type, team: Team, info: int) -> Dict
 					break
 	return found
 
-static func _moves_on_board(piece_type: Piece.Type, team: Team, info: int, enemy_pos: Variant) -> Array[Move]:
+static func _moves_on_board(piece_type: Piece.Type, team: Team, info: int, enemy_pos: Variant, enemy_type := Piece.Type.PAWN) -> Array[Move]:
 	var b := Board.new()
 	var tiles: Array[Vector2i] = []
 	for y in SIZE:
@@ -67,5 +81,5 @@ static func _moves_on_board(piece_type: Piece.Type, team: Team, info: int, enemy
 	var piece := Piece.new(piece_type, team, CENTER, info)
 	b.piece_map.put_piece(CENTER, piece)
 	if enemy_pos != null:
-		b.piece_map.put_piece(enemy_pos, Piece.new(Piece.Type.PAWN, team.opponent(), enemy_pos))
+		b.piece_map.put_piece(enemy_pos, Piece.new(enemy_type, team.opponent(), enemy_pos))
 	return piece.get_available_moves(b)
