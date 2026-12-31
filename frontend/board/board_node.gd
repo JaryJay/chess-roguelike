@@ -223,12 +223,6 @@ func _update_inspect_hint() -> void:
 			_inspect_hint.show()
 			return
 
-## `space` is how much of the screen's bottom left corner is taken
-func keep_hint_above(space: float) -> void:
-	if space > 0.0:
-		_inspect_hint.offset_bottom = -space
-		_inspect_hint.offset_top = -space
-
 func _cancel_hold() -> void:
 	_hold_timer.stop()
 	_held_piece = null

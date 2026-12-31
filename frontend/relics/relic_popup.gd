@@ -1,6 +1,6 @@
 class_name RelicPopup extends CanvasLayer
 
-## Explains a relic during a fight, and lets the player use the Pocket Watch
+## Explains a relic, and lets the player use the Pocket Watch during a fight
 
 signal take_back_pressed
 
@@ -9,11 +9,11 @@ signal take_back_pressed
 @onready var _description: Label = %Description
 @onready var _take_back_button: Button = %TakeBackButton
 
-func open(relic: Relic) -> void:
+func open(relic: Relic, in_fight: bool = true) -> void:
 	_icon.set_relic(relic)
 	_name.text = relic.display_name
 	_description.text = relic.description
-	_take_back_button.visible = relic.flag == RuleSet.Relics.POCKET_WATCH
+	_take_back_button.visible = in_fight and relic.flag == RuleSet.Relics.POCKET_WATCH
 	show()
 
 func close() -> void:

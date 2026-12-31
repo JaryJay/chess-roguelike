@@ -5,9 +5,10 @@ To add a relic, put it in the art, add a rough box around it to RELICS, and run:
     pip install pillow
     python3 tools/build_relic_sheet.py
 """
+from math import cos, pi, sin
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "tools/relic_art.webp"
@@ -27,7 +28,10 @@ RELICS = {
 
 COLUMNS = 4
 CELL = 384
-MARGIN = 8
+MARGIN = 4
+# The same cream as reward cards, so it only shows on dark backgrounds
+OUTLINE_COLOR = (249, 242, 237)
+OUTLINE_WIDTH = 15
 
 
 def write_texture(name, x, y):
@@ -38,6 +42,20 @@ def write_texture(name, x, y):
     )
 
 
+def add_outline(relic):
+    padded = Image.new("RGBA", [side + 2 * OUTLINE_WIDTH for side in relic.size])
+    padded.paste(relic, (OUTLINE_WIDTH, OUTLINE_WIDTH))
+    alpha = padded.getchannel("A")
+    shape = alpha
+    for radius in (OUTLINE_WIDTH / 2, OUTLINE_WIDTH):
+        for i in range(64):
+            angle = 2 * pi * i / 64
+            shape = ImageChops.lighter(shape, ImageChops.offset(alpha, round(radius * cos(angle)), round(radius * sin(angle))))
+    outline = Image.new("RGBA", padded.size, OUTLINE_COLOR)
+    outline.putalpha(shape)
+    return Image.alpha_composite(outline, padded)
+
+
 def main():
     art = Image.open(ART).convert("RGBA")
     rows = -(-len(RELICS) // COLUMNS)
@@ -46,8 +64,9 @@ def main():
         relic = art.crop(box)
         # Ignores nearly invisible specks around the art
         relic = relic.crop(relic.getchannel("A").point(lambda a: 255 if a > 16 else 0).getbbox())
-        scale = (CELL - 2 * MARGIN) / max(relic.size)
+        scale = (CELL - 2 * (MARGIN + OUTLINE_WIDTH)) / max(relic.size)
         relic = relic.resize([round(side * scale) for side in relic.size], Image.LANCZOS)
+        relic = add_outline(relic)
         x = i % COLUMNS * CELL + (CELL - relic.width) // 2
         y = i // COLUMNS * CELL + (CELL - relic.height) // 2
         sheet.paste(relic, (x, y))

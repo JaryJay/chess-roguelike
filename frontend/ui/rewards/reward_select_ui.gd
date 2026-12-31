@@ -8,6 +8,7 @@ const CARD_SPACING := 450.0
 const CARDS_HEIGHT := 580.0
 const MAX_CARDS_SCALE := 1.3
 const RESULT_HOLD_TIME := 0.1
+const NEW_RELIC_TIME := 0.7
 
 @onready var _root: Control = $Root
 @onready var _title_label: Label = %TitleLabel
@@ -17,6 +18,8 @@ const RESULT_HOLD_TIME := 0.1
 @onready var _army_bar: ArmyBar = %ArmyBar
 @onready var _army_area: Control = %ArmyArea
 @onready var _inspect_ui: InspectUI = $InspectUI
+@onready var _relic_bar: RelicBar = %RelicBar
+@onready var _relic_popup: RelicPopup = $RelicPopup
 
 var _game_setup: GameSetup
 var _card_nodes: Array[RewardCard] = []
@@ -31,6 +34,10 @@ func _ready() -> void:
 	_army_area.resized.connect(_fit_army_bar)
 	_fit_army_bar()
 	_army_bar.piece_pressed.connect(_on_piece_pressed)
+	_relic_bar.relic_pressed.connect(_on_relic_pressed)
+	# The army bar gets taps before the popup does
+	_relic_popup.visibility_changed.connect(func() -> void:
+		_army_bar.set_process_input(not _relic_popup.visible))
 
 func _fit_cards() -> void:
 	_cards.position = _card_area.position + _card_area.size / 2.0
@@ -54,6 +61,7 @@ func open(game_setup: GameSetup, rewards: Array[Reward], next_fight: String = ""
 	_title_label.text = "Tap a relic to choose it" if has_relics else "Tap an upgrade to choose it"
 	_next_fight_label.text = next_fight
 	_army_bar.set_piece_types(game_setup.piece_types)
+	_relic_bar.set_relics(game_setup.relics)
 	show()
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.3)
@@ -96,6 +104,10 @@ func _on_piece_pressed(source) -> void:
 	if not _busy:
 		_inspect_ui.open(source.piece_type, Team.PLAYER, true, RuleSet.new(_game_setup.relics))
 
+func _on_relic_pressed(relic: Relic) -> void:
+	if not _busy:
+		_relic_popup.open(relic, false)
+
 func _on_card_chosen(card: RewardCard) -> void:
 	if _busy:
 		return
@@ -123,6 +135,10 @@ func _on_card_chosen(card: RewardCard) -> void:
 	reward_applied.emit(reward, outcome)
 	await card.play_roll(outcome)
 	_title_label.text = reward.display_name
+	if reward is Relic:
+		_relic_bar.set_relics(_game_setup.relics)
+		_relic_bar.pulse(reward.flag)
+		await get_tree().create_timer(NEW_RELIC_TIME).timeout
 	await _army_bar.animate_to(_game_setup.piece_types)
 
 	await get_tree().create_timer(RESULT_HOLD_TIME).timeout

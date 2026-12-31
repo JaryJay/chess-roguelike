@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://5xslgplknpv8" path="res://assets/pieces_sprite_sheet.png" id="5_sheet"]
 [ext_resource type="Material" path="res://frontend/pieces/white_piece.tres" id="white_piece"]
 [ext_resource type="Texture2D" path="res://frontend/ui/menu_background.tres" id="menu_background"]
+[ext_resource type="PackedScene" path="res://frontend/relics/relic_bar.tscn" id="6_relics"]
+[ext_resource type="PackedScene" path="res://frontend/relics/relic_popup.tscn" id="7_popup"]
 
 [node name="RewardSelectUI" type="CanvasLayer"]
 script = ExtResource("1_ui")
@@ -100,20 +102,30 @@ theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 0
 
-[node name="V" type="VBoxContainer" parent="Root/ArmyPanel/Margin"]
+[node name="H" type="HBoxContainer" parent="Root/ArmyPanel/Margin"]
 layout_mode = 2
+theme_override_constants/separation = 24
 
-[node name="ArmyLabel" type="Label" parent="Root/ArmyPanel/Margin/V"]
+[node name="V" type="VBoxContainer" parent="Root/ArmyPanel/Margin/H"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ArmyLabel" type="Label" parent="Root/ArmyPanel/Margin/H/V"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Your army  ·  Tap any piece to see how it moves"
 
-[node name="ArmyArea" type="Control" parent="Root/ArmyPanel/Margin/V"]
+[node name="ArmyArea" type="Control" parent="Root/ArmyPanel/Margin/H/V"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
+
+[node name="RelicBar" parent="Root/ArmyPanel/Margin/H" instance=ExtResource("6_relics")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
 
 [node name="ArmyBar" type="Node2D" parent="Root"]
 unique_name_in_owner = true
@@ -185,3 +197,5 @@ region_rect = Rect2(766, 610, 167, 294)
 
 [node name="InspectUI" parent="." instance=ExtResource("3_inspect")]
 visible = false
+
+[node name="RelicPopup" parent="." instance=ExtResource("7_popup")]

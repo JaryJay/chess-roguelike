@@ -188,7 +188,7 @@ func _test_boss_fight() -> void:
 	await _close_game(game)
 
 func _test_rewards() -> void:
-	var game := await _open_game(2, BIG_ARMY)
+	var game := await _open_game(2, BIG_ARMY, TWO_RELICS)
 	game._clear_board()
 	for i in range(0, Rewards.rewards.size(), Game.REWARD_COUNT):
 		var offered := Rewards.rewards.slice(i, i + Game.REWARD_COUNT)
@@ -208,6 +208,21 @@ func _test_rewards() -> void:
 		for card in game.reward_select_ui._card_nodes:
 			var height: float = card.get_node("Face").size.y
 			_check(height <= RewardSelectUI.CARDS_HEIGHT, "%s fits on its card" % card.reward.display_name, str(height))
+	var ui := game.reward_select_ui
+	_check(ui._relic_bar._buttons.size() == 2, "rewards: owned relics are shown")
+	ui._relic_bar._buttons[RuleSet.Relics.POCKET_WATCH].pressed.emit()
+	_check(ui._relic_popup.visible and not ui._relic_popup._take_back_button.visible, "rewards: the watch can be read but not used")
+	await _check_screen("rewards_popup", ui._relic_popup)
+	var piece: PieceSprite = ui._army_bar.get_pieces()[0]
+	var pixel := get_window().get_final_transform() * piece.get_global_transform_with_canvas().origin
+	_mouse_button(pixel, true)
+	_mouse_button(pixel, false)
+	await _wait(0.1)
+	_check(not ui._inspect_ui.visible and not ui._relic_popup.visible, "rewards: tapping behind the popup only closes it")
+	_mouse_button(pixel, true)
+	_mouse_button(pixel, false)
+	await _wait(0.1)
+	_check(ui._inspect_ui.visible, "rewards: pieces can be tapped again afterwards")
 	await _close_game(game)
 
 func _test_summary() -> void:

@@ -7,4 +7,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func set_relic(relic: Relic) -> void:
-	texture = load("res://frontend/relics/textures/%s.tres" % relic.id)
+	texture = texture_for(relic)
+
+static func texture_for(relic: Relic) -> Texture2D:
+	return load("res://frontend/relics/textures/%s.tres" % relic.id)

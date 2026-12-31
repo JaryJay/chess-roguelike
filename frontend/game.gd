@@ -92,7 +92,7 @@ func _start_fight(saved_board: Board = null, saved_record: GameRecord = null) ->
 	_record = saved_record if saved_record else GameRecord.create(game_setup, fight_number, board.b)
 	_result_pending = board.b.is_match_over()
 	relic_bar.set_relics(game_setup.relics)
-	board.keep_hint_above(relic_bar.space_taken())
+	turn_indicator.make_room_for_relics(game_setup.relics != 0)
 	_update_pocket_watch()
 	_setup_boss_controller_if_needed()
 	_show_first_turn()

@@ -1,4 +1,4 @@
-class_name RelicBar extends VBoxContainer
+class_name RelicBar extends HBoxContainer
 
 signal relic_pressed(relic: Relic)
 
@@ -21,13 +21,6 @@ func set_relics(flags: int) -> void:
 		button.set_relic(relic)
 		button.pressed.connect(relic_pressed.emit.bind(relic))
 		_buttons[relic.flag] = button
-
-## From the bottom of the screen
-func space_taken() -> float:
-	if _buttons.is_empty():
-		return 0.0
-	var button_height: float = _buttons.values()[0].custom_minimum_size.y
-	return -offset_bottom + _buttons.size() * (button_height + get_theme_constant("separation"))
 
 func set_used(flag: RuleSet.Relics, used: bool) -> void:
 	if _buttons.has(flag):

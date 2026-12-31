@@ -1,32 +1,16 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://frontend/relics/relic_button.gd" id="1_script"]
-[ext_resource type="Script" path="res://frontend/relics/relic_icon.gd" id="2_icon"]
 [ext_resource type="Texture2D" path="res://frontend/relics/textures/pocket_watch.tres" id="3_watch"]
 
-[node name="RelicButton" type="Button"]
+[node name="RelicButton" type="TextureButton"]
+texture_filter = 4
 custom_minimum_size = Vector2(100, 100)
 offset_right = 100.0
 offset_bottom = 100.0
 pivot_offset_ratio = Vector2(0.5, 0.5)
 focus_mode = 0
-theme_type_variation = &"PrimaryButton"
-script = ExtResource("1_script")
-
-[node name="Icon" type="TextureRect" parent="."]
-texture_filter = 4
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 14.0
-offset_right = -14.0
-offset_bottom = -14.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("3_watch")
-expand_mode = 1
+texture_normal = ExtResource("3_watch")
+ignore_texture_size = true
 stretch_mode = 5
-script = ExtResource("2_icon")
+script = ExtResource("1_script")
