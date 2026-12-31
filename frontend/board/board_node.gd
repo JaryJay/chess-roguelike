@@ -72,10 +72,15 @@ func init_with_game_setup(game_setup: GameSetup, saved_board: Board = null) -> v
 	is_boss_fight = game_setup.is_boss_fight
 	_reset_board_state()
 
-	var eval_randomness := game_setup.difficulty.eval_randomness
+	var difficulty := game_setup.difficulty
+	var randomness_multiplier := 1.0
 	if is_boss_fight:
-		eval_randomness *= Bosses.get_boss(game_setup.boss_index).eval_randomness_multiplier
-	ai_thread2.init(ABSearchAIV5.new(game_setup.difficulty.max_states, eval_randomness))
+		randomness_multiplier = Bosses.get_boss(game_setup.boss_index).eval_randomness_multiplier
+	var ai := ABSearchAIV5.new(difficulty.max_states, difficulty.eval_randomness * randomness_multiplier)
+	ai.max_depth = difficulty.max_depth
+	ai.careless_chance = difficulty.careless_chance * randomness_multiplier
+	ai.sees_draws = difficulty.sees_draws
+	ai_thread2.init(ai)
 	b = saved_board if saved_board else _generate_board(game_setup)
 
 	promotion_ui.update_icons()

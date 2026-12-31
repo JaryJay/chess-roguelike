@@ -32,6 +32,8 @@ func run_tests() -> void:
 	test_sees_recapture_past_last_depth()
 	test_sees_mating_capture_past_last_depth()
 	test_finishes_first_pass_without_budget()
+	test_careless_move()
+	test_ignores_draws()
 	test_lots_of_pieces()
 	test_en_passant_capture()
 	test_en_passant_enemy_side()
@@ -319,6 +321,35 @@ K......k
 	var move := ABSearchAIV5.new(1).get_move(b)
 	assert(move.to == Vector2i(3,3), "The free queen should be captured")
 	print("Finishes first pass without budget passed")
+
+func test_careless_move() -> void:
+	var b := create_board_from_grid("""
+  k.p.
+  .n..
+  ....
+  .Q.K
+""")
+	b.team_to_move = Team.PLAYER
+	var ai := ABSearchAIV5.new()
+	assert(not ai.get_move(b).is_capture(), "Should see that the knight is defended")
+	ai.careless_chance = 1.0
+	assert(ai.get_move(b).is_capture(), "Should take the knight without seeing that it's defended")
+	print("Careless move passed")
+
+func test_ignores_draws() -> void:
+	var b := create_board_from_grid("""
+  k...
+  ..Q.
+  .K..
+  ....
+""")
+	b.team_to_move = Team.ENEMY_AI
+	assert(b.get_match_result() == Match.Result.DRAW_STALEMATE, "Should be stalemate")
+	var ai := ABSearchAIV5.new()
+	assert(ai.evaluate(b) == 0.0)
+	ai.sees_draws = false
+	assert(ai.evaluate(b) > 5.0, "Should be scored by the pieces left")
+	print("Ignores draws passed")
 
 func test_lots_of_pieces() -> void:
 	var b := create_board_from_grid("""

@@ -1,12 +1,15 @@
 class_name ABSearchAIV5 extends AbstractAI
 
-const MAX_DEPTH := 20
 ## How much a capture can gain beyond the captured piece's worth, e.g. from
 ## better piece positions
 const CAPTURE_MARGIN := 1.0
 
 ## How many board states to search per move
 var max_states: int
+var max_depth := 20
+var careless_chance := 0.0
+## Otherwise, draws are scored like any other position
+var sees_draws := true
 var eval_randomness: float
 var strength_estimation_randomness: float
 
@@ -30,9 +33,11 @@ func get_move(board: Board) -> Move:
 	var moves := board.get_available_moves()
 	if moves.size() == 1:
 		return moves[0]
+	if randf() < careless_chance:
+		return _get_careless_move(moves, board)
 	
 	var best_move: Move = moves[0]
-	for depth in range(1, MAX_DEPTH + 1):
+	for depth in range(1, max_depth + 1):
 		_is_first_pass = depth == 1
 		var result := _get_best_result(board, depth, -INF, INF, true)
 		# A partial result is safe to use, since the previous best move is
@@ -42,6 +47,17 @@ func get_move(board: Board) -> Move:
 			last_evaluation = result.evaluation
 		if _is_out_of_budget() or is_inf(result.evaluation):
 			break
+	return best_move
+
+## The best looking move if the opponent never got to reply, so it can lose pieces
+func _get_careless_move(moves: Array[Move], board: Board) -> Move:
+	var is_player: bool = board.team_to_move == Team.PLAYER
+	var best_move: Move = null
+	for move in moves:
+		var evaluation := evaluate(board.perform_move(move))
+		if best_move == null or (evaluation > last_evaluation if is_player else evaluation < last_evaluation):
+			best_move = move
+			last_evaluation = evaluation
 	return best_move
 
 func _is_out_of_budget() -> bool:
@@ -166,19 +182,13 @@ func _move_to_front(moves: Array[Move], target: Move) -> void:
 
 func evaluate(board: Board) -> float:
 	if board.is_match_over():
-		var match_result: Match.Result = board.get_match_result()
-		assert(match_result != Match.Result.IN_PROGRESS)
-		if match_result == Match.Result.DRAW_INSUFFICIENT_MATERIAL:
-			return 0
-		if match_result == Match.Result.DRAW_THREEFOLD_REPETITION:
-			return 0
-		if match_result == Match.Result.DRAW_STALEMATE:
-			return 0
-		if match_result == Match.Result.WIN:
-			return INF
-		if match_result == Match.Result.LOSE:
-			return -INF
-		assert(false, "Unexpected match result %s" % match_result)
+		match board.get_match_result():
+			Match.Result.WIN:
+				return INF
+			Match.Result.LOSE:
+				return -INF
+			_ when sees_draws:
+				return 0
 	
 	var eval := 0.0
 	for piece in board.piece_map.get_all_pieces():
