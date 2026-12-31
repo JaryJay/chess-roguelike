@@ -2,6 +2,20 @@
 
 [ext_resource type="Script" uid="uid://608wmmxqw80c" path="res://frontend/pieces/piece_node.gd" id="1_flxqp"]
 [ext_resource type="Script" uid="uid://fw7gwivhmbco" path="res://frontend/pieces/piece_sprite_2d.gd" id="2_2n7nr"]
+[ext_resource type="Texture2D" path="res://assets/ui/markers/distracted.svg" id="3_distracted"]
+[ext_resource type="Script" path="res://frontend/pieces/distracted_marker.gd" id="4_marker"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_red"]
+atlas = ExtResource("3_distracted")
+region = Rect2(0, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yellow"]
+atlas = ExtResource("3_distracted")
+region = Rect2(80, 0, 80, 80)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_green"]
+atlas = ExtResource("3_distracted")
+region = Rect2(160, 0, 80, 80)
 
 [node name="PieceNode" type="Node2D" unique_id=1333541789 groups=["piece_nodes"]]
 script = ExtResource("1_flxqp")
@@ -15,3 +29,24 @@ texture_filter = 4
 scale = Vector2(0.052734375, 0.052734375)
 script = ExtResource("2_2n7nr")
 metadata/_custom_type_script = "uid://fw7gwivhmbco"
+
+[node name="DistractedMarker" type="Node2D" parent="VisualPivot"]
+visible = false
+z_index = 1
+scale = Vector2(0.045, 0.045)
+script = ExtResource("4_marker")
+
+[node name="RedBall" type="Sprite2D" parent="VisualPivot/DistractedMarker"]
+texture_filter = 4
+position = Vector2(-80, 0)
+texture = SubResource("AtlasTexture_red")
+
+[node name="YellowBall" type="Sprite2D" parent="VisualPivot/DistractedMarker"]
+texture_filter = 4
+position = Vector2(0, -125)
+texture = SubResource("AtlasTexture_yellow")
+
+[node name="GreenBall" type="Sprite2D" parent="VisualPivot/DistractedMarker"]
+texture_filter = 4
+position = Vector2(80, 0)
+texture = SubResource("AtlasTexture_green")

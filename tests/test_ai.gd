@@ -14,6 +14,8 @@ func _ready() -> void:
 		run_tests()
 
 func run_tests() -> void:
+	var error_counter := ErrorCounter.new()
+	OS.add_logger(error_counter)
 	Config.load_config()
 	PieceRules.load_pieces()
 
@@ -22,6 +24,8 @@ func run_tests() -> void:
 	test_pawn_promotion_mate()
 	test_pawn_promotion_less_obvious()
 	test_knight_fork()
+	test_puppet_mates()
+	test_puppet_wins_queen()
 	test_obvious_pawn_capture()
 	test_obvious_recapture()
 	test_react_to_forced_checkmate()
@@ -34,10 +38,15 @@ func run_tests() -> void:
 	test_en_passant_only_immediately()
 	test_en_passant_no_double_push()
 	
-	print("All AI tests passed")
+	OS.remove_logger(error_counter)
+	var failed := error_counter.errors.size()
+	if failed > 0:
+		printerr("TestAI: %d errors\n%s" % [failed, "\n".join(error_counter.errors)])
+	else:
+		print("All AI tests passed")
 	# Pass --quit-after-tests as a user arg to exit when done (e.g. on CI)
 	if "--quit-after-tests" in OS.get_cmdline_user_args():
-		get_tree().quit()
+		get_tree().quit(1 if failed > 0 else 0)
 
 func test_mate_in_one() -> void:
 	var b := create_board_from_grid("""
@@ -112,6 +121,55 @@ func test_pawn_promotion_less_obvious() -> void:
 	assert(move.is_promotion(), "Did not promote")
 	assert(move.promo_info == Piece.Type.QUEEN, "Promoted to %s instead of QUEEN" % Piece.type_to_string(move.promo_info))
 	print("Pawn promotion less obvious passed")
+
+## The pawn shields the back rank and is defended, so moving it away is the only mate
+func test_puppet_mates() -> void:
+	var as_player := create_board_from_grid("""
+R..p...k
+..J...pp
+........
+........
+........
+.......K
+........
+...r....""")
+	var as_enemy := create_board_from_grid("""
+...R....
+........
+.......k
+........
+........
+........
+..j...PP
+r..P...K""")
+	as_enemy.team_to_move = Team.ENEMY_AI
+	for b: Board in [as_player, as_enemy]:
+		var win := Match.Result.WIN if b == as_player else Match.Result.LOSE
+		var mates := b.get_available_moves().filter(func(m: Move): return b.perform_move(m).get_match_result() == win)
+		assert(mates.size() == 2 and mates.all(func(m: Move): return m.is_puppet()), "Only puppet moves should mate: %s" % [mates])
+		var move := _create_ai().get_move(b)
+		assert(b.perform_move(move).get_match_result() == win, "Missed the puppet mate: played %s" % move)
+	print("Puppet mates passed")
+
+## The queen can be dragged in front of a pawn, where it has to wait to be captured
+func test_puppet_wins_queen() -> void:
+	var b := create_board_from_grid("""
+.......k
+......pp
+........
+..q.....
+.J......
+........
+P.PP....
+K.......""")
+	var ai := _create_ai()
+	var move := ai.get_move(b)
+	assert(move.is_puppet() and move.from == Vector2i(2, 3), "Expected the queen to be moved, but played %s" % move)
+	b = b.perform_move(move)
+	b = b.perform_move(ai.get_move(b))
+	b = b.perform_move(ai.get_move(b))
+	assert(not b.piece_map.get_team_pieces(Team.ENEMY_AI).any(func(p: Piece): return p.type == Piece.Type.QUEEN), "The queen should be captured")
+	print("Puppet wins queen passed")
 
 func test_knight_fork() -> void:
 	var b := create_board_from_grid("""
@@ -408,7 +466,7 @@ func _create_ai() -> AbstractAI:
 #   .PK
 # Where:
 # - Uppercase letters are player pieces (K=King, Q=Queen, R=Rook, B=Bishop, N=Knight, P=Pawn)
-#   O=Berolina, Z=Berserker
+#   O=Berolina, Z=Berserker, J=Jester
 # - Lowercase letters are enemy pieces
 # - Dots (.) represent empty tiles
 # - Spaces represent no tile at that position
@@ -459,6 +517,8 @@ func create_board_from_grid(grid_str: String) -> Board:
 				"o": piece = Piece.new(Piece.Type.BEROLINA, Team.ENEMY_AI)
 				"Z": piece = Piece.new(Piece.Type.BERSERKER, Team.PLAYER)
 				"z": piece = Piece.new(Piece.Type.BERSERKER, Team.ENEMY_AI)
+				"J": piece = Piece.new(Piece.Type.JESTER, Team.PLAYER)
+				"j": piece = Piece.new(Piece.Type.JESTER, Team.ENEMY_AI)
 				".", " ": continue
 				_: assert(false, "Invalid character: %s" % c)
 			

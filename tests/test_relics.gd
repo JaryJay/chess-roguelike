@@ -39,11 +39,13 @@ func _ready() -> void:
 	test_couch_rewards()
 	test_useless_rewards()
 	test_patterns()
+	test_jesters()
 	test_random_games()
 	test_saved_offers()
 	await test_boss_offers_relic_then_upgrades()
 	await test_pocket_watch()
 	await test_pocket_watch_after_promotion()
+	await test_pocket_watch_after_jester()
 	await test_stalemate_win()
 
 	_game.queue_free()
@@ -258,6 +260,18 @@ func test_couch_rewards() -> void:
 		counts.append(count)
 	_check(counts[1] > counts[0] * 1.3, "couch: berserkers are offered more often", str(counts))
 
+func test_jesters() -> void:
+	const GRID := """
+....k...
+...j....
+...P....
+........
+....K..."""
+	var can_pull_back := func(relics: int) -> bool:
+		return _board(GRID, relics, Team.ENEMY_AI).get_available_moves().any(
+			func(m: Move): return m.is_puppet() and m.to == Vector2i(3, 3))
+	_check(can_pull_back.call(R.JANUS_MASK) and not can_pull_back.call(0), "mask: jesters can move pawns back too")
+
 func test_useless_rewards() -> void:
 	var army: Array[Piece.Type] = [Piece.Type.BERSERKER, Piece.Type.PAWN]
 	var is_offered := func(relics: int) -> bool:
@@ -443,6 +457,25 @@ P.......
 	_check(_game.stats.promotions == 0 and _nodes_match_board(), "watch: undoes a promotion")
 	_player_plays(Vector2i(0, 1), Vector2i(0, 0), Piece.Type.ROOK)
 	_check(_game.board.b.piece_map.get_piece(Vector2i(0, 0)).type == Piece.Type.ROOK, "watch: play goes on afterwards")
+
+func test_pocket_watch_after_jester() -> void:
+	await _open_game(_board("""
+....k...
+........
+...j....
+...R....
+....K..."""), 6, R.POCKET_WATCH)
+	var start := _game.board.b
+	_player_plays(Vector2i(4, 4), Vector2i(5, 4))
+	for move in _game.board.b.get_available_moves():
+		if move.is_puppet() and move.from == Vector2i(3, 3) and move.to == Vector2i(0, 3):
+			_game.board._on_ai_thread_move_found(move)
+			break
+	_check(_game.board.b.piece_map.has_piece(Vector2i(0, 3)) and _game.board.b.piece_map.get_piece(Vector2i(0, 3)).is_distracted(), "watch: a jester moves the player's rook")
+	_game._on_relic_popup_take_back_pressed()
+	await _wait(0.6)
+	_check(_game.board.b.hash() == start.hash() and _nodes_match_board(), "watch: undoes a jester's trick")
+	_check(not _game.board.b.piece_map.get_piece(Vector2i(3, 3)).is_distracted(), "watch: the rook isn't distracted anymore")
 
 func test_stalemate_win() -> void:
 	for fight: int in [6, 5]:

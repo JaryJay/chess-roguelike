@@ -29,6 +29,10 @@ func get_piece_types() -> Array[Piece.Type]:
 func can_give(_piece_type: Piece.Type) -> bool:
 	return false
 
+## How often this is offered, relative to a normal reward at 1
+func get_frequency() -> float:
+	return 1.0
+
 func get_outcome_count() -> int:
 	return 1
 

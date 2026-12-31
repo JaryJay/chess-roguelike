@@ -33,16 +33,24 @@ static func load_rewards() -> void:
 
 static func pick(game_setup: GameSetup, count: int) -> Array[Reward]:
 	var applicable: Array[Reward] = []
+	var weights: Array[float] = []
 	for reward in rewards:
 		if reward.is_applicable(game_setup) and not game_setup.relics & reward.useless_with:
 			applicable.append(reward)
-	applicable.shuffle()
+			weights.append(reward.get_frequency())
+
+	var picked: Array[Reward] = []
+	while picked.size() < count and not applicable.is_empty():
+		var index := WeightedRandom.pick_index(weights)
+		picked.append(applicable.pop_at(index))
+		weights.remove_at(index)
 	# No faction starts with a berserker, so the couch would often do nothing without some help
 	if game_setup.relics & RuleSet.Relics.THERAPY_COUCH:
-		var berserker := applicable.find_custom(func(r: Reward): return r.can_give(Piece.Type.BERSERKER))
-		if berserker >= count and randf() < COUCH_BERSERKER_CHANCE:
-			applicable.insert(randi() % count, applicable.pop_at(berserker))
-	return applicable.slice(0, count)
+		var gives_berserker := func(r: Reward): return r.can_give(Piece.Type.BERSERKER)
+		var others := applicable.filter(gives_berserker)
+		if not others.is_empty() and not picked.any(gives_berserker) and randf() < COUCH_BERSERKER_CHANCE:
+			picked[randi() % picked.size()] = others.pick_random()
+	return picked
 
 static func _parse_reward(data: Dictionary) -> Reward:
 	var display_name: String = data["display_name"]

@@ -36,6 +36,8 @@ var player_team: Team = Team.PLAYER
 var state: BoardNodeState = BoardNodeState.NOT_INITIALIZED
 var input_state: InputState = InputState.NONE
 var selected_piece_node: PieceNode = null
+## The enemy that the selected puppeteer is about to move
+var _puppet_node: PieceNode = null
 var temp_move_action: MoveAction = null
 var premove_action: MoveAction = null
 var _pointer_down: bool = false
@@ -305,7 +307,10 @@ func _finish_drag(world_pos: Vector2) -> void:
 		selected_piece_node = dragged_piece
 		# A legal move carries on from where the piece was dropped
 		dragged_piece.end_drag(false)
-		if not _attempt_move_to(target_pos, target_piece_node):
+		if _can_puppet(target_piece_node):
+			dragged_piece.snap_to_position(dragged_piece.calculate_target_position())
+			_choose_puppet(target_piece_node)
+		elif not _attempt_move_to(target_pos, target_piece_node):
 			dragged_piece.snap_to_position(dragged_piece.calculate_target_position())
 			tile_nodes.get_tile_node(dragged_piece.piece().pos).animate_flash(0.9, 0.2)
 		elif input_state == InputState.CHOOSING_PROMOTION:
@@ -344,7 +349,17 @@ func _on_square_tapped(board_pos: Vector2i) -> void:
 
 	if selected_piece_node:
 		if b.team_to_move == player_team:
-			if _attempt_move_to(board_pos, piece_node):
+			if _puppet_node and _attempt_puppet_to(board_pos):
+				return
+			if piece_node != _puppet_node and _can_puppet(piece_node):
+				_choose_puppet(piece_node)
+				return
+			if _puppet_node:
+				# Only the puppet's moves are shown, so step back instead of moving the puppeteer
+				if not (piece_node and _can_select(piece_node)):
+					_select_piece_node(selected_piece_node)
+					return
+			elif _attempt_move_to(board_pos, piece_node):
 				return
 		elif Settings.premoving_enabled:
 			if piece_node != selected_piece_node and _can_premove_to(selected_piece_node, board_pos):
@@ -359,6 +374,9 @@ func _on_square_tapped(board_pos: Vector2i) -> void:
 func _explain_blocked_piece(piece_node: PieceNode) -> void:
 	var pos := piece_node.piece().pos
 	if b.has_available_moves_from(pos):
+		return
+	if piece_node.piece().is_distracted():
+		piece_node.warn()
 		return
 	var threats := b.get_check_threats(pos)
 	if threats.is_empty():
@@ -415,6 +433,7 @@ func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:
 	end_player_turn()
 
 func _select_piece_node(piece_node: PieceNode) -> void:
+	_release_puppet()
 	if selected_piece_node:
 		selected_piece_node.set_selected(false)
 	selected_piece_node = piece_node
@@ -544,13 +563,58 @@ func _on_ai_thread_move_found(move: Move, _evaluation: float = 0.0) -> void:
 	perform_move_action(move_action)
 	end_ai_turn()
 
+#region puppeteering
+
+func _get_puppet_moves(puppet_node: PieceNode) -> Array[Move]:
+	return b.get_available_moves_from(selected_piece_node.piece().pos).filter(
+		func(m: Move): return m.is_puppet() and m.from == puppet_node.piece().pos)
+
+func _can_puppet(piece_node: PieceNode) -> bool:
+	return piece_node != null and not _get_puppet_moves(piece_node).is_empty()
+
+func _choose_puppet(piece_node: PieceNode) -> void:
+	_release_puppet()
+	_puppet_node = piece_node
+	piece_node.set_selected(true)
+	tile_nodes.show_puppet_moves(_get_puppet_moves(piece_node))
+
+func _release_puppet() -> void:
+	if is_instance_valid(_puppet_node):
+		_puppet_node.set_selected(false)
+	_puppet_node = null
+
+func _attempt_puppet_to(target_pos: Vector2i) -> bool:
+	for move: Move in _get_puppet_moves(_puppet_node):
+		if move.to == target_pos:
+			perform_move_action(MoveAction.new(_puppet_node.id(), move.to, move.info))
+			end_player_turn()
+			return true
+	return false
+
+## Shows which piece pulled the strings
+func _pulse_puppeteer(team: Team, puppet_from: Vector2i) -> void:
+	for dir in Piece.NEIGHBORS:
+		var pos := puppet_from + dir
+		if not b.piece_map.has_piece(pos):
+			continue
+		var piece := b.piece_map.get_piece(pos)
+		if piece.team == team and PieceRules.get_rule(piece.type).is_puppeteer:
+			piece_nodes.get_piece_node_by_pos(pos).warn()
+			return
+
+#endregion
+
 #region utils
+
+## The selected piece's moves, without the ones that move an enemy
+func _get_own_moves() -> Array[Move]:
+	return b.get_available_moves_from(selected_piece_node.piece().pos).filter(func(m: Move): return not m.is_puppet())
 
 func _can_select(piece_node: PieceNode) -> bool:
 	return piece_node.piece().team == player_team
 
 func _can_capture(piece_node: PieceNode) -> bool:
-	var available_moves := b.get_available_moves_from(selected_piece_node.piece().pos)
+	var available_moves := _get_own_moves()
 	for move: Move in available_moves:
 		if move.is_capture() and move.to == piece_node.piece().pos:
 			return true
@@ -558,21 +622,21 @@ func _can_capture(piece_node: PieceNode) -> bool:
 	return false
 
 func _can_move_to_pos(target_pos: Vector2i) -> bool:
-	var available_moves := b.get_available_moves_from(selected_piece_node.piece().pos)
+	var available_moves := _get_own_moves()
 	for move: Move in available_moves:
 		if move.to == target_pos:
 			return true
 	return false
 
 func _get_available_move_to(target: Vector2i) -> Move:
-	var available_moves := b.get_available_moves_from(selected_piece_node.piece().pos)
+	var available_moves := _get_own_moves()
 	for move: Move in available_moves:
 		if move.to == target:
 			return move
 	return null
 
 func _is_promotion_to(target: Vector2i) -> bool:
-	for move: Move in b.get_available_moves_from(selected_piece_node.piece().pos):
+	for move: Move in _get_own_moves():
 		if move.to == target and move.is_promotion():
 			return true
 	return false
@@ -580,7 +644,7 @@ func _is_promotion_to(target: Vector2i) -> bool:
 func _get_castle_move_to(pos: Vector2i) -> Move:
 	if not selected_piece_node:
 		return null
-	for move: Move in b.get_available_moves_from(selected_piece_node.piece().pos):
+	for move: Move in _get_own_moves():
 		if move.is_castle() and move.to == pos:
 			return move
 	return null
@@ -593,7 +657,7 @@ func _get_premove_targets(from: Vector2i) -> Array[Vector2i]:
 	if piece.team != player_team:
 		return targets
 	var seen: Dictionary = {}
-	for move: Move in piece.get_available_moves(b):
+	for move: Move in piece.get_own_moves(b):
 		if not seen.has(move.to):
 			targets.append(move.to)
 			seen[move.to] = true
@@ -628,7 +692,7 @@ func _can_premove_to(from_piece: PieceNode, target_pos: Vector2i) -> bool:
 func _build_premove_action(from_piece: PieceNode, target_pos: Vector2i) -> MoveAction:
 	var piece := from_piece.piece()
 	var from := piece.pos
-	for move: Move in piece.get_available_moves(b):
+	for move: Move in piece.get_own_moves(b):
 		if move.to != target_pos:
 			continue
 		var captured_piece_id := 0
@@ -870,8 +934,12 @@ func perform_move_action(move_action: MoveAction) -> void:
 	if input_state != InputState.CHOOSING_PROMOTION:
 		input_state = InputState.NONE
 	
-	if not _is_premove_still_valid():
+	# A premove was planned from where the piece used to be
+	var is_premoved_puppet := move_action.info & Move.PUPPET and premove_action and premove_action.piece_id == move_action.piece_id
+	if is_premoved_puppet or not _is_premove_still_valid():
 		_clear_premove()
+	if move_action.info & Move.PUPPET:
+		_pulse_puppeteer(prev_team_to_move, from)
 
 	var emitted_info := move_action.info | (Move.CAPTURE if captured_piece_node != null else 0)
 	move_performed.emit(prev_team_to_move, Move.new(from, move_action.to, emitted_info, move_action.promo_info), b)
@@ -928,7 +996,7 @@ func show_position(board: Board, last_move: Move) -> void:
 		if same == -1:
 			leaving.append(node)
 		else:
-			node.set_piece(arriving.pop_at(same))
+			node.set_piece(arriving.pop_at(same), true)
 
 	var changing: Array[Piece] = []
 	for piece in arriving:
@@ -937,7 +1005,7 @@ func show_position(board: Board, last_move: Move) -> void:
 			changing.append(piece)
 			continue
 		var node: PieceNode = leaving.pop_at(mover)
-		node.set_piece(piece)
+		node.set_piece(piece, true)
 		node.move_to(node.calculate_target_position())
 	# What's left was captured or promoted, or is coming back from that
 	for piece in changing:

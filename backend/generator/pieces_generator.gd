@@ -15,6 +15,7 @@ const PIECE_TYPES := [
 	Piece.Type.PAWN,
 	Piece.Type.BEROLINA,
 	Piece.Type.BERSERKER,
+	Piece.Type.JESTER,
 ]
 
 ## `tiles` must be sorted from the top row to the bottom one
@@ -147,15 +148,17 @@ static func generate_piece_type(credits: int) -> Piece.Type:
 	if credits < PieceRules.get_rule(Piece.Type.PAWN).credit_cost: return Piece.Type.UNSET
 	
 	var affordable_types: Array[Piece.Type] = []
+	var weights: Array[float] = []
 	for type: Piece.Type in PIECE_TYPES:
 		assert(PieceRules.get_rule(type) != null)
 		assert(PieceRules.get_rule(type).credit_cost > 0)
 		if PieceRules.get_rule(type).credit_cost <= credits:
 			affordable_types.append(type)
+			weights.append(PieceRules.get_rule(type).frequency)
 	
 	assert(affordable_types.size() >= 1)
 	
-	return affordable_types.pick_random()
+	return affordable_types[WeightedRandom.pick_index(weights)]
 
 static func sort_tiles_by_y(a: Vector2i, b: Vector2i) -> bool:
 	return a.y < b.y

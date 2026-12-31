@@ -56,13 +56,28 @@ func create_tile_nodes(tile_positions: Array[Vector2i], ripple: bool = false) ->
 
 	assert(num_tile_nodes() == tile_positions.size())
 
+## Puppet moves only mark the piece that would be moved, until it is chosen
 func show_moves(moves: Array[Move]) -> void:
+	_clear_markers()
+	for move: Move in moves:
+		if move.is_puppet():
+			get_tile_node(move.from).show_special_target_marker()
+			_marked_tiles.append(move.from)
+		else:
+			get_tile_node(move.to).show_marker(move.is_capture())
+			_marked_tiles.append(move.to)
+
+func show_puppet_moves(moves: Array[Move]) -> void:
+	_clear_markers()
+	for move: Move in moves:
+		get_tile_node(move.from).show_special_target_marker()
+		get_tile_node(move.to).show_special_marker()
+		_marked_tiles.append_array([move.from, move.to])
+
+func _clear_markers() -> void:
 	for tile_pos: Vector2i in _marked_tiles:
 		get_tile_node(tile_pos).hide_marker()
 	_marked_tiles.clear()
-	for move: Move in moves:
-		get_tile_node(move.to).show_marker(move.is_capture())
-		_marked_tiles.append(move.to)
 
 func highlight_premove_squares(squares: Array[Vector2i]) -> void:
 	clear_premove_highlight()

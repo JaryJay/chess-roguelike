@@ -184,5 +184,52 @@
 				"dir": [-1, 1]
 			}
 		]
+	},
+	"jester": {
+		"credit_cost": 350,
+		"frequency": 0.3,
+		"tags": ["puppeteer"],
+		"moves": [
+			{
+				"dir": [1, 0],
+				"dist": 1,
+				"capture": "never"
+			},
+			{
+				"dir": [1, 1],
+				"dist": 1,
+				"capture": "never"
+			},
+			{
+				"dir": [0, 1],
+				"dist": 1,
+				"capture": "never"
+			},
+			{
+				"dir": [-1, 1],
+				"dist": 1,
+				"capture": "never"
+			},
+			{
+				"dir": [-1, 0],
+				"dist": 1,
+				"capture": "never"
+			},
+			{
+				"dir": [-1, -1],
+				"dist": 1,
+				"capture": "never"
+			},
+			{
+				"dir": [0, -1],
+				"dist": 1,
+				"capture": "never"
+			},
+			{
+				"dir": [1, -1],
+				"dist": 1,
+				"capture": "never"
+			}
+		]
 	}
 }

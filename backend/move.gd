@@ -5,6 +5,8 @@ const CAPTURE := 2**2
 const CASTLE_LEFT := 2**3
 const CASTLE_RIGHT := 2**4
 const EN_PASSANT := 2**5
+## The piece at `from` is an enemy, moved by a puppeteer next to it
+const PUPPET := 2**6
 
 var from: Vector2i
 var to: Vector2i
@@ -28,6 +30,9 @@ func is_capture() -> bool:
 ## the destination (same file as `to`, same rank as `from`).
 func is_en_passant() -> bool:
 	return info & EN_PASSANT != 0
+
+func is_puppet() -> bool:
+	return info & PUPPET != 0
 
 func is_castle() -> bool:
 	assert(
@@ -53,6 +58,8 @@ func _to_string() -> String:
 		info_strings.append("EN_PASSANT")
 	if is_castle():
 		info_strings.append("CASTLE")
+	if is_puppet():
+		info_strings.append("PUPPET")
 	if is_promotion():
 		info_strings.append("PROMOTION")
 	return "Move(%.v -> %.v, %s)" % [from, to, " | ".join(info_strings)]

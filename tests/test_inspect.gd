@@ -18,7 +18,7 @@ func _ready() -> void:
 	PieceRules.load_pieces()
 	# Keeps the run from writing to the player's own settings file
 	Settings.has_inspected = true
-	Settings.inspected_pieces = ["berolina", "berserker"]
+	Settings.inspected_pieces = ["berolina", "berserker", "jester"]
 	Settings.premoving_enabled = true
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screenshots="):
@@ -33,6 +33,7 @@ func _ready() -> void:
 	await _test_stale_premove()
 	await _test_closing()
 	await _test_king_fits()
+	await _test_jester()
 
 	print("TestInspect: %d passed, %d failed" % [_passed, _failed])
 	if "--quit-after-tests" in OS.get_cmdline_user_args():
@@ -164,6 +165,13 @@ func _test_king_fits() -> void:
 	await _screenshot("king")
 	var sprite: Sprite2D = _board.inspect_ui.get_node("%PieceSprite")
 	_check((sprite.get_global_transform_with_canvas() * sprite.get_rect()).position.y > 0.0, "the king fits on the screen")
+
+func _test_jester() -> void:
+	await _open_board()
+	_board.inspect_ui.open(Piece.Type.JESTER)
+	await _wait(1.0)
+	_check(_board.inspect_ui._legend.get_child_count() == 2 and not _board.inspect_ui._notes_label.text.is_empty(), "the jester's special move is explained")
+	await _screenshot("jester")
 
 func _open_board() -> void:
 	if _board:
