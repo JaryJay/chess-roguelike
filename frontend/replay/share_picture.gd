@@ -34,6 +34,8 @@ func _show(record: GameRecord, board: Board) -> void:
 		# BoardNode looks its own nodes up by group
 		tile.remove_from_group("tile_nodes")
 		tile.init(pos)
+		if not board.tile_map.has_tile(pos + Vector2i.DOWN):
+			tile.show_ledge()
 		if board.tile_map.is_promotion_tile(pos, Team.PLAYER) or board.tile_map.is_promotion_tile(pos, Team.ENEMY_AI):
 			tile.show_as_promotion_tile()
 		if not record.moves.is_empty() and pos in [record.moves[-1].from, record.moves[-1].to]:

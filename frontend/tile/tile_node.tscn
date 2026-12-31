@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" path="res://frontend/ui/markers/capture_marker.tscn" id="4_capture"]
 [ext_resource type="Texture2D" path="res://frontend/ui/markers/star.tres" id="5_star"]
 [ext_resource type="Texture2D" uid="uid://dgty26jbun1ji" path="res://assets/tile_sprite_sheet.png" id="3_tiles"]
+[ext_resource type="Texture2D" path="res://assets/tile_ledges.png" id="6_ledges"]
+[ext_resource type="Texture2D" path="res://assets/tile_aura.png" id="7_aura"]
 
 [sub_resource type="AtlasTexture" id="light_plain"]
 resource_name = "light_plain"
@@ -174,6 +176,18 @@ atlas = ExtResource("3_tiles")
 region = Rect2(861, 861, 140, 140)
 filter_clip = true
 
+[sub_resource type="AtlasTexture" id="light_ledge"]
+resource_name = "light_ledge"
+atlas = ExtResource("6_ledges")
+region = Rect2(0, 0, 140, 36)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="dark_ledge"]
+resource_name = "dark_ledge"
+atlas = ExtResource("6_ledges")
+region = Rect2(0, 48, 140, 36)
+filter_clip = true
+
 [node name="Tile" type="Node2D" unique_id=957674825 groups=["tile_nodes"]]
 script = ExtResource("1_s47jb")
 light_texture = SubResource("light_plain")
@@ -182,11 +196,29 @@ light_variants = Array[Texture2D]([SubResource("light_cracks"), SubResource("lig
 dark_texture = SubResource("dark_plain")
 dark_promotion_texture = SubResource("dark_promotion")
 dark_variants = Array[Texture2D]([SubResource("dark_cracks"), SubResource("dark_corner_chip"), SubResource("dark_speckles"), SubResource("dark_scratches"), SubResource("dark_edge_cracks"), SubResource("dark_pebbles"), SubResource("dark_light_speckles"), SubResource("dark_long_crack"), SubResource("dark_corner_nicks"), SubResource("dark_veins"), SubResource("dark_side_chip"), SubResource("dark_dents")])
+light_ledge_texture = SubResource("light_ledge")
+dark_ledge_texture = SubResource("dark_ledge")
+
+[node name="Aura" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.4)
+z_index = -1
+texture_filter = 4
+scale = Vector2(0.125, 0.125)
+texture = ExtResource("7_aura")
 
 [node name="Square" type="Sprite2D" parent="." unique_id=1341889120]
 texture_filter = 4
 scale = Vector2(0.1142857, 0.1142857)
 texture = SubResource("light_plain")
+
+[node name="Ledge" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 4
+position = Vector2(0, 8)
+scale = Vector2(0.1142857, 0.1142857)
+texture = SubResource("light_ledge")
+centered = false
+offset = Vector2(-70, 0)
 
 [node name="MoveMarker" type="Sprite2D" parent="." unique_id=1813078515]
 visible = false
