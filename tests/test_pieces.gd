@@ -44,6 +44,8 @@ func _ready() -> void:
 	test_move_patterns()
 	test_promotion_zone()
 	test_board_generation()
+	test_board_shapes()
+	test_pieces_not_boxed_in()
 	test_armies_never_overlap()
 	test_sides()
 	test_first_move_checkmate()
@@ -481,7 +483,7 @@ func test_board_generation() -> void:
 			problems["too crowded"] = problems.get("too crowded", 0) + 1
 		if tiles.size() < (Config.boss_min_tiles if is_boss else Config.min_tiles):
 			problems["too small"] = problems.get("too small", 0) + 1
-		if tiles[-1].y - tiles[0].y + 1 < TilesGenerator.MIN_ROWS:
+		if tiles[-1].y - tiles[0].y + 1 < Config.min_rows:
 			problems["too short"] = problems.get("too short", 0) + 1
 		if _count_connected(b, tiles[0]) != tiles.size():
 			problems["disconnected"] = problems.get("disconnected", 0) + 1
@@ -496,12 +498,63 @@ func test_board_generation() -> void:
 		for piece in b.piece_map.get_all_pieces():
 			if PieceRules.get_rule(piece.type).can_promote:
 				pawns += 1
-				if b.tile_map.runway(piece.pos, piece.team) < PiecesGenerator.MIN_PAWN_RUNWAY:
+				if b.tile_map.runway(piece.pos, piece.team) < PiecesGenerator.min_pawn_runway(b):
 					cramped += 1
 		if not _pawns_are_in_front(b):
 			problems["pawn behind a piece"] = problems.get("pawn behind a piece", 0) + 1
 	_check(problems.is_empty(), "boards: big enough, connected and populated", str(problems))
 	_check(cramped < pawns * 0.03, "boards: pawns start with room", "%d of %d cramped" % [cramped, pawns])
+
+func test_board_shapes() -> void:
+	var row_counts: Dictionary[int, int] = {}
+	var hourglasses := 0
+	var round_boards := 0
+	var narrow := 0
+	for i in 300:
+		var widths: Dictionary[int, int] = {}
+		for tile in TilesGenerator.generate_board(18).tile_map.get_all_tiles():
+			widths[tile.y] = widths.get(tile.y, 0) + 1
+		var rows: Array = widths.values()
+		row_counts[rows.size()] = row_counts.get(rows.size(), 0) + 1
+		var middle: float = (rows[(rows.size() - 1) / 2] + rows[rows.size() / 2]) / 2.0
+		var ends: float = (rows[0] + rows[1] + rows[-2] + rows[-1]) / 4.0
+		if middle < ends:
+			hourglasses += 1
+		elif middle > ends:
+			round_boards += 1
+		if rows.min() < 3:
+			narrow += 1
+	_check(range(Config.min_rows, Config.max_rows + 1).all(func(r: int): return row_counts.has(r)), "shapes: every row count appears", str(row_counts))
+	_check(row_counts.keys().max() <= Config.max_rows, "shapes: small armies don't get extra rows", str(row_counts))
+	_check(hourglasses > 45 and round_boards > 45, "shapes: both hourglass and round", "%d hourglass, %d round" % [hourglasses, round_boards])
+	_check(narrow == 0, "shapes: every row is at least 3 wide", "%d of 300" % narrow)
+
+func test_pieces_not_boxed_in() -> void:
+	var b := _board("""
+k....
+.....
+....K
+.....
+B.B..""")
+	_check(not PiecesGenerator.is_boxed_in(b.piece_map.get_piece(Vector2i(0, 4)), b), "boxed in: a corner is fine")
+	var tiles := b.tile_map.get_all_tiles()
+	tiles.erase(Vector2i(1, 3))
+	b.tile_map = BoardTileMap.new()
+	b.tile_map.set_tiles(tiles)
+	_check(PiecesGenerator.is_boxed_in(b.piece_map.get_piece(Vector2i(0, 4)), b), "boxed in: a hole traps a cornered bishop")
+	_check(not PiecesGenerator.is_boxed_in(b.piece_map.get_piece(Vector2i(2, 4)), b), "boxed in: one way out is enough")
+
+	var boxed_in := 0
+	for i in 300:
+		var player_types := Config.factions[i % 4].piece_types
+		var enemy_types := PiecesGenerator.generate_piece_types(800 + i * 8)
+		var num_pieces := player_types.size() + enemy_types.size() + 2
+		b = TilesGenerator.generate_boss_board(num_pieces) if i % 3 == 0 else TilesGenerator.generate_board(num_pieces)
+		b = PiecesGenerator.populate_board(b, player_types, enemy_types)
+		for piece in b.piece_map.get_all_pieces():
+			if PiecesGenerator.is_boxed_in(piece, b):
+				boxed_in += 1
+	_check(boxed_in <= 2, "boxed in: almost never happens on generated boards", "%d pieces" % boxed_in)
 
 ## With an odd number of tiles there is a middle one that belongs to neither half.
 ## These armies fill their halves, so they would often both use it.
