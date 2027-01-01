@@ -137,11 +137,14 @@ func _on_share_button_pressed() -> void:
 	if not ShareSheet.is_available():
 		DisplayServer.clipboard_set(text)
 		_show_notice("Copied! Paste it into any chat.")
+		Achievements.earn("share_fight")
 		return
 	_share_button.disabled = true
 	var picture := await SharePicture.create(self, _record, _boards[-1])
 	_share_button.disabled = false
 	ShareSheet.open(_record.headline(), text, picture)
+	# Counted even if the player backs out, since Android can't always tell
+	Achievements.earn("share_fight")
 
 func _on_delete_button_pressed() -> void:
 	_delete_modal.show()

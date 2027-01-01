@@ -26,6 +26,8 @@ func _ready() -> void:
 		Rewards.load_rewards()
 		RelicLibrary.load_relics()
 		Bosses.load_bosses()
+		AchievementLibrary.load_achievements()
+		Achievements.start()
 	_save = RunSave.read()
 	continue_button.visible = _save != null
 	new_game_button.theme_type_variation = &"" if _save else &"PrimaryButton"
@@ -100,6 +102,9 @@ func _on_privacy_button_pressed() -> void:
 
 func _on_replays_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://frontend/replay/replays_screen.tscn")
+
+func _on_achievements_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://frontend/achievements/achievements_screen.tscn")
 
 func _on_exit_button_pressed() -> void:
 	get_tree().quit()

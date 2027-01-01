@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/achievements/achievement_toast.gd" id="1_script"]
+[ext_resource type="Script" path="res://frontend/achievements/achievement_icon.gd" id="2_icon"]
+
+[node name="AchievementToast" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="H" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Icon" type="TextureRect" parent="Panel/H"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(80, 90)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("2_icon")
+
+[node name="Texts" type="VBoxContainer" parent="Panel/H"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Caption" type="Label" parent="Panel/H/Texts"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.93333334, 0.7372549, 0.5176471, 1)
+theme_override_font_sizes/font_size = 26
+text = "Achievement unlocked"
+
+[node name="Title" type="Label" parent="Panel/H/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 40
