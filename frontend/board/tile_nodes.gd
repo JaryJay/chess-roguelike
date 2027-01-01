@@ -66,7 +66,13 @@ func show_moves(moves: Array[Move]) -> void:
 			get_tile_node(move.from).show_special_target_marker()
 			_marked_tiles.append(move.from)
 		else:
-			get_tile_node(move.to).show_marker(move.is_capture())
+			if not move.is_promotion():
+				get_tile_node(move.to).show_marker(move.is_capture())
+			elif move.is_capture():
+				get_tile_node(move.to).show_marker(true)
+				get_tile_node(move.to).show_special_target_marker()
+			else:
+				get_tile_node(move.to).show_special_marker()
 			_marked_tiles.append(move.to)
 
 func show_puppet_moves(moves: Array[Move]) -> void:

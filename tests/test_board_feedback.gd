@@ -35,6 +35,7 @@ func _ready() -> void:
 	await _test_premove()
 	await _test_promotion()
 	await _test_promotion_lights()
+	await _test_promotion_markers()
 	await _test_castling()
 	await _test_puppeteer()
 	await _test_enemy_puppeteer()
@@ -252,6 +253,36 @@ K.......""")
 	_check(_lit_promotion_rows() == [0], "tapping a berolina lights the far row")
 	_tap(Vector2i(4, 1))
 	_check(_lit_promotion_rows() == [7], "tapping an enemy berolina lights the near row")
+
+func _test_promotion_markers() -> void:
+	for type: Piece.Type in [Piece.Type.PAWN, Piece.Type.BEROLINA]:
+		var b := _grid_helper.create_board_from_grid("""
+.......k
+........
+........
+........
+........
+........
+........
+K.......""")
+		b.piece_map.put_piece(Vector2i(2, 1), Piece.new(type, Team.PLAYER, Vector2i(2, 1)))
+		b.piece_map.put_piece(Vector2i(5, 3), Piece.new(type, Team.PLAYER, Vector2i(5, 3), Piece.MOVED))
+		# Pawns capture diagonally, and berolinas straight ahead
+		var capture := Vector2i(3, 0) if type == Piece.Type.PAWN else Vector2i(2, 0)
+		var step := Vector2i(2, 0) if type == Piece.Type.PAWN else Vector2i(1, 0)
+		b.piece_map.put_piece(capture, Piece.new(Piece.Type.KNIGHT, Team.ENEMY_AI, capture))
+		await _open_board(b)
+		var type_name := Piece.type_to_string(type)
+		_tap(Vector2i(2, 1))
+		await _wait(0.3)
+		_screenshot("promotion_markers_%s" % type_name)
+		var tile := _board().tile_nodes.get_tile_node(step)
+		_check(tile._special_marker.visible and not tile._move_marker.visible, "a promoting %s move is marked as special" % type_name)
+		tile = _board().tile_nodes.get_tile_node(capture)
+		_check(tile._special_target_marker.visible and tile._capture_marker.visible, "a promoting %s capture is marked as both" % type_name)
+		_tap(Vector2i(5, 3))
+		tile = _board().tile_nodes.get_tile_node(Vector2i(5, 2) if type == Piece.Type.PAWN else Vector2i(4, 2))
+		_check(tile._move_marker.visible and not tile._special_marker.visible, "a normal %s move isn't" % type_name)
 
 func _lit_promotion_rows() -> Array:
 	var rows := {}
