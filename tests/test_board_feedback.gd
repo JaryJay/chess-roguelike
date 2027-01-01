@@ -235,6 +235,24 @@ K.......""")
 	_tap(Vector2i(5, 3))
 	_check(_lit_promotion_rows().is_empty(), "tapping an empty square turns them off")
 
+	# The same for berolinas
+	var b := _grid_helper.create_board_from_grid("""
+.......k
+........
+........
+........
+........
+........
+........
+K.......""")
+	b.piece_map.put_piece(Vector2i(2, 6), Piece.new(Piece.Type.BEROLINA, Team.PLAYER, Vector2i(2, 6)))
+	b.piece_map.put_piece(Vector2i(4, 1), Piece.new(Piece.Type.BEROLINA, Team.ENEMY_AI, Vector2i(4, 1)))
+	await _open_board(b)
+	_tap(Vector2i(2, 6))
+	_check(_lit_promotion_rows() == [0], "tapping a berolina lights the far row")
+	_tap(Vector2i(4, 1))
+	_check(_lit_promotion_rows() == [7], "tapping an enemy berolina lights the near row")
+
 func _lit_promotion_rows() -> Array:
 	var rows := {}
 	for tile_node: TileNode in _board().tile_nodes.get_all_tile_nodes():

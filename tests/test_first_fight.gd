@@ -52,7 +52,7 @@ func _test_hint() -> void:
 	_check(_hint() == GENERAL_HINT, "a new player is told to hold a piece")
 	_check(_pulsing_tiles() == 0, "nothing pulses yet")
 	await _hold(Vector2i(0, 7))
-	_check(_hint().begins_with("Pawns promote on gold diamonds"), "then about promotion squares")
+	_check(_hint().begins_with("Pawns and berolinas\npromote on gold diamonds"), "then about promotion squares")
 	_check(_pulsing_tiles() == 16, "the promotion squares pulse along with it")
 	await _wait(0.3)
 	_screenshot("promotion_hint")
@@ -69,6 +69,14 @@ func _test_hint() -> void:
 	_check(Settings.has_inspected and Settings.knows_promotion and Settings.inspected_pieces.size() == 2, "it's remembered after a restart")
 	await _open([[Piece.Type.BERSERKER, Team.ENEMY_AI, Vector2i(3, 3)]])
 	_check(_hint().is_empty(), "no hint for a piece that was looked at in an earlier fight")
+
+	for holds_tile: bool in [false, true]:
+		_forget_settings()
+		Settings.has_inspected = true
+		await _open([[Piece.Type.BEROLINA, Team.ENEMY_AI, Vector2i(3, 3)]], Piece.Type.BEROLINA)
+		_check(_hint().begins_with("Berolinas promote on gold diamonds"), "the hint is about berolinas when there are no pawns")
+		await _hold(Vector2i(2, 0) if holds_tile else Vector2i(3, 3))
+		_check(Settings.knows_promotion and _pulsing_tiles() == 0, "holding %s teaches it" % ("a diamond" if holds_tile else "a berolina"))
 
 	_forget_settings()
 	Settings.has_inspected = true
@@ -148,7 +156,7 @@ func _forget_settings() -> void:
 	Settings.inspected_pieces = []
 	Settings.knows_promotion = false
 
-func _open(extra_pieces: Array) -> void:
+func _open(extra_pieces: Array, pawn_type := Piece.Type.PAWN) -> void:
 	if _game:
 		_game.queue_free()
 		await _wait(0.1)
@@ -160,7 +168,7 @@ func _open(extra_pieces: Array) -> void:
 			tiles.append(Vector2i(x, y))
 	b.tile_map.set_tiles(tiles)
 	for entry: Array in [[Piece.Type.KING, Team.ENEMY_AI, Vector2i(7, 0)], [Piece.Type.KING, Team.PLAYER, Vector2i(0, 7)],
-			[Piece.Type.PAWN, Team.PLAYER, Vector2i(1, 6)]] + extra_pieces:
+			[pawn_type, Team.PLAYER, Vector2i(1, 6)]] + extra_pieces:
 		b.piece_map.put_piece(entry[2], Piece.new(entry[0], entry[1], entry[2]))
 	b.team_to_move = Team.PLAYER
 	var save := RunSave.new()

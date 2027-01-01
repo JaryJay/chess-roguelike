@@ -8,8 +8,6 @@ const CAPTURE_MARKER := preload("res://frontend/ui/markers/capture_marker.tscn")
 ## Same proportions as on the board, where a tile is 16 wide and the markers are scaled by 0.065
 const CAPTURE_MARKER_SIZE := CaptureMarker.SIZE * 0.065 * 48.0 / 16.0
 const FIRST_MOVE_ALPHA := 0.4
-## Of a TileNode
-const TILE_SIZE := 16.0
 
 static var _patterns: Dictionary[Array, MovePattern] = {}
 
@@ -36,7 +34,7 @@ func _ready() -> void:
 		tile.init(pos)
 		tile.hide_aura()
 		tile.position = square.custom_minimum_size / 2.0
-		tile.scale = square.custom_minimum_size / TILE_SIZE
+		tile.scale = square.custom_minimum_size / TileNode.SIZE
 		if pos.y == MovePattern.SIZE - 1:
 			tile.show_ledge()
 		_tiles.append(tile)

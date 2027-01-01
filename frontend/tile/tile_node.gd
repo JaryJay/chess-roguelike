@@ -1,5 +1,7 @@
 class_name TileNode extends Node2D
 
+## In world units
+const SIZE := 16.0
 const LIGHT_COLOR := Color("c7c5c3")
 const DARK_COLOR := Color("2f3350")
 
@@ -55,7 +57,7 @@ func init(new_pos: Vector2i) -> void:
 	_apply_square_color()
 	name = "Tile_%v" % _pos
 	$Label.text = "%s,%s" % [_pos.x, _pos.y]
-	position = (Vector2(_pos) - Vector2.ONE * Config.max_board_size * 0.5) * 16
+	position = (Vector2(_pos) - Vector2.ONE * Config.max_board_size * 0.5) * SIZE
 
 func show_as_promotion_tile() -> void:
 	set_promotion_tile(true)
