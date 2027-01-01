@@ -8,6 +8,7 @@ extends Node
 
 const SPAWN_TIME := 2.5
 const GENERAL_HINT := "Hold any piece to see how it moves"
+const TILE_HINT := "Hold any tile to see what it does"
 
 var _game: Game
 var _screenshot_dir: String = ""
@@ -58,6 +59,10 @@ func _test_hint() -> void:
 	_screenshot("promotion_hint")
 	await _hold(Vector2i(1, 6))
 	_check(_pulsing_tiles() == 0, "they stop once a pawn was looked at")
+	_check(_hint() == TILE_HINT, "then they're told to hold a tile")
+	await _wait(0.3)
+	_screenshot("tile_hint")
+	await _hold(Vector2i(4, 4))
 	_check(_hint().begins_with("New piece: "), "then about a piece that isn't in normal chess")
 	_screenshot("new_piece_hint")
 	await _hold(Vector2i(3, 3))
@@ -66,7 +71,7 @@ func _test_hint() -> void:
 	_check(_hint().is_empty(), "the hint goes away once they've all been looked at")
 
 	Settings.load_user_settings()
-	_check(Settings.has_inspected and Settings.knows_promotion and Settings.inspected_pieces.size() == 2, "it's remembered after a restart")
+	_check(Settings.has_inspected and Settings.has_inspected_tile and Settings.knows_promotion and Settings.inspected_pieces.size() == 2, "it's remembered after a restart")
 	await _open([[Piece.Type.BERSERKER, Team.ENEMY_AI, Vector2i(3, 3)]])
 	_check(_hint().is_empty(), "no hint for a piece that was looked at in an earlier fight")
 
@@ -77,6 +82,7 @@ func _test_hint() -> void:
 		_check(_hint().begins_with("Berolinas promote on gold diamonds"), "the hint is about berolinas when there are no pawns")
 		await _hold(Vector2i(2, 0) if holds_tile else Vector2i(3, 3))
 		_check(Settings.knows_promotion and _pulsing_tiles() == 0, "holding %s teaches it" % ("a diamond" if holds_tile else "a berolina"))
+		_check((_hint() == TILE_HINT) == not holds_tile, "only a held tile skips the tile hint")
 
 	_forget_settings()
 	Settings.has_inspected = true
@@ -86,7 +92,7 @@ func _test_hint() -> void:
 	_mouse_button(Vector2i(4, 0), true)
 	_mouse_button(Vector2i(4, 0), false)
 	_game.board._on_promotion_ui_promotion_chosen(Piece.Type.QUEEN)
-	_check(_hint().is_empty() and Settings.knows_promotion, "promoting a pawn teaches it too")
+	_check(_hint() == TILE_HINT and Settings.knows_promotion, "promoting a pawn teaches it too")
 
 func _test_asking_after_win() -> void:
 	_forget_settings()
@@ -155,6 +161,7 @@ func _forget_settings() -> void:
 	Settings.has_inspected = false
 	Settings.inspected_pieces = []
 	Settings.knows_promotion = false
+	Settings.has_inspected_tile = false
 
 func _open(extra_pieces: Array, pawn_type := Piece.Type.PAWN) -> void:
 	if _game:

@@ -8,7 +8,7 @@ const LEGEND_ENTRIES: Array = [
 const PROMOTION_TEXT := "Gold diamond: promotes here"
 const PROMOTION_NOTES := "Becomes a queen, rook, bishop or knight\nwhen it reaches a gold diamond."
 const PROMOTION_TILE_NOTES := "%s pawns and berolinas become a queen,\nrook, bishop or knight when they get here."
-const PLAIN_TILE_NOTES := "Just an ordinary tile.\nPawns and berolinas promote on diamonds."
+const PLAIN_TILE_NOTES := "Just an ordinary tile.\nPawns and berolinas do not promote here."
 ## How many times bigger a tile is than on the board
 const TILE_SCALE := 26.0
 const FIRST_MOVE_TEXT := "Faded: first move only"

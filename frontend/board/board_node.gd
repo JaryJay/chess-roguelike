@@ -218,6 +218,7 @@ func _on_hold_timer_timeout() -> void:
 		return
 	if tile:
 		inspect_ui.open_tile(tile, _get_promoting_team(tile.pos()))
+		Settings.save_has_inspected_tile()
 	else:
 		inspect_ui.open(piece.type, piece.team, piece.team.is_white(), b.rules)
 		if not Settings.has_inspected:
@@ -231,7 +232,7 @@ func _get_promoting_team(pos: Vector2i) -> Team:
 			return team
 	return null
 
-## Teaches holding first, then promotion squares, then pieces that players won't know from normal chess
+## Teaches holding pieces first, then promotion squares, then holding tiles, then pieces that players won't know from normal chess
 func _update_inspect_hint() -> void:
 	_inspect_hint.hide()
 	_set_promotion_pulse(false)
@@ -249,6 +250,10 @@ func _update_inspect_hint() -> void:
 		_inspect_hint.text = "%spromote on gold diamonds\nHold a %s or diamond to learn more" % [who, "pawn" if has_pawn else "berolina"]
 		_inspect_hint.show()
 		_set_promotion_pulse(true)
+		return
+	if not Settings.has_inspected_tile:
+		_inspect_hint.text = "Hold any tile to see what it does"
+		_inspect_hint.show()
 		return
 	for piece in b.piece_map.get_all_pieces():
 		if piece.type not in Piece.NORMAL_CHESS_TYPES and Piece.TYPE_TO_STRING[piece.type] not in Settings.inspected_pieces:
