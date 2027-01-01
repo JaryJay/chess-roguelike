@@ -77,7 +77,7 @@ unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.8)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "Placeholder note, e.g. \"Promotes on the far edge.\""
+text = "Placeholder note, e.g. \"Becomes a queen on a gold diamond.\""
 horizontal_alignment = 1
 autowrap_mode = 3
 

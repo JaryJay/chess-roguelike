@@ -5,6 +5,9 @@ const LEGEND_ENTRIES: Array = [
 	[MovePattern.MOVE, "Moves only (can't capture)"],
 	[MovePattern.CAPTURE, "Captures only"],
 ]
+const PROMOTION_TEXT := "Gold diamond: promotes here"
+const PROMOTION_NOTES := "Becomes a queen, rook, bishop or knight\nwhen it reaches a gold diamond."
+const PROMOTION_TEXTURE := preload("res://assets/ui/markers/promotion.svg")
 const FIRST_MOVE_TEXT := "Faded: first move only"
 const PUPPET_TEXT := "Moves a neighboring enemy (not kings)"
 const PUPPET_NOTES := "Enemies it moves get distracted:\nthey can't move on their next turn."
@@ -63,6 +66,8 @@ func open(piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = tru
 	is_open = true
 	if piece_type not in Piece.NORMAL_CHESS_TYPES:
 		Settings.save_inspected_piece(Piece.TYPE_TO_STRING[piece_type])
+	if PieceRules.get_rule(piece_type).can_promote:
+		Settings.save_knows_promotion()
 	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
 	_show_piece(piece_type, is_white)
 	_diagram.set_piece(piece_type, team, is_white, rules)
@@ -127,7 +132,7 @@ func _show_piece(piece_type: Piece.Type, is_white: bool) -> void:
 	_name_label.text = PieceIcon.display_name_for(piece_type)
 
 func _show_notes(pattern: MovePattern) -> void:
-	_notes_label.text = "Promotes on the far edge." if pattern.promotes else PUPPET_NOTES if pattern.puppets else ""
+	_notes_label.text = PROMOTION_NOTES if pattern.promotes else PUPPET_NOTES if pattern.puppets else ""
 
 func _build_legend(pattern: MovePattern) -> void:
 	for child in _legend.get_children():
@@ -145,6 +150,15 @@ func _build_legend(pattern: MovePattern) -> void:
 		_legend.add_child(_make_legend_row(MovePattern.MOVE | MovePattern.FIRST_MOVE_ONLY, FIRST_MOVE_TEXT))
 	if pattern.puppets:
 		_legend.add_child(_make_legend_row(MovePattern.SPECIAL, PUPPET_TEXT))
+	if pattern.promotes:
+		_legend.add_child(_make_promotion_row())
+
+func _make_promotion_row() -> Control:
+	var row := _make_legend_row(MovePattern.SPECIAL, PROMOTION_TEXT)
+	var swatch := row.get_child(0) as TextureRect
+	swatch.texture = PROMOTION_TEXTURE
+	swatch.modulate = TileNode.DARK_PROMOTION_COLOR
+	return row
 
 func _make_legend_row(flags: int, text: String) -> Control:
 	var row := HBoxContainer.new()
