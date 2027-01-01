@@ -221,8 +221,8 @@ func _on_hold_timer_timeout() -> void:
 		Settings.save_has_inspected_tile()
 	else:
 		inspect_ui.open(piece.type, piece.team, piece.team.is_white(), b.rules)
-		if not Settings.has_inspected:
-			Settings.save_has_inspected()
+		if not Settings.has_inspected_piece:
+			Settings.save_has_inspected_piece()
 	_update_inspect_hint()
 
 ## The team whose pawns promote here, or null
@@ -238,7 +238,7 @@ func _update_inspect_hint() -> void:
 	_set_promotion_pulse(false)
 	if ai_vs_ai_mode:
 		return
-	if not Settings.has_inspected:
+	if not Settings.has_inspected_piece:
 		_inspect_hint.text = "Hold any piece to see how it moves"
 		_inspect_hint.show()
 		return

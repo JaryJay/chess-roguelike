@@ -17,7 +17,7 @@ func _ready() -> void:
 	Config.load_config()
 	PieceRules.load_pieces()
 	# Keeps the run from writing to the player's own settings file
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	Settings.inspected_pieces = ["berolina", "berserker", "jester"]
 	Settings.premoving_enabled = true
 	for arg in OS.get_cmdline_user_args():

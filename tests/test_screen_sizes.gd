@@ -99,7 +99,7 @@ func _test_game_creation() -> void:
 
 func _test_fight() -> void:
 	# Keeps the run from writing to the player's own settings file
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	var game := await _open_game(1, Config.factions[0].piece_types)
 	await _wait(2.5)
 	game.board._inspect_hint.show()

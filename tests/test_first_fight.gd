@@ -71,13 +71,13 @@ func _test_hint() -> void:
 	_check(_hint().is_empty(), "the hint goes away once they've all been looked at")
 
 	Settings.load_user_settings()
-	_check(Settings.has_inspected and Settings.has_inspected_tile and Settings.knows_promotion and Settings.inspected_pieces.size() == 2, "it's remembered after a restart")
+	_check(Settings.has_inspected_piece and Settings.has_inspected_tile and Settings.knows_promotion and Settings.inspected_pieces.size() == 2, "it's remembered after a restart")
 	await _open([[Piece.Type.BERSERKER, Team.ENEMY_AI, Vector2i(3, 3)]])
 	_check(_hint().is_empty(), "no hint for a piece that was looked at in an earlier fight")
 
 	for holds_tile: bool in [false, true]:
 		_forget_settings()
-		Settings.has_inspected = true
+		Settings.has_inspected_piece = true
 		await _open([[Piece.Type.BEROLINA, Team.ENEMY_AI, Vector2i(3, 3)]], Piece.Type.BEROLINA)
 		_check(_hint().begins_with("Berolinas promote\non gold diamonds"), "the hint is about berolinas when there are no pawns")
 		await _hold(Vector2i(2, 0) if holds_tile else Vector2i(3, 3))
@@ -85,7 +85,7 @@ func _test_hint() -> void:
 		_check((_hint() == TILE_HINT) == not holds_tile, "only a held tile skips the tile hint")
 
 	_forget_settings()
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	await _open([[Piece.Type.PAWN, Team.PLAYER, Vector2i(4, 1)]])
 	_mouse_button(Vector2i(4, 1), true)
 	_mouse_button(Vector2i(4, 1), false)
@@ -158,7 +158,7 @@ func _forget_settings() -> void:
 	DirAccess.remove_absolute(Settings.SETTINGS_PATH)
 	Telemetry._queue.clear()
 	Settings.load_user_settings()
-	Settings.has_inspected = false
+	Settings.has_inspected_piece = false
 	Settings.inspected_pieces = []
 	Settings.knows_promotion = false
 	Settings.has_inspected_tile = false

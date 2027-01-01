@@ -3,8 +3,8 @@ class_name Settings
 const SETTINGS_PATH := "user://settings.cfg"
 
 static var premoving_enabled: bool = true
-## Whether the player has found hold-to-inspect, so its hint can stop showing
-static var has_inspected: bool = false
+## Whether the player has held a piece to inspect it, so that hint can stop showing
+static var has_inspected_piece: bool = false
 ## The same for holding a tile
 static var has_inspected_tile: bool = false
 ## Names of the pieces that aren't in normal chess and that the player has looked up
@@ -22,7 +22,8 @@ static func load_user_settings() -> void:
 	if config.load(SETTINGS_PATH) != OK:
 		return
 	premoving_enabled = config.get_value("settings", "premoving_enabled", true)
-	has_inspected = config.get_value("hints", "has_inspected", false)
+	# Saved under its old name, so that existing players don't see the hint again
+	has_inspected_piece = config.get_value("hints", "has_inspected", false)
 	has_inspected_tile = config.get_value("hints", "has_inspected_tile", false)
 	inspected_pieces = config.get_value("hints", "inspected_pieces", [])
 	knows_promotion = config.get_value("hints", "knows_promotion", false)
@@ -33,8 +34,8 @@ static func save_premoving_enabled(enabled: bool) -> void:
 	premoving_enabled = enabled
 	_save_value("settings", "premoving_enabled", enabled)
 
-static func save_has_inspected() -> void:
-	has_inspected = true
+static func save_has_inspected_piece() -> void:
+	has_inspected_piece = true
 	_save_value("hints", "has_inspected", true)
 
 static func save_has_inspected_tile() -> void:

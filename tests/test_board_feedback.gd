@@ -21,7 +21,7 @@ func _ready() -> void:
 	Bosses.load_bosses()
 	RunSave.path = "user://test_feedback.save"
 	# Keeps the run from writing to the player's own settings file
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	Settings.premoving_enabled = true
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screenshots="):
