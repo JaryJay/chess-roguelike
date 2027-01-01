@@ -197,7 +197,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 32
-text = "Wins by faction"
+text = "Wins / Runs by faction"
 
 [node name="Factions" type="GridContainer" parent="Root/Margin/V/Stats/Wins/FactionsPanel/V"]
 unique_name_in_owner = true
@@ -223,7 +223,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 32
-text = "Wins by difficulty"
+text = "Wins / Runs by difficulty"
 
 [node name="Difficulties" type="GridContainer" parent="Root/Margin/V/Stats/Wins/DifficultiesPanel/V"]
 unique_name_in_owner = true
