@@ -173,7 +173,7 @@ func _test_boss_fight() -> void:
 	game.boss_face_node.clear()
 	game.boss_face_node.say(LONG_SPEECH)
 	await _wait(3.0)
-	game.board._inspect_hint.text = "New piece: Berserker\nHold it to see how it moves"
+	game.board._inspect_hint.text = "Pawns and berolinas promote\non gold diamonds. Hold one to learn more."
 	game.board._inspect_hint.show()
 	await _check_screen("boss", game)
 	_check_board(game, "boss")

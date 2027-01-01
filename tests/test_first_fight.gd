@@ -53,7 +53,7 @@ func _test_hint() -> void:
 	_check(_hint() == GENERAL_HINT, "a new player is told to hold a piece")
 	_check(_pulsing_tiles() == 0, "nothing pulses yet")
 	await _hold(Vector2i(0, 7))
-	_check(_hint().begins_with("Pawns and berolinas\npromote on gold diamonds"), "then about promotion squares")
+	_check(_hint().begins_with("Pawns and berolinas promote\non gold diamonds"), "then about promotion squares")
 	_check(_pulsing_tiles() == 16, "the promotion squares pulse along with it")
 	await _wait(0.3)
 	_screenshot("promotion_hint")
@@ -79,7 +79,7 @@ func _test_hint() -> void:
 		_forget_settings()
 		Settings.has_inspected = true
 		await _open([[Piece.Type.BEROLINA, Team.ENEMY_AI, Vector2i(3, 3)]], Piece.Type.BEROLINA)
-		_check(_hint().begins_with("Berolinas promote on gold diamonds"), "the hint is about berolinas when there are no pawns")
+		_check(_hint().begins_with("Berolinas promote\non gold diamonds"), "the hint is about berolinas when there are no pawns")
 		await _hold(Vector2i(2, 0) if holds_tile else Vector2i(3, 3))
 		_check(Settings.knows_promotion and _pulsing_tiles() == 0, "holding %s teaches it" % ("a diamond" if holds_tile else "a berolina"))
 		_check((_hint() == TILE_HINT) == not holds_tile, "only a held tile skips the tile hint")

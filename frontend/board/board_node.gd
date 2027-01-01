@@ -246,8 +246,9 @@ func _update_inspect_hint() -> void:
 	if not Settings.knows_promotion and not promoting.is_empty():
 		var has_pawn := promoting.any(func(p: Piece): return p.type == Piece.Type.PAWN)
 		var has_berolina := promoting.any(func(p: Piece): return p.type == Piece.Type.BEROLINA)
-		var who := "Pawns and berolinas\n" if has_pawn and has_berolina else "Pawns " if has_pawn else "Berolinas "
-		_inspect_hint.text = "%spromote on gold diamonds\nHold a %s or diamond to learn more" % [who, "pawn" if has_pawn else "berolina"]
+		var who := "Pawns and berolinas" if has_pawn and has_berolina else "Pawns" if has_pawn else "Berolinas"
+		# The first line is short because it can be next to the board
+		_inspect_hint.text = "%s promote\non gold diamonds. Hold one to learn more." % who
 		_inspect_hint.show()
 		_set_promotion_pulse(true)
 		return
