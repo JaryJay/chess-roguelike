@@ -90,7 +90,7 @@ func _test_history() -> void:
 		var setup := GameSetup.new()
 		setup.faction = Config.factions[i % 4]
 		setup.difficulty = Config.difficulties[i / 3 % 4]
-		setup.piece_types = BIG_ARMY.duplicate()
+		setup.piece_types = setup.faction.piece_types + ([Piece.Type.BEROLINA, Piece.Type.JESTER, Piece.Type.BERSERKER] as Array[Piece.Type]).slice(i % 4)
 		var fight: int = [1, 3, 15, 5, 5, 7, 10, 2, 15, 4][i * 7 % 10]
 		setup.relics = TWO_RELICS if fight > 10 else RuleSet.Relics.POCKET_WATCH if fight > 5 else 0
 		var won: bool = fight == 15 and i % 2 == 0
@@ -104,19 +104,19 @@ func _test_history() -> void:
 	screen = load("res://frontend/history/run_history_screen.tscn").instantiate()
 	add_child(screen)
 	await _check_screen("history_stats", screen)
-	var pixel := get_window().get_final_transform() * (screen._recent.get_global_transform_with_canvas() * screen._recent._slot(19).get_center())
-	_mouse_button(pixel, true)
-	_mouse_button(pixel, false)
-	await _wait(0.6)
-	_check(screen.get_child(-1) is RunSummary, "history: tapping a column opens its run")
-	await _check_screen("history_run", screen.get_child(-1))
-	screen.get_child(-1).closed.emit()
 	screen._runs_tab.button_pressed = true
 	await _wait(0.2)
 	await _screenshot("history_runs")
 	# The list scrolls, so only what's above it and the first run have to fit
 	await _check_screen("history_header", screen.get_node("Root/Margin/V/Header"))
 	await _check_screen("history_row", screen._rows.get_child(0).get_node("H"))
+	var row: Control = screen._rows.get_child(0)
+	var pixel := get_window().get_final_transform() * (row.get_global_transform_with_canvas() * (row.size / 2.0))
+	_mouse_button(pixel, true)
+	_mouse_button(pixel, false)
+	await _wait(0.6)
+	_check(screen.get_child(-1) is RunSummary, "history: tapping a run opens it")
+	await _check_screen("history_run", screen.get_child(-1))
 	screen.free()
 	DirAccess.remove_absolute(RunHistory.save_path())
 

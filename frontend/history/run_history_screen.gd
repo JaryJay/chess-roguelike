@@ -2,12 +2,12 @@ class_name RunHistoryScreen extends CanvasLayer
 
 const WIN_COLOR := Color("#eebc84")
 const LOSS_COLOR := Color("#8b92ea")
+const PIECE_COLOR := Color("#cdbfbd")
 const RESULT_NAMES: Dictionary[RunHistory.Result, String] = {
 	RunHistory.Result.VICTORY: "Victory",
 	RunHistory.Result.DEFEAT: "Defeat",
 	RunHistory.Result.CONCEDED: "Gave up",
 }
-const MAX_COLUMNS := 20
 const MAX_ROWS := 50
 
 const ROW_SCENE := preload("res://frontend/history/run_row.tscn")
@@ -18,7 +18,8 @@ const SUMMARY_SCENE := preload("res://frontend/ui/run_summary.tscn")
 @onready var _empty: Control = %Empty
 @onready var _stats: Control = %Stats
 @onready var _tiles: Control = %Tiles
-@onready var _recent: ColumnChart = %Recent
+@onready var _pieces: ColumnChart = %Pieces
+@onready var _piece_icons: Control = %PieceIcons
 @onready var _endings: ColumnChart = %Endings
 @onready var _factions: WinBars = %Factions
 @onready var _difficulties: WinBars = %Difficulties
@@ -26,7 +27,6 @@ const SUMMARY_SCENE := preload("res://frontend/ui/run_summary.tscn")
 @onready var _rows: VBoxContainer = %Rows
 
 var _runs: Array[RunHistory.Entry]
-var _recent_runs: Array[RunHistory.Entry]
 
 func _ready() -> void:
 	_runs = RunHistory.list()
@@ -40,7 +40,7 @@ func _ready() -> void:
 		return
 	_runs_tab.toggled.connect(_show_runs)
 	_add_tiles()
-	_show_recent()
+	_show_pieces()
 	_show_endings()
 	for faction in Config.factions:
 		_add_wins(_factions, faction.display_name, func(r: RunHistory.Entry): return r.setup.faction == faction)
@@ -99,15 +99,32 @@ func _add_tile(label: String, value: String) -> void:
 		column.add_child(l)
 	_tiles.add_child(tile)
 
-func _show_recent() -> void:
-	_recent_runs = _runs.slice(-MAX_COLUMNS)
+func _show_pieces() -> void:
+	var counts: Dictionary[Piece.Type, int] = {}
+	for type: Piece.Type in Piece.TYPE_TO_STRING:
+		# Every army has a king
+		if type != Piece.Type.KING:
+			counts[type] = _runs.filter(func(r: RunHistory.Entry): return r.setup.piece_types.has(type)).size()
+	var types := counts.keys()
+	types.sort_custom(func(a: Piece.Type, b: Piece.Type):
+		return counts[a] > counts[b] if counts[a] != counts[b] else PieceRules.is_shown_before(a, b))
 	var columns: Array[ColumnChart.Column] = []
-	for run in _recent_runs:
-		columns.append(ColumnChart.Column.new(run.stats.fights_won, color_of(run)))
-	for i in Bosses.count():
-		_recent.grid[(i + 1) * GameSetup.BOSS_INTERVAL] = "Boss %d" % (i + 1)
-	_recent.show_columns(columns, RunHistory.last_fight())
-	_recent.column_pressed.connect(func(i: int): _open(_recent_runs[i]))
+	for type: Piece.Type in types:
+		columns.append(ColumnChart.Column.new(counts[type], "%d%%" % roundi(100.0 * counts[type] / _runs.size())))
+		_piece_icons.add_child(_create_piece_icon(type))
+	_pieces.show_columns(columns, PIECE_COLOR, _runs.size())
+
+func _create_piece_icon(type: Piece.Type) -> TextureRect:
+	var icon := TextureRect.new()
+	# Without the margin that places it on a board tile
+	icon.texture = PieceIcon.texture_for(type).duplicate()
+	icon.texture.margin = Rect2()
+	icon.material = PieceSprite2D.WHITE_MATERIAL
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return icon
 
 func _show_endings() -> void:
 	var counts: Array[int] = []
@@ -118,9 +135,8 @@ func _show_endings() -> void:
 	var columns: Array[ColumnChart.Column] = []
 	for i in counts.size():
 		var is_boss := (i + 1) % GameSetup.BOSS_INTERVAL == 0
-		columns.append(ColumnChart.Column.new(counts[i], LOSS_COLOR, "Boss" if is_boss else GameSetup.fight_name(i + 1)))
-	_endings.show_values = true
-	_endings.show_columns(columns, counts.max())
+		columns.append(ColumnChart.Column.new(counts[i], str(counts[i]), "Boss" if is_boss else GameSetup.fight_name(i + 1)))
+	_endings.show_columns(columns, LOSS_COLOR, counts.max())
 
 func _add_wins(bars: WinBars, text: String, matches: Callable) -> void:
 	var runs := _runs.filter(matches)
