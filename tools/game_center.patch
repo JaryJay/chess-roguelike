@@ -1,0 +1,55 @@
+diff --git a/SConstruct b/SConstruct
+index d9e5154..cdf5afb 100644
+--- a/SConstruct
++++ b/SConstruct
+@@ -60,12 +60,12 @@ env.Append(CCFLAGS=["-fmodules", "-fcxx-modules"])
+ 
+ if env['simulator']:
+     sdk_name = 'iphonesimulator'
+-    env.Append(CCFLAGS=['-mios-simulator-version-min=12.0'])
+-    env.Append(LINKFLAGS=["-mios-simulator-version-min=12.0"])
++    env.Append(CCFLAGS=['-mios-simulator-version-min=16.0'])
++    env.Append(LINKFLAGS=["-mios-simulator-version-min=16.0"])
+ else:
+     sdk_name = 'iphoneos'
+-    env.Append(CCFLAGS=['-miphoneos-version-min=12.0'])
+-    env.Append(LINKFLAGS=["-miphoneos-version-min=12.0"])
++    env.Append(CCFLAGS=['-miphoneos-version-min=16.0'])
++    env.Append(LINKFLAGS=["-miphoneos-version-min=16.0"])
+ 
+ try:
+     sdk_path = decode_utf8(subprocess.check_output(['xcrun', '--sdk', sdk_name, '--show-sdk-path']).strip())
+diff --git a/plugins/gamecenter/game_center.mm b/plugins/gamecenter/game_center.mm
+index 102ec7f..15aed30 100644
+--- a/plugins/gamecenter/game_center.mm
++++ b/plugins/gamecenter/game_center.mm
+@@ -33,7 +33,10 @@
+ #import "game_center_delegate.h"
+ 
+ #if VERSION_MAJOR == 4
+-#if VERSION_MINOR >= 6
++#if VERSION_MINOR >= 8
++#import "drivers/apple_embedded/godot_app_delegate_service_apple_embedded.h"
++#import "drivers/apple_embedded/godot_view_controller.h"
++#elif VERSION_MINOR >= 6
+ #import "drivers/apple_embedded/godot_app_delegate.h"
+ #import "drivers/apple_embedded/godot_view_controller.h"
+ #elif VERSION_MINOR >= 5
+@@ -88,7 +91,7 @@
+ 	GKLocalPlayer *player = [GKLocalPlayer localPlayer];
+ 	ERR_FAIL_COND_V(![player respondsToSelector:@selector(authenticateHandler)], ERR_UNAVAILABLE);
+ 
+-	UIViewController *root_controller = [[UIApplication sharedApplication] delegate].window.rootViewController;
++	UIViewController *root_controller = GDTAppDelegateService.viewController;
+ 	ERR_FAIL_COND_V(!root_controller, FAILED);
+ 
+ 	// This handler is called several times.  First when the view needs to be shown, then again
+@@ -320,7 +323,7 @@
+ 	GKGameCenterViewController *controller = [[GKGameCenterViewController alloc] init];
+ 	ERR_FAIL_COND_V(!controller, FAILED);
+ 
+-	UIViewController *root_controller = [[UIApplication sharedApplication] delegate].window.rootViewController;
++	UIViewController *root_controller = GDTAppDelegateService.viewController;
+ 	ERR_FAIL_COND_V(!root_controller, FAILED);
+ 
+ 	controller.gameCenterDelegate = gameCenterDelegate;

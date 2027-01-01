@@ -528,6 +528,10 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Replays"
 
+[node name="AchievementsButton" type="Button" parent="UI/Control/VBoxContainer"]
+layout_mode = 2
+text = "Achievements"
+
 [node name="VersionLabel" type="Label" parent="UI/Control" unique_id=344280916]
 custom_minimum_size = Vector2(100, 48)
 layout_mode = 1
@@ -704,5 +708,6 @@ text = "Back"
 [connection signal="pressed" from="UI/Control/VBoxContainer/ClassicGameButton" to="." method="_on_classic_game_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/PastGames/HistoryButton" to="." method="_on_history_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/PastGames/ReplaysButton" to="." method="_on_replays_button_pressed"]
+[connection signal="pressed" from="UI/Control/VBoxContainer/AchievementsButton" to="." method="_on_achievements_button_pressed"]
 [connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]
 [connection signal="privacy_policy_pressed" from="SettingsMenu" to="." method="_on_privacy_button_pressed"]

@@ -28,6 +28,7 @@ var _failed := 0
 func _ready() -> void:
 	RunSave.path = "user://test_run.save"
 	RunSave.delete()
+	Achievements.path = "user://test_achievements.cfg"
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screenshots="):
 			_screenshot_dir = arg.trim_prefix("--screenshots=")
@@ -45,6 +46,7 @@ func _ready() -> void:
 		_check(get_window().size == size, "the window is the requested size", str(get_window().size))
 		await _test_title()
 		await _test_history()
+		await _test_achievements()
 		await _test_game_creation()
 		await _test_fight()
 		await _test_shared_replay()
@@ -119,6 +121,24 @@ func _test_history() -> void:
 	await _check_screen("history_run", screen.get_child(-1))
 	screen.free()
 	DirAccess.remove_absolute(RunHistory.save_path())
+
+func _test_achievements() -> void:
+	for achievement in AchievementLibrary.achievements.slice(0, 6):
+		Achievements._progress[achievement.id] = achievement.goal
+	Achievements._progress["captures"] = 145
+	var screen: AchievementsScreen = load("res://frontend/achievements/achievements_screen.tscn").instantiate()
+	add_child(screen)
+	await _wait(0.2)
+	await _screenshot("achievements")
+	# The list scrolls, so only what's above it has to fit
+	await _check_screen("achievements_header", screen.get_node("Root/Margin/V/Header"))
+	Achievements.unlocked.emit(AchievementLibrary.find("wins"))
+	await _wait(0.5)
+	await _check_screen("achievement_toast", AchievementToast)
+	await _wait(4.0)
+	_check(not AchievementToast.visible, "the achievement goes away again")
+	screen.free()
+	Achievements._progress.clear()
 
 func _test_game_creation() -> void:
 	var creation: Node2D = load("res://frontend/ui/game_creation.tscn").instantiate()

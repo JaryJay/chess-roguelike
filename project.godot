@@ -27,6 +27,8 @@ config/quit_on_go_back=false
 
 Telemetry="*res://frontend/telemetry.gd"
 BackButton="*res://frontend/back_button.gd"
+Achievements="*res://frontend/achievements/achievements.gd"
+AchievementToast="*res://frontend/achievements/achievement_toast.tscn"
 
 [debug]
 
@@ -46,7 +48,7 @@ project/assembly_name="Checkrift"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/SharePlugin/plugin.cfg")
+enabled=PackedStringArray("res://addons/GodotPlayGameServices/plugin.cfg", "res://addons/SharePlugin/plugin.cfg")
 
 [file_customization]
 
