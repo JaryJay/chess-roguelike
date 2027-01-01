@@ -8,8 +8,10 @@ const VARIANT_CHANCE := 0.5
 const LIGHT_TILE_COLOR := Color("faf4ed")
 const DARK_TILE_COLOR := Color("333c65")
 
-const LIGHT_PROMOTION_COLOR := Color("b06f12")
-const DARK_PROMOTION_COLOR := Color("f7c64f")
+const LIGHT_PROMOTION_COLOR := Color("8d8782")
+const DARK_PROMOTION_COLOR := Color("7f88b5")
+const LIT_LIGHT_PROMOTION_COLOR := Color("c27a0e")
+const LIT_DARK_PROMOTION_COLOR := Color("ffcb4d")
 
 const LAST_MOVE_COLOR := Color("e8962e")
 
@@ -27,6 +29,8 @@ var _is_premove_highlighted: bool = false
 var _is_last_move: bool = false
 var is_selected: bool = false
 var _pulse_tween: Tween = null
+var _promotion_color_tween: Tween = null
+var _is_promotion_lit: bool = false
 
 @onready var square: Sprite2D = $Square
 @onready var _ledge: Sprite2D = $Ledge
@@ -55,23 +59,46 @@ func init(new_pos: Vector2i) -> void:
 
 func show_as_promotion_tile() -> void:
 	square.texture = light_texture if _is_light() else dark_texture
-	_promotion_mark.modulate = LIGHT_PROMOTION_COLOR if _is_light() else DARK_PROMOTION_COLOR
+	_promotion_mark.modulate = _get_promotion_color()
 	_promotion_mark.show()
+
+func _get_promotion_color() -> Color:
+	if _is_promotion_lit or _pulse_tween:
+		return LIT_LIGHT_PROMOTION_COLOR if _is_light() else LIT_DARK_PROMOTION_COLOR
+	return LIGHT_PROMOTION_COLOR if _is_light() else DARK_PROMOTION_COLOR
+
+func _fade_promotion_color() -> void:
+	if _promotion_color_tween:
+		_promotion_color_tween.kill()
+	_promotion_color_tween = create_tween()
+	_promotion_color_tween.tween_property(_promotion_mark, "modulate", _get_promotion_color(), 0.15)
+
+func is_promotion_lit() -> bool:
+	return _is_promotion_lit
+
+## Turns the diamond gold
+func set_promotion_lit(is_lit: bool) -> void:
+	if is_lit == _is_promotion_lit:
+		return
+	_is_promotion_lit = is_lit
+	_fade_promotion_color()
 
 func is_shown_as_promotion_tile() -> bool:
 	return _promotion_mark.visible
 
-## Draws attention to the diamond while a hint is talking about it
+## Draws attention to the diamond, in gold, while a hint is talking about it
 func set_promotion_pulse(is_pulsing: bool) -> void:
 	if _pulse_tween:
 		_pulse_tween.kill()
 		_pulse_tween = null
 		_promotion_mark.scale = _promotion_mark_scale
+		_fade_promotion_color()
 	if not is_pulsing or not is_shown_as_promotion_tile():
 		return
 	_pulse_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_pulse_tween.tween_property(_promotion_mark, "scale", _promotion_mark_scale * 0.75, 0.6)
 	_pulse_tween.tween_property(_promotion_mark, "scale", _promotion_mark_scale, 0.6)
+	_fade_promotion_color()
 
 ## The front face of the tile, for when there is no tile below to cover it
 func show_ledge() -> void:

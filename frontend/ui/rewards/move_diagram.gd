@@ -3,6 +3,7 @@ class_name MoveDiagram extends Control
 const MOVE_OR_CAPTURE_TEXTURE := preload("res://frontend/ui/markers/move_or_capture.tres")
 const MOVE_TEXTURE := preload("res://frontend/ui/markers/move.tres")
 const SPECIAL_TEXTURE := preload("res://frontend/ui/markers/star.tres")
+const PROMOTION_TEXTURE := preload("res://assets/ui/markers/promotion.svg")
 const CAPTURE_MARKER := preload("res://frontend/ui/markers/capture_marker.tscn")
 ## Same proportions as on the board, where a tile is 16 wide and the markers are scaled by 0.065
 const CAPTURE_MARKER_SIZE := CaptureMarker.SIZE * 0.065 * 48.0 / 16.0
@@ -13,6 +14,8 @@ static var _patterns: Dictionary[Array, MovePattern] = {}
 var piece_type: Piece.Type = Piece.Type.UNSET
 var pattern: MovePattern
 var _reveal_tween: Tween
+## The diamonds on the far row, for pieces that promote
+var _promotion_marks: Array[TextureRect] = []
 
 @onready var _grid: GridContainer = $Grid
 @onready var _piece: TextureRect = %Piece
@@ -66,12 +69,34 @@ func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool
 			if flags != 0:
 				apply_marker(marker, flags, marker.size, CAPTURE_MARKER_SIZE)
 
+	_show_promotion_row(team)
+
 	for arrow: Node2D in _arrows.get_children():
 		arrow.visible = false
 	for dir in pattern.unbounded_dirs:
 		var arrow := _arrows.get_node_or_null("Arrow_%d_%d" % [dir.x, dir.y]) as Node2D
 		if arrow:
 			arrow.visible = true
+
+func _show_promotion_row(team: Team) -> void:
+	for mark in _promotion_marks:
+		mark.queue_free()
+	_promotion_marks.clear()
+	if not pattern.promotes:
+		return
+	var y := 0 if team.is_player() else MovePattern.SIZE - 1
+	for x in MovePattern.SIZE:
+		var mark := TextureRect.new()
+		mark.texture = PROMOTION_TEXTURE
+		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.set_anchors_preset(Control.PRESET_FULL_RECT)
+		mark.modulate = TileNode.LIT_LIGHT_PROMOTION_COLOR if (x + y) % 2 == 0 else TileNode.LIT_DARK_PROMOTION_COLOR
+		var square := _grid.get_child(y * MovePattern.SIZE + x)
+		square.add_child(mark)
+		# Below the move markers
+		square.move_child(mark, 0)
+		_promotion_marks.append(mark)
 
 func _get_flags(offset: Vector2i) -> int:
 	if pattern.puppets and offset == MovePattern.PUPPET_OFFSET:
@@ -98,5 +123,9 @@ func reveal_markers(delay: float) -> void:
 		marker.pivot_offset_ratio = Vector2(0.5, 0.5)
 		marker.scale = Vector2.ZERO
 		_reveal_tween.tween_property(marker, "scale", Vector2.ONE, 0.25).set_delay(delay + offset.length() * 0.05)
+	for mark in _promotion_marks:
+		mark.pivot_offset_ratio = Vector2(0.5, 0.5)
+		mark.scale = Vector2.ZERO
+		_reveal_tween.tween_property(mark, "scale", Vector2.ONE, 0.25).set_delay(delay + 0.2)
 	_arrows.modulate.a = 0.0
 	_reveal_tween.tween_property(_arrows, "modulate:a", 1.0, 0.2).set_delay(delay + MovePattern.CENTER.x * 0.07)

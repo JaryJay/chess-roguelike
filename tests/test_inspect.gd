@@ -63,6 +63,7 @@ func _test_capture_target() -> void:
 	_press(Vector2i(3, 2))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.BEROLINA, "holding a capturable piece shows it")
+	_check(_promotion_rows() == [6], "an enemy berolina's diamonds are on the bottom row")
 	await _screenshot("enemy_berolina")
 	_release(Vector2i(3, 2))
 	await _close_screen()
@@ -75,11 +76,18 @@ func _test_capture_target() -> void:
 	await _wait(0.1)
 	_check(_board.b.piece_map.get_piece(Vector2i(3, 2)).type == Piece.Type.ROOK, "tapping a capturable piece captures it")
 
+func _promotion_rows() -> Array:
+	var rows := {}
+	for mark in _board.inspect_ui._diagram._promotion_marks:
+		rows[mark.get_parent().get_index() / MovePattern.SIZE] = true
+	return rows.keys()
+
 func _test_own_piece() -> void:
 	await _open_board()
 	_press(Vector2i(5, 6))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.PAWN, "holding your own piece shows it")
+	_check(_promotion_rows() == [0], "your pawn's diamonds are on the top row")
 	await _screenshot("own_pawn")
 	_move(Vector2i(5, 4))
 	_release(Vector2i(5, 4))
@@ -113,6 +121,7 @@ func _test_premove_recapture() -> void:
 	_press(Vector2i(3, 6))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.KNIGHT, "holding a defended piece shows it")
+	_check(_promotion_rows().is_empty(), "a knight has no diamonds")
 	_release(Vector2i(3, 6))
 	await _close_screen()
 	_check(_board.premove_action == null, "holding a defended piece doesn't premove")

@@ -7,7 +7,6 @@ const LEGEND_ENTRIES: Array = [
 ]
 const PROMOTION_TEXT := "Gold diamond: promotes here"
 const PROMOTION_NOTES := "Becomes a queen, rook, bishop or knight\nwhen it reaches a gold diamond."
-const PROMOTION_TEXTURE := preload("res://assets/ui/markers/promotion.svg")
 const FIRST_MOVE_TEXT := "Faded: first move only"
 const PUPPET_TEXT := "Moves a neighboring enemy (not kings)"
 const PUPPET_NOTES := "Enemies it moves get distracted:\nthey can't move on their next turn."
@@ -156,8 +155,8 @@ func _build_legend(pattern: MovePattern) -> void:
 func _make_promotion_row() -> Control:
 	var row := _make_legend_row(MovePattern.SPECIAL, PROMOTION_TEXT)
 	var swatch := row.get_child(0) as TextureRect
-	swatch.texture = PROMOTION_TEXTURE
-	swatch.modulate = TileNode.DARK_PROMOTION_COLOR
+	swatch.texture = MoveDiagram.PROMOTION_TEXTURE
+	swatch.modulate = TileNode.LIT_DARK_PROMOTION_COLOR
 	return row
 
 func _make_legend_row(flags: int, text: String) -> Control:

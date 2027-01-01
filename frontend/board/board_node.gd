@@ -386,6 +386,8 @@ func _on_square_tapped(board_pos: Vector2i) -> void:
 				return
 
 	_select_piece_node(piece_node if piece_node and _can_select(piece_node) else null)
+	# Enemy pawns can't be selected, but tapping one still shows where it promotes
+	_light_promotion_tiles(piece_node)
 	if selected_piece_node and b.team_to_move == player_team:
 		_explain_blocked_piece(selected_piece_node)
 
@@ -453,7 +455,15 @@ func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:
 	temp_move_action = null
 	end_player_turn()
 
+## Lights up the squares where this piece promotes, if it can. Null turns them all off.
+func _light_promotion_tiles(piece_node: PieceNode) -> void:
+	var piece := piece_node.piece() if piece_node else null
+	var promotes := piece != null and PieceRules.get_rule(piece.type).can_promote
+	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+		tile_node.set_promotion_lit(promotes and b.tile_map.is_promotion_tile(tile_node.pos(), piece.team))
+
 func _select_piece_node(piece_node: PieceNode) -> void:
+	_light_promotion_tiles(piece_node)
 	_release_puppet()
 	if selected_piece_node:
 		selected_piece_node.set_selected(false)
@@ -952,6 +962,7 @@ func perform_move_action(move_action: MoveAction) -> void:
 				selected_piece_node = null
 			else: # Selected piece is still on the board
 				tile_nodes.show_moves(b.get_available_moves_from(selected_piece_node.piece().pos))
+		_light_promotion_tiles(selected_piece_node)
 	if input_state != InputState.CHOOSING_PROMOTION:
 		input_state = InputState.NONE
 	

@@ -34,6 +34,7 @@ func _ready() -> void:
 	await _test_last_move()
 	await _test_premove()
 	await _test_promotion()
+	await _test_promotion_lights()
 	await _test_castling()
 	await _test_puppeteer()
 	await _test_enemy_puppeteer()
@@ -203,6 +204,43 @@ K.......""")
 	_check(_highlighted() == [Vector2i(0, 0), Vector2i(0, 1)], "a promotion is highlighted")
 	_check(_lit_at(Vector2i(7, 0)), "promoting with check lights the enemy king")
 	_screenshot("promotion")
+
+func _test_promotion_lights() -> void:
+	await _open("""
+.......k
+.p......
+........
+........
+........
+........
+P..N....
+K.......""")
+	_check(_lit_promotion_rows().is_empty(), "no promotion square is lit at first")
+	_screenshot("promotion_squares_idle")
+	_tap(Vector2i(0, 6))
+	_check(_lit_promotion_rows() == [0], "tapping a pawn lights the far row")
+	await _wait(0.3)
+	_screenshot("promotion_squares_lit")
+	_tap(Vector2i(1, 1))
+	_check(_lit_promotion_rows() == [7], "tapping an enemy pawn lights the near row")
+	_check(_board().selected_piece_node == null, "an enemy pawn isn't selected")
+	_tap(Vector2i(3, 6))
+	_check(_lit_promotion_rows().is_empty(), "tapping a knight turns them off")
+	_tap(Vector2i(0, 6))
+	_tap(Vector2i(0, 5))
+	_check(_lit_promotion_rows().is_empty(), "moving turns them off")
+	_tap(Vector2i(0, 5))
+	_enemy_plays(Vector2i(1, 1), Vector2i(1, 2))
+	_check(_lit_promotion_rows() == [0], "they stay lit for a pawn that's still selected after the enemy moves")
+	_tap(Vector2i(5, 3))
+	_check(_lit_promotion_rows().is_empty(), "tapping an empty square turns them off")
+
+func _lit_promotion_rows() -> Array:
+	var rows := {}
+	for tile_node: TileNode in _board().tile_nodes.get_all_tile_nodes():
+		if tile_node.is_promotion_lit():
+			rows[tile_node.pos().y] = true
+	return rows.keys()
 
 func _test_castling() -> void:
 	await _open("""
