@@ -58,9 +58,17 @@ func init(new_pos: Vector2i) -> void:
 	position = (Vector2(_pos) - Vector2.ONE * Config.max_board_size * 0.5) * 16
 
 func show_as_promotion_tile() -> void:
-	square.texture = light_texture if _is_light() else dark_texture
-	_promotion_mark.modulate = _get_promotion_color()
-	_promotion_mark.show()
+	set_promotion_tile(true)
+
+func set_promotion_tile(is_promotion: bool) -> void:
+	_promotion_mark.visible = is_promotion
+	if is_promotion:
+		square.texture = light_texture if _is_light() else dark_texture
+		_promotion_mark.modulate = _get_promotion_color()
+
+## The glow around the board
+func hide_aura() -> void:
+	$Aura.hide()
 
 func _get_promotion_color() -> Color:
 	if _is_promotion_lit or _pulse_tween:

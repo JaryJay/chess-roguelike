@@ -32,11 +32,10 @@ theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
 columns = 7
 
-[node name="Square_0_0" type="ColorRect" parent="Grid"]
+[node name="Square_0_0" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_0_0"]
 visible = false
@@ -57,11 +56,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_1_0" type="ColorRect" parent="Grid"]
+[node name="Square_1_0" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_1_0"]
 visible = false
@@ -82,11 +80,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_2_0" type="ColorRect" parent="Grid"]
+[node name="Square_2_0" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_2_0"]
 visible = false
@@ -107,11 +104,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_3_0" type="ColorRect" parent="Grid"]
+[node name="Square_3_0" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_3_0"]
 visible = false
@@ -132,11 +128,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_4_0" type="ColorRect" parent="Grid"]
+[node name="Square_4_0" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_4_0"]
 visible = false
@@ -157,11 +152,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_5_0" type="ColorRect" parent="Grid"]
+[node name="Square_5_0" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_5_0"]
 visible = false
@@ -182,11 +176,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_6_0" type="ColorRect" parent="Grid"]
+[node name="Square_6_0" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_6_0"]
 visible = false
@@ -207,11 +200,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_0_1" type="ColorRect" parent="Grid"]
+[node name="Square_0_1" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_0_1"]
 visible = false
@@ -232,11 +224,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_1_1" type="ColorRect" parent="Grid"]
+[node name="Square_1_1" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_1_1"]
 visible = false
@@ -257,11 +248,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_2_1" type="ColorRect" parent="Grid"]
+[node name="Square_2_1" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_2_1"]
 layout_mode = 1
@@ -281,11 +271,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_3_1" type="ColorRect" parent="Grid"]
+[node name="Square_3_1" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_3_1"]
 visible = false
@@ -306,11 +295,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_4_1" type="ColorRect" parent="Grid"]
+[node name="Square_4_1" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_4_1"]
 layout_mode = 1
@@ -330,11 +318,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_5_1" type="ColorRect" parent="Grid"]
+[node name="Square_5_1" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_5_1"]
 visible = false
@@ -355,11 +342,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_6_1" type="ColorRect" parent="Grid"]
+[node name="Square_6_1" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_6_1"]
 visible = false
@@ -380,11 +366,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_0_2" type="ColorRect" parent="Grid"]
+[node name="Square_0_2" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_0_2"]
 visible = false
@@ -405,11 +390,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_1_2" type="ColorRect" parent="Grid"]
+[node name="Square_1_2" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_1_2"]
 layout_mode = 1
@@ -429,11 +413,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_2_2" type="ColorRect" parent="Grid"]
+[node name="Square_2_2" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_2_2"]
 visible = false
@@ -454,11 +437,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_3_2" type="ColorRect" parent="Grid"]
+[node name="Square_3_2" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_3_2"]
 visible = false
@@ -479,11 +461,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_4_2" type="ColorRect" parent="Grid"]
+[node name="Square_4_2" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_4_2"]
 visible = false
@@ -536,11 +517,10 @@ texture = ExtResource("5_star")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_5_2" type="ColorRect" parent="Grid"]
+[node name="Square_5_2" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_5_2"]
 layout_mode = 1
@@ -560,11 +540,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_6_2" type="ColorRect" parent="Grid"]
+[node name="Square_6_2" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_6_2"]
 visible = false
@@ -585,11 +564,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_0_3" type="ColorRect" parent="Grid"]
+[node name="Square_0_3" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_0_3"]
 visible = false
@@ -610,11 +588,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_1_3" type="ColorRect" parent="Grid"]
+[node name="Square_1_3" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_1_3"]
 visible = false
@@ -635,11 +612,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_2_3" type="ColorRect" parent="Grid"]
+[node name="Square_2_3" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_2_3"]
 visible = false
@@ -660,11 +636,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_3_3" type="ColorRect" parent="Grid"]
+[node name="Square_3_3" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Piece" type="TextureRect" parent="Grid/Square_3_3"]
 material = ExtResource("white_piece")
@@ -684,11 +659,10 @@ texture = SubResource("AtlasTexture_knight")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_4_3" type="ColorRect" parent="Grid"]
+[node name="Square_4_3" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_4_3"]
 visible = false
@@ -709,11 +683,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_5_3" type="ColorRect" parent="Grid"]
+[node name="Square_5_3" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_5_3"]
 visible = false
@@ -734,11 +707,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_6_3" type="ColorRect" parent="Grid"]
+[node name="Square_6_3" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_6_3"]
 visible = false
@@ -759,11 +731,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_0_4" type="ColorRect" parent="Grid"]
+[node name="Square_0_4" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_0_4"]
 visible = false
@@ -784,11 +755,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_1_4" type="ColorRect" parent="Grid"]
+[node name="Square_1_4" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_1_4"]
 layout_mode = 1
@@ -808,11 +778,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_2_4" type="ColorRect" parent="Grid"]
+[node name="Square_2_4" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_2_4"]
 visible = false
@@ -833,11 +802,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_3_4" type="ColorRect" parent="Grid"]
+[node name="Square_3_4" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_3_4"]
 visible = false
@@ -858,11 +826,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_4_4" type="ColorRect" parent="Grid"]
+[node name="Square_4_4" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_4_4"]
 visible = false
@@ -883,11 +850,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_5_4" type="ColorRect" parent="Grid"]
+[node name="Square_5_4" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_5_4"]
 layout_mode = 1
@@ -907,11 +873,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_6_4" type="ColorRect" parent="Grid"]
+[node name="Square_6_4" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_6_4"]
 visible = false
@@ -932,11 +897,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_0_5" type="ColorRect" parent="Grid"]
+[node name="Square_0_5" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_0_5"]
 visible = false
@@ -957,11 +921,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_1_5" type="ColorRect" parent="Grid"]
+[node name="Square_1_5" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_1_5"]
 visible = false
@@ -982,11 +945,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_2_5" type="ColorRect" parent="Grid"]
+[node name="Square_2_5" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_2_5"]
 layout_mode = 1
@@ -1006,11 +968,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_3_5" type="ColorRect" parent="Grid"]
+[node name="Square_3_5" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_3_5"]
 visible = false
@@ -1031,11 +992,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_4_5" type="ColorRect" parent="Grid"]
+[node name="Square_4_5" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_4_5"]
 layout_mode = 1
@@ -1055,11 +1015,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_5_5" type="ColorRect" parent="Grid"]
+[node name="Square_5_5" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_5_5"]
 visible = false
@@ -1080,11 +1039,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_6_5" type="ColorRect" parent="Grid"]
+[node name="Square_6_5" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_6_5"]
 visible = false
@@ -1105,11 +1063,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_0_6" type="ColorRect" parent="Grid"]
+[node name="Square_0_6" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_0_6"]
 visible = false
@@ -1130,11 +1087,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_1_6" type="ColorRect" parent="Grid"]
+[node name="Square_1_6" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_1_6"]
 visible = false
@@ -1155,11 +1111,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_2_6" type="ColorRect" parent="Grid"]
+[node name="Square_2_6" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_2_6"]
 visible = false
@@ -1180,11 +1135,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_3_6" type="ColorRect" parent="Grid"]
+[node name="Square_3_6" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_3_6"]
 visible = false
@@ -1205,11 +1159,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_4_6" type="ColorRect" parent="Grid"]
+[node name="Square_4_6" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_4_6"]
 visible = false
@@ -1230,11 +1183,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_5_6" type="ColorRect" parent="Grid"]
+[node name="Square_5_6" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.184314, 0.2, 0.313726, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_5_6"]
 visible = false
@@ -1255,11 +1207,10 @@ texture = ExtResource("2_marker")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Square_6_6" type="ColorRect" parent="Grid"]
+[node name="Square_6_6" type="Control" parent="Grid"]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.780392, 0.772549, 0.764706, 1)
 
 [node name="Marker" type="TextureRect" parent="Grid/Square_6_6"]
 visible = false
@@ -1319,21 +1270,21 @@ texture = ExtResource("4_arrow")
 
 [node name="Arrow_-1_1" type="Sprite2D" parent="Arrows"]
 visible = false
-position = Vector2(23.5, 376.5)
+position = Vector2(23.5, 388.5)
 rotation = 2.356194
 scale = Vector2(0.15, 0.15)
 texture = ExtResource("4_arrow")
 
 [node name="Arrow_0_1" type="Sprite2D" parent="Arrows"]
 visible = false
-position = Vector2(200.0, 380.0)
+position = Vector2(200.0, 392)
 rotation = 1.570796
 scale = Vector2(0.15, 0.15)
 texture = ExtResource("4_arrow")
 
 [node name="Arrow_1_1" type="Sprite2D" parent="Arrows"]
 visible = false
-position = Vector2(376.5, 376.5)
+position = Vector2(376.5, 388.5)
 rotation = 0.785398
 scale = Vector2(0.15, 0.15)
 texture = ExtResource("4_arrow")

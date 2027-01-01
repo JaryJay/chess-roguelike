@@ -63,6 +63,7 @@ func _test_capture_target() -> void:
 	_press(Vector2i(3, 2))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.BEROLINA, "holding a capturable piece shows it")
+	await _wait(0.5)
 	_check(_promotion_rows() == [6], "an enemy berolina's diamonds are on the bottom row")
 	await _screenshot("enemy_berolina")
 	_release(Vector2i(3, 2))
@@ -78,8 +79,9 @@ func _test_capture_target() -> void:
 
 func _promotion_rows() -> Array:
 	var rows := {}
-	for mark in _board.inspect_ui._diagram._promotion_marks:
-		rows[mark.get_parent().get_index() / MovePattern.SIZE] = true
+	for tile in _board.inspect_ui._diagram._tiles:
+		if tile.is_promotion_lit():
+			rows[tile.pos().y] = true
 	return rows.keys()
 
 func _test_own_piece() -> void:
@@ -87,6 +89,7 @@ func _test_own_piece() -> void:
 	_press(Vector2i(5, 6))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.PAWN, "holding your own piece shows it")
+	await _wait(0.5)
 	_check(_promotion_rows() == [0], "your pawn's diamonds are on the top row")
 	await _screenshot("own_pawn")
 	_move(Vector2i(5, 4))
@@ -121,6 +124,7 @@ func _test_premove_recapture() -> void:
 	_press(Vector2i(3, 6))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.KNIGHT, "holding a defended piece shows it")
+	await _wait(0.5)
 	_check(_promotion_rows().is_empty(), "a knight has no diamonds")
 	_release(Vector2i(3, 6))
 	await _close_screen()
