@@ -101,6 +101,9 @@ func _on_privacy_button_pressed() -> void:
 func _on_replays_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://frontend/replay/replays_screen.tscn")
 
+func _on_history_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://frontend/history/run_history_screen.tscn")
+
 func _on_exit_button_pressed() -> void:
 	get_tree().quit()
 

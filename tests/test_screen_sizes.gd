@@ -44,6 +44,7 @@ func _ready() -> void:
 		await _wait(0.5)
 		_check(get_window().size == size, "the window is the requested size", str(get_window().size))
 		await _test_title()
+		await _test_history()
 		await _test_game_creation()
 		await _test_fight()
 		await _test_shared_replay()
@@ -78,6 +79,46 @@ func _test_title() -> void:
 	await _check_screen("settings", main.settings_menu)
 	main.settings_menu.hide()
 	main.free()
+
+func _test_history() -> void:
+	DirAccess.remove_absolute(RunHistory.save_path())
+	var screen: RunHistoryScreen = load("res://frontend/history/run_history_screen.tscn").instantiate()
+	add_child(screen)
+	await _check_screen("history_empty", screen)
+	screen.free()
+	for i in 30:
+		var setup := GameSetup.new()
+		setup.faction = Config.factions[i % 4]
+		setup.difficulty = Config.difficulties[i / 3 % 4]
+		setup.piece_types = BIG_ARMY.duplicate()
+		var fight: int = [1, 3, 15, 5, 5, 7, 10, 2, 15, 4][i * 7 % 10]
+		setup.relics = TWO_RELICS if fight > 10 else RuleSet.Relics.POCKET_WATCH if fight > 5 else 0
+		var won: bool = fight == 15 and i % 2 == 0
+		var stats := RunStats.new()
+		stats.fights_won = fight if won else fight - 1
+		stats.bosses_defeated = stats.fights_won / GameSetup.BOSS_INTERVAL
+		stats.captured = fight * 6
+		stats._started_at -= fight * 200_000
+		var result := RunHistory.Result.VICTORY if won else RunHistory.Result.CONCEDED if i % 5 == 0 else RunHistory.Result.DEFEAT
+		RunHistory.add(result, setup, fight, stats)
+	screen = load("res://frontend/history/run_history_screen.tscn").instantiate()
+	add_child(screen)
+	await _check_screen("history_stats", screen)
+	var pixel := get_window().get_final_transform() * (screen._recent.get_global_transform_with_canvas() * screen._recent._slot(19).get_center())
+	_mouse_button(pixel, true)
+	_mouse_button(pixel, false)
+	await _wait(0.6)
+	_check(screen.get_child(-1) is RunSummary, "history: tapping a column opens its run")
+	await _check_screen("history_run", screen.get_child(-1))
+	screen.get_child(-1).closed.emit()
+	screen._runs_tab.button_pressed = true
+	await _wait(0.2)
+	await _screenshot("history_runs")
+	# The list scrolls, so only what's above it and the first run have to fit
+	await _check_screen("history_header", screen.get_node("Root/Margin/V/Header"))
+	await _check_screen("history_row", screen._rows.get_child(0).get_node("H"))
+	screen.free()
+	DirAccess.remove_absolute(RunHistory.save_path())
 
 func _test_game_creation() -> void:
 	var creation: Node2D = load("res://frontend/ui/game_creation.tscn").instantiate()

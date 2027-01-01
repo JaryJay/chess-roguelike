@@ -1,0 +1,247 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://frontend/history/run_history_screen.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://frontend/ui/menu_background.tres" id="menu_background"]
+[ext_resource type="Script" path="res://frontend/history/column_chart.gd" id="column_chart"]
+[ext_resource type="Script" path="res://frontend/history/win_bars.gd" id="win_bars"]
+
+[sub_resource type="ButtonGroup" id="tabs"]
+
+[node name="RunHistoryScreen" type="CanvasLayer"]
+script = ExtResource("1_script")
+
+[node name="Root" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("menu_background")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 142
+theme_override_constants/margin_top = 60
+theme_override_constants/margin_right = 142
+theme_override_constants/margin_bottom = 60
+
+[node name="V" type="VBoxContainer" parent="Root/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Header" type="HBoxContainer" parent="Root/Margin/V"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="BackButton" type="Button" parent="Root/Margin/V/Header"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_vertical = 4
+text = "Back"
+
+[node name="Title" type="Label" parent="Root/Margin/V/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 80
+text = "Run History"
+horizontal_alignment = 1
+
+[node name="Tabs" type="HBoxContainer" parent="Root/Margin/V/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 12
+
+[node name="StatsTab" type="Button" parent="Root/Margin/V/Header/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("tabs")
+text = "Stats"
+
+[node name="RunsTab" type="Button" parent="Root/Margin/V/Header/Tabs"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"ChoiceButton"
+toggle_mode = true
+button_group = SubResource("tabs")
+text = "Runs"
+
+[node name="Empty" type="Label" parent="Root/Margin/V"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 6
+text = "No finished runs yet"
+horizontal_alignment = 1
+
+[node name="Stats" type="VBoxContainer" parent="Root/Margin/V"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="Tiles" type="HBoxContainer" parent="Root/Margin/V/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Charts" type="HBoxContainer" parent="Root/Margin/V/Stats"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="Wins" type="HBoxContainer" parent="Root/Margin/V/Stats"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="RecentPanel" type="PanelContainer" parent="Root/Margin/V/Stats/Charts"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="V" type="VBoxContainer" parent="Root/Margin/V/Stats/Charts/RecentPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Root/Margin/V/Stats/Charts/RecentPanel/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Margin/V/Stats/Charts/RecentPanel/V/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 32
+text = "Fights won, recent runs"
+
+[node name="WonKey" type="ColorRect" parent="Root/Margin/V/Stats/Charts/RecentPanel/V/Header"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.93333334, 0.7372549, 0.5176471, 1)
+
+[node name="Won" type="Label" parent="Root/Margin/V/Stats/Charts/RecentPanel/V/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8039216, 0.7490196, 0.7411765, 1)
+theme_override_font_sizes/font_size = 24
+text = "Won"
+
+[node name="LostKey" type="ColorRect" parent="Root/Margin/V/Stats/Charts/RecentPanel/V/Header"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.54509807, 0.57254905, 0.91764706, 1)
+
+[node name="Lost" type="Label" parent="Root/Margin/V/Stats/Charts/RecentPanel/V/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8039216, 0.7490196, 0.7411765, 1)
+theme_override_font_sizes/font_size = 24
+text = "Lost"
+
+[node name="Recent" type="Control" parent="Root/Margin/V/Stats/Charts/RecentPanel/V"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("column_chart")
+
+[node name="EndingsPanel" type="PanelContainer" parent="Root/Margin/V/Stats/Charts"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="V" type="VBoxContainer" parent="Root/Margin/V/Stats/Charts/EndingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Root/Margin/V/Stats/Charts/EndingsPanel/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Margin/V/Stats/Charts/EndingsPanel/V/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 32
+text = "Where runs end"
+
+[node name="Endings" type="Control" parent="Root/Margin/V/Stats/Charts/EndingsPanel/V"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("column_chart")
+
+[node name="FactionsPanel" type="PanelContainer" parent="Root/Margin/V/Stats/Wins"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="V" type="VBoxContainer" parent="Root/Margin/V/Stats/Wins/FactionsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Root/Margin/V/Stats/Wins/FactionsPanel/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Margin/V/Stats/Wins/FactionsPanel/V/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 32
+text = "Wins by faction"
+
+[node name="Factions" type="GridContainer" parent="Root/Margin/V/Stats/Wins/FactionsPanel/V"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("win_bars")
+
+[node name="DifficultiesPanel" type="PanelContainer" parent="Root/Margin/V/Stats/Wins"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="V" type="VBoxContainer" parent="Root/Margin/V/Stats/Wins/DifficultiesPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Root/Margin/V/Stats/Wins/DifficultiesPanel/V"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Root/Margin/V/Stats/Wins/DifficultiesPanel/V/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"TitleLabel"
+theme_override_font_sizes/font_size = 32
+text = "Wins by difficulty"
+
+[node name="Difficulties" type="GridContainer" parent="Root/Margin/V/Stats/Wins/DifficultiesPanel/V"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("win_bars")
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Margin/V"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Root/Margin/V/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[connection signal="pressed" from="Root/Margin/V/Header/BackButton" to="." method="_on_back_button_pressed"]
