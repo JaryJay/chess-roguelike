@@ -1,0 +1,131 @@
+[
+	{
+		"id": "first_win",
+		"display_name": "First Blood",
+		"description": "Win a fight.",
+		"icon": "pieces/pawn",
+		"google_id": ""
+	},
+	{
+		"id": "boss_1",
+		"display_name": "Gatecrasher",
+		"description": "Defeat The Warden.",
+		"icon": "pieces/rook",
+		"google_id": ""
+	},
+	{
+		"id": "boss_2",
+		"display_name": "Witch Hunt",
+		"description": "Defeat The Moon Witch.",
+		"icon": "relics/janus_mask",
+		"google_id": ""
+	},
+	{
+		"id": "boss_3",
+		"display_name": "Regicide",
+		"description": "Defeat The Hollow King and win a run.",
+		"icon": "pieces/king",
+		"google_id": ""
+	},
+	{
+		"id": "run_monarchy",
+		"display_name": "Royal Treatment",
+		"description": "Win a run with the Monarchy.",
+		"icon": "pieces/queen",
+		"google_id": ""
+	},
+	{
+		"id": "run_sharpshooters",
+		"display_name": "Bullseye",
+		"description": "Win a run with the Sharpshooters.",
+		"icon": "pieces/bishop",
+		"google_id": ""
+	},
+	{
+		"id": "run_military",
+		"display_name": "Cavalry Charge",
+		"description": "Win a run with the Military.",
+		"icon": "pieces/knight",
+		"google_id": ""
+	},
+	{
+		"id": "run_the_squad",
+		"display_name": "Proud Parent",
+		"description": "Win a run with The Squad.",
+		"icon": "pieces/pawn",
+		"google_id": ""
+	},
+	{
+		"id": "run_master",
+		"display_name": "Masterclass",
+		"description": "Win a run on Master or Grandmaster.",
+		"icon": "relics/laurel_wreath",
+		"google_id": ""
+	},
+	{
+		"id": "run_grandmaster",
+		"display_name": "Touch Grass",
+		"description": "Win a run on Grandmaster.",
+		"icon": "pieces/berserker",
+		"google_id": ""
+	},
+	{
+		"id": "classic_win",
+		"display_name": "Old School",
+		"description": "Win a game of Classic Chess.",
+		"icon": "relics/pocket_watch",
+		"google_id": ""
+	},
+	{
+		"id": "flawless",
+		"display_name": "Untouchable",
+		"description": "Win a fight without losing a piece.",
+		"icon": "relics/four_leaf_clover",
+		"google_id": ""
+	},
+	{
+		"id": "fast_win",
+		"display_name": "Speed Chess",
+		"description": "Win a fight in 8 moves or fewer.",
+		"icon": "relics/seven_league_boots",
+		"google_id": ""
+	},
+	{
+		"id": "pawn_mate",
+		"display_name": "Small but Mighty",
+		"description": "Deliver checkmate with a pawn or berolina.",
+		"icon": "pieces/berolina",
+		"google_id": ""
+	},
+	{
+		"id": "underpromotion",
+		"display_name": "Humble Choice",
+		"description": "Promote to something other than a queen.",
+		"icon": "relics/crozier",
+		"google_id": ""
+	},
+	{
+		"id": "promotions",
+		"display_name": "Career Ladder",
+		"description": "Promote 25 pieces.",
+		"icon": "pieces/queen",
+		"goal": 25,
+		"google_id": ""
+	},
+	{
+		"id": "captures",
+		"display_name": "Collector",
+		"description": "Capture 500 pieces.",
+		"icon": "pieces/jester",
+		"goal": 500,
+		"google_id": ""
+	},
+	{
+		"id": "wins",
+		"display_name": "Veteran",
+		"description": "Win 100 fights. Maybe talk to someone about it.",
+		"icon": "relics/therapy_couch",
+		"goal": 100,
+		"google_id": ""
+	}
+]

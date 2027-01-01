@@ -205,6 +205,7 @@ func _on_board_node_game_over(game_result: Match.Result) -> void:
 		"moves": stats.fight_moves(),
 		"seconds": stats.fight_seconds(),
 	})
+	Achievements.record_fight(game_setup, stats, _record, board.b)
 	match game_result:
 		Match.Result.WIN:
 			stats.fights_won += 1
@@ -366,6 +367,7 @@ func _on_confirm_concede_button_pressed() -> void:
 	_result_pending = true
 	_record.result = Match.Result.LOSE
 	_record.conceded = true
+	Achievements.record_fight(game_setup, stats, _record, board.b)
 	_review_fight(show_summary)
 
 func _on_reward_select_ui_finished() -> void:
