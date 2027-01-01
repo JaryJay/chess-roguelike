@@ -22,8 +22,7 @@ static func load_user_settings() -> void:
 	if config.load(SETTINGS_PATH) != OK:
 		return
 	premoving_enabled = config.get_value("settings", "premoving_enabled", true)
-	# Saved under its old name, so that existing players don't see the hint again
-	has_inspected_piece = config.get_value("hints", "has_inspected", false)
+	has_inspected_piece = config.get_value("hints", "has_inspected_piece", false)
 	has_inspected_tile = config.get_value("hints", "has_inspected_tile", false)
 	inspected_pieces = config.get_value("hints", "inspected_pieces", [])
 	knows_promotion = config.get_value("hints", "knows_promotion", false)
@@ -36,7 +35,7 @@ static func save_premoving_enabled(enabled: bool) -> void:
 
 static func save_has_inspected_piece() -> void:
 	has_inspected_piece = true
-	_save_value("hints", "has_inspected", true)
+	_save_value("hints", "has_inspected_piece", true)
 
 static func save_has_inspected_tile() -> void:
 	if has_inspected_tile:
