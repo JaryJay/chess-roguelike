@@ -7,17 +7,12 @@
 [ext_resource type="Texture2D" uid="uid://dgty26jbun1ji" path="res://assets/tile_sprite_sheet.png" id="3_tiles"]
 [ext_resource type="Texture2D" path="res://assets/tile_ledges.png" id="6_ledges"]
 [ext_resource type="Texture2D" path="res://assets/tile_aura.png" id="7_aura"]
+[ext_resource type="Texture2D" path="res://assets/ui/markers/promotion.svg" id="8_promotion"]
 
 [sub_resource type="AtlasTexture" id="light_plain"]
 resource_name = "light_plain"
 atlas = ExtResource("3_tiles")
 region = Rect2(23, 23, 140, 140)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="light_promotion"]
-resource_name = "light_promotion"
-atlas = ExtResource("3_tiles")
-region = Rect2(23, 191, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="light_cracks"]
@@ -96,12 +91,6 @@ filter_clip = true
 resource_name = "dark_plain"
 atlas = ExtResource("3_tiles")
 region = Rect2(191, 23, 140, 140)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="dark_promotion"]
-resource_name = "dark_promotion"
-atlas = ExtResource("3_tiles")
-region = Rect2(191, 191, 140, 140)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="dark_cracks"]
@@ -191,10 +180,8 @@ filter_clip = true
 [node name="Tile" type="Node2D" unique_id=957674825 groups=["tile_nodes"]]
 script = ExtResource("1_s47jb")
 light_texture = SubResource("light_plain")
-light_promotion_texture = SubResource("light_promotion")
 light_variants = Array[Texture2D]([SubResource("light_cracks"), SubResource("light_corner_chip"), SubResource("light_speckles"), SubResource("light_scratches"), SubResource("light_edge_cracks"), SubResource("light_pebbles"), SubResource("light_light_speckles"), SubResource("light_long_crack"), SubResource("light_corner_nicks"), SubResource("light_veins"), SubResource("light_side_chip"), SubResource("light_dents")])
 dark_texture = SubResource("dark_plain")
-dark_promotion_texture = SubResource("dark_promotion")
 dark_variants = Array[Texture2D]([SubResource("dark_cracks"), SubResource("dark_corner_chip"), SubResource("dark_speckles"), SubResource("dark_scratches"), SubResource("dark_edge_cracks"), SubResource("dark_pebbles"), SubResource("dark_light_speckles"), SubResource("dark_long_crack"), SubResource("dark_corner_nicks"), SubResource("dark_veins"), SubResource("dark_side_chip"), SubResource("dark_dents")])
 light_ledge_texture = SubResource("light_ledge")
 dark_ledge_texture = SubResource("dark_ledge")
@@ -210,6 +197,12 @@ texture = ExtResource("7_aura")
 texture_filter = 4
 scale = Vector2(0.1142857, 0.1142857)
 texture = SubResource("light_plain")
+
+[node name="PromotionMark" type="Sprite2D" parent="."]
+visible = false
+texture_filter = 4
+scale = Vector2(0.1142857, 0.1142857)
+texture = ExtResource("8_promotion")
 
 [node name="Ledge" type="Sprite2D" parent="."]
 visible = false

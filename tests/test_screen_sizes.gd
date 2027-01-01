@@ -99,7 +99,7 @@ func _test_game_creation() -> void:
 
 func _test_fight() -> void:
 	# Keeps the run from writing to the player's own settings file
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	var game := await _open_game(1, Config.factions[0].piece_types)
 	await _wait(2.5)
 	game.board._inspect_hint.show()
@@ -173,7 +173,7 @@ func _test_boss_fight() -> void:
 	game.boss_face_node.clear()
 	game.boss_face_node.say(LONG_SPEECH)
 	await _wait(3.0)
-	game.board._inspect_hint.text = "New piece: Berserker\nHold it to see how it moves"
+	game.board._inspect_hint.text = "Pawns and berolinas promote\non gold diamonds. Hold one to learn more."
 	game.board._inspect_hint.show()
 	await _check_screen("boss", game)
 	_check_board(game, "boss")

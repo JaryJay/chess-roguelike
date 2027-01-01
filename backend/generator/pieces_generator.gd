@@ -1,6 +1,6 @@
 class_name PiecesGenerator
 
-## Arrangements to choose from when holes box some pieces in
+## Arrangements to choose from when holes box some pieces in, or put a pawn next to its promotion square
 const ARRANGEMENTS_TO_TRY := 40
 ## The most home squares an arrangement can leave empty behind the pawns
 const MAX_GAPS := 4
@@ -58,18 +58,18 @@ static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Te
 	var home_half := home_first.slice(0, tiles.size() / 2)
 	
 	var best_positions: Array = []
-	var fewest_boxed_in := INF
+	var fewest_problems := INF
 	for i in ARRANGEMENTS_TO_TRY:
 		king.pos = king_row_tiles.pick_random()
 		var own_half := home_half.duplicate()
 		own_half.erase(king.pos)
 		# Starts with a tight formation, and loosens up if that doesn't work
 		_place_pieces(board, pieces, king, own_half, team, MAX_GAPS * i / (ARRANGEMENTS_TO_TRY - 1))
-		var boxed_in := pieces.filter(func(p: Piece): return is_boxed_in(p, board)).size()
-		if boxed_in < fewest_boxed_in:
-			fewest_boxed_in = boxed_in
+		var problems := pieces.filter(func(p: Piece): return is_boxed_in(p, board) or can_promote_first_move(p, board)).size()
+		if problems < fewest_problems:
+			fewest_problems = problems
 			best_positions = pieces.map(func(p: Piece): return p.pos)
-		if boxed_in == 0:
+		if problems == 0:
 			break
 	for i in army_size:
 		pieces[i].pos = best_positions[i]
@@ -78,6 +78,18 @@ static func arrange_piece_positions(board: Board, pieces: Array[Piece], team: Te
 static func is_boxed_in(piece: Piece, board: Board) -> bool:
 	var empty_board := Board.new(board.tile_map, BoardPieceMap.new())
 	return piece.get_available_moves(empty_board).is_empty()
+
+## Whether the piece's first move could promote it, if nothing blocked it and there was something to capture
+static func can_promote_first_move(piece: Piece, board: Board) -> bool:
+	if not PieceRules.get_rule(piece.type).can_promote:
+		return false
+	var empty_board := Board.new(board.tile_map, BoardPieceMap.new(), board.rules)
+	if piece.get_available_moves(empty_board).any(func(m: Move): return m.is_promotion()):
+		return true
+	var row := piece.pos.y + board.tile_map.forward_y(piece.team)
+	return range(piece.pos.x - 1, piece.pos.x + 2).any(func(x: int):
+		var target := Vector2i(x, row)
+		return board.tile_map.has_tile(target) and board.tile_map.is_promotion_tile(target, piece.team) and piece.is_attacking_square(target, empty_board))
 
 ## Pawns want half of the board's rows ahead of them
 static func min_pawn_runway(board: Board) -> int:
