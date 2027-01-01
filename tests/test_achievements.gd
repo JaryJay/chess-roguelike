@@ -62,10 +62,14 @@ func _ready() -> void:
 	test_pawn_mate()
 	test_underpromotion()
 	test_counting()
+	test_sharing()
 	test_saving()
 	test_old_save()
 	await test_play_games()
 	await test_game_center()
+	# Opens another scene, which has to wait until this one is ready
+	await get_tree().process_frame
+	test_viewing_shared()
 	_reset()
 	OS.remove_logger(_errors)
 	_check(_errors.errors.is_empty(), "no script errors", str(_errors.errors))
@@ -211,6 +215,45 @@ func test_counting() -> void:
 	stats.captured += 400
 	_win(_setup(), stats, _board(), [], Match.Result.LOSE)
 	_check(Achievements.get_progress(captures) == 500 and _unlocked == ["captures"], "unlocked at the goal", str(_unlocked))
+
+func _played_record() -> GameRecord:
+	var record := GameRecord.create(_setup(), 1, _board())
+	record.moves = [_board().get_available_moves()[0]]
+	record.conceded = true
+	return record
+
+func test_sharing() -> void:
+	_reset()
+	var panel: ReplayPanel = load("res://frontend/replay/replay_panel.tscn").instantiate()
+	add_child(panel)
+	panel._record = _played_record()
+	panel._on_share_button_pressed()
+	_check(_unlocked == ["share_fight"], "sharing a fight", str(_unlocked))
+	panel._on_share_button_pressed()
+	_check(_unlocked.size() == 1, "sharing again earns nothing more", str(_unlocked))
+	panel.free()
+
+func test_viewing_shared() -> void:
+	_reset()
+	ReplayLibrary.dir = "user://test_achievement_replays"
+	var record := _played_record()
+	_check(not _open_shared("not a replay") and _unlocked.is_empty(), "pasting something else earns nothing", str(_unlocked))
+	ReplayLibrary.save(record, false)
+	_check(_open_shared(record.share_text()) and _unlocked.is_empty(), "pasting your own saved fight earns nothing", str(_unlocked))
+	ReplayLibrary.delete(record)
+	_check(_open_shared(record.share_text()) and _unlocked == ["view_shared"], "viewing a shared fight", str(_unlocked))
+	ReplayLibrary.delete(record)
+
+## Returns whether the replay opened
+func _open_shared(text: String) -> bool:
+	var screen: ReplaysScreen = load("res://frontend/replay/replays_screen.tscn").instantiate()
+	add_child(screen)
+	screen.open_shared(text)
+	screen.free()
+	var viewers := get_tree().root.get_children().filter(func(n: Node): return n is ReplayViewer)
+	for viewer: Node in viewers:
+		viewer.free()
+	return not viewers.is_empty()
 
 func test_saving() -> void:
 	_reset()

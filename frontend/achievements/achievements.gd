@@ -38,7 +38,15 @@ func record_fight(setup: GameSetup, stats: RunStats, record: GameRecord, board: 
 	var fight := "%s:%d" % [stats.run_id, stats.moves]
 	if fight == _last_fight:
 		return
-	var earned := AchievementLibrary.earned_in_fight(setup, stats, record, board)
+	_last_fight = fight
+	_add(AchievementLibrary.earned_in_fight(setup, stats, record, board))
+
+## For achievements that aren't about playing a fight. Does nothing if it's already unlocked.
+func earn(id: String) -> void:
+	_add({id: 1})
+
+## Takes how much to add to each achievement, by ID.
+func _add(earned: Dictionary[String, int]) -> void:
 	var improved: Array[Achievement] = []
 	for achievement in AchievementLibrary.achievements:
 		if earned.has(achievement.id) and not is_unlocked(achievement):
@@ -46,7 +54,6 @@ func record_fight(setup: GameSetup, stats: RunStats, record: GameRecord, board: 
 			improved.append(achievement)
 	if improved.is_empty():
 		return
-	_last_fight = fight
 	_save()
 	changed.emit()
 	for achievement in improved:

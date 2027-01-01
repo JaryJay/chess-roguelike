@@ -19,7 +19,7 @@ Hold any piece to see how it moves, or any tile to see what it does. There's als
 
 `achievements.json` lists the achievements, and `backend/achievements/achievement_library.gd` decides when they are earned. They are kept on the device, and also sent to Google Play Games or Game Center if the player is signed in there.
 
-**Google Play** uses [godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services) (MIT). It's left out of builds if `godot_play_game_services/game_id` in the Android export preset is empty. To add an achievement, create it in the Play Console under Play Games Services and copy its ID into `google_id` in `achievements.json`. Those with a `goal` are incremental, with that many steps. `store/google_play/achievements.zip` is what the first ones were imported from, including their icons.
+**Google Play** uses [godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services) (MIT). It's left out of builds if `godot_play_game_services/game_id` in the Android export preset is empty. To add an achievement, create it in the Play Console under Play Games Services and copy its ID into `google_id` in `achievements.json`. Those with a `goal` are incremental, with that many steps. The zips in `store/google_play/` are what the current ones were imported from, including their icons. Importing the same achievement twice would duplicate it, so make a new zip for new ones.
 
 Until Play Games Services is published in the Play Console, only its testers can sign in. The Data safety form [has to cover what Play Games collects](https://developer.android.com/games/pgs/data-collection) before a build with the game ID is released.
 

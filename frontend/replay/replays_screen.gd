@@ -35,6 +35,8 @@ func _open(entry: ReplayLibrary.Entry) -> void:
 	var viewer: ReplayViewer = load("res://frontend/replay/replay_viewer.tscn").instantiate()
 	get_tree().root.add_child(viewer)
 	viewer.open(entry, boards)
+	if entry.shared:
+		Achievements.earn("view_shared")
 	queue_free()
 
 func _on_paste_button_pressed() -> void:
