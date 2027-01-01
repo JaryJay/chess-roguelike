@@ -28,7 +28,7 @@ func _ready() -> void:
 	Bosses.load_bosses()
 	RunSave.path = "user://test_moving.save"
 	# Keeps the run from writing to the player's own settings file
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	Settings.premoving_enabled = true
 
 	await _test_moving_while_spawning()

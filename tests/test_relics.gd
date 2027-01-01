@@ -19,7 +19,7 @@ func _ready() -> void:
 	RelicLibrary.load_relics()
 	Bosses.load_bosses()
 	RunSave.path = "user://test_relics.save"
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	# Collects events without sending any
 	Telemetry.url = "http://127.0.0.1:1"
 	Telemetry.queue_path = "user://test_relics_telemetry.json"

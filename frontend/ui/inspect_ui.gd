@@ -5,6 +5,12 @@ const LEGEND_ENTRIES: Array = [
 	[MovePattern.MOVE, "Moves only (can't capture)"],
 	[MovePattern.CAPTURE, "Captures only"],
 ]
+const PROMOTION_TEXT := "Gold diamond: promotes here"
+const PROMOTION_NOTES := "Becomes a queen, rook, bishop or knight\nwhen it reaches a gold diamond."
+const PROMOTION_TILE_NOTES := "%s pawns and berolinas become a queen,\nrook, bishop or knight when they get here."
+const PLAIN_TILE_NOTES := "Just an ordinary tile.\nPawns and berolinas do not promote here."
+## How many times bigger a tile is than on the board
+const TILE_SCALE := 26.0
 const FIRST_MOVE_TEXT := "Faded: first move only"
 const PUPPET_TEXT := "Moves a neighboring enemy (not kings)"
 const PUPPET_NOTES := "Enemies it moves get distracted:\nthey can't move on their next turn."
@@ -29,10 +35,14 @@ const SWATCH_SIZE := Vector2(30, 30)
 
 var shown_type: Piece.Type = Piece.Type.UNSET
 var is_open: bool = false
+var is_showing_tile: bool = false
+var _tile: TileNode = null
 
 var _tween: Tween
 @onready var _moves_x: float = _moves.position.x
 @onready var _text_y: float = _text.position.y
+@onready var _text_x: float = _text.position.x
+@onready var _pedestal_x: float = _pedestal.position.x
 
 func _ready() -> void:
 	hide()
@@ -60,16 +70,55 @@ func _input(event: InputEvent) -> void:
 
 func open(piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool = true, rules: RuleSet = RuleSet.standard()) -> void:
 	shown_type = piece_type
-	is_open = true
+	_set_showing_tile(false)
 	if piece_type not in Piece.NORMAL_CHESS_TYPES:
 		Settings.save_inspected_piece(Piece.TYPE_TO_STRING[piece_type])
-	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
+	if PieceRules.get_rule(piece_type).can_promote:
+		Settings.save_knows_promotion()
 	_show_piece(piece_type, is_white)
 	_diagram.set_piece(piece_type, team, is_white, rules)
 	_show_notes(_diagram.pattern)
 	_build_legend(_diagram.pattern)
+	_open()
+
+## `promoting_team` is the one whose pawns promote on this tile, if any
+func open_tile(tile: TileNode, promoting_team: Team) -> void:
+	shown_type = Piece.Type.UNSET
+	_set_showing_tile(true)
+	_tile = TileNodes.tile_node_scene.instantiate()
+	_pedestal.add_child(_tile)
+	# BoardNode looks its own nodes up by group
+	_tile.remove_from_group("tile_nodes")
+	_tile.init(tile.pos())
+	_tile.square.texture = tile.square.texture
+	_tile.hide_aura()
+	_tile.show_ledge()
+	_tile.scale = Vector2.ONE * TILE_SCALE
+	_tile.position = Vector2(0, -TileNode.SIZE * TILE_SCALE * 0.7)
+	if promoting_team:
+		_tile.show_as_promotion_tile()
+		_tile.set_promotion_lit(true)
+		Settings.save_knows_promotion()
+	_name_label.text = "Promotion tile" if promoting_team else "Tile"
+	_notes_label.text = PROMOTION_TILE_NOTES % ("Your" if promoting_team.is_player() else "Enemy") if promoting_team else PLAIN_TILE_NOTES
+	_open()
+
+func _open() -> void:
+	is_open = true
+	_blur.mouse_filter = Control.MOUSE_FILTER_STOP
 	show()
 	_animate_in()
+
+## A tile has no moves to show, so it goes in the middle
+func _set_showing_tile(is_tile: bool) -> void:
+	is_showing_tile = is_tile
+	if _tile:
+		_tile.queue_free()
+		_tile = null
+	_piece_sprite.visible = not is_tile
+	_moves.visible = not is_tile
+	_pedestal.position.x = 0.0 if is_tile else _pedestal_x
+	_text.position.x = _text_x - _pedestal_x if is_tile else _text_x
 
 func close() -> void:
 	if not is_open:
@@ -102,7 +151,8 @@ func _animate_in() -> void:
 	_tween.tween_property(_moves, "modulate:a", 1.0, 0.2).set_delay(0.1)
 	_tween.tween_property(_moves, "position:x", _moves_x, 0.3).set_delay(0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	_tween.tween_property(_close_hint, "modulate:a", 0.6, 0.3).set_delay(0.5)
-	_diagram.reveal_markers(0.25)
+	if not is_showing_tile:
+		_diagram.reveal_markers(0.25)
 
 func _restart_tween() -> void:
 	if _tween:
@@ -127,7 +177,7 @@ func _show_piece(piece_type: Piece.Type, is_white: bool) -> void:
 	_name_label.text = PieceIcon.display_name_for(piece_type)
 
 func _show_notes(pattern: MovePattern) -> void:
-	_notes_label.text = "Promotes on the far edge." if pattern.promotes else PUPPET_NOTES if pattern.puppets else ""
+	_notes_label.text = PROMOTION_NOTES if pattern.promotes else PUPPET_NOTES if pattern.puppets else ""
 
 func _build_legend(pattern: MovePattern) -> void:
 	for child in _legend.get_children():
@@ -145,6 +195,15 @@ func _build_legend(pattern: MovePattern) -> void:
 		_legend.add_child(_make_legend_row(MovePattern.MOVE | MovePattern.FIRST_MOVE_ONLY, FIRST_MOVE_TEXT))
 	if pattern.puppets:
 		_legend.add_child(_make_legend_row(MovePattern.SPECIAL, PUPPET_TEXT))
+	if pattern.promotes:
+		_legend.add_child(_make_promotion_row())
+
+func _make_promotion_row() -> Control:
+	var row := _make_legend_row(MovePattern.SPECIAL, PROMOTION_TEXT)
+	var swatch := row.get_child(0) as TextureRect
+	swatch.texture = MoveDiagram.PROMOTION_TEXTURE
+	swatch.modulate = TileNode.LIT_DARK_PROMOTION_COLOR
+	return row
 
 func _make_legend_row(flags: int, text: String) -> Control:
 	var row := HBoxContainer.new()

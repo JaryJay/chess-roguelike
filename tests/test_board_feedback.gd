@@ -21,7 +21,7 @@ func _ready() -> void:
 	Bosses.load_bosses()
 	RunSave.path = "user://test_feedback.save"
 	# Keeps the run from writing to the player's own settings file
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	Settings.premoving_enabled = true
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--screenshots="):
@@ -34,6 +34,8 @@ func _ready() -> void:
 	await _test_last_move()
 	await _test_premove()
 	await _test_promotion()
+	await _test_promotion_lights()
+	await _test_promotion_markers()
 	await _test_castling()
 	await _test_puppeteer()
 	await _test_enemy_puppeteer()
@@ -203,6 +205,91 @@ K.......""")
 	_check(_highlighted() == [Vector2i(0, 0), Vector2i(0, 1)], "a promotion is highlighted")
 	_check(_lit_at(Vector2i(7, 0)), "promoting with check lights the enemy king")
 	_screenshot("promotion")
+
+func _test_promotion_lights() -> void:
+	await _open("""
+.......k
+.p......
+........
+........
+........
+........
+P..N....
+K.......""")
+	_check(_lit_promotion_rows().is_empty(), "no promotion square is lit at first")
+	_screenshot("promotion_squares_idle")
+	_tap(Vector2i(0, 6))
+	_check(_lit_promotion_rows() == [0], "tapping a pawn lights the far row")
+	await _wait(0.3)
+	_screenshot("promotion_squares_lit")
+	_tap(Vector2i(1, 1))
+	_check(_lit_promotion_rows() == [7], "tapping an enemy pawn lights the near row")
+	_check(_board().selected_piece_node == null, "an enemy pawn isn't selected")
+	_tap(Vector2i(3, 6))
+	_check(_lit_promotion_rows().is_empty(), "tapping a knight turns them off")
+	_tap(Vector2i(0, 6))
+	_tap(Vector2i(0, 5))
+	_check(_lit_promotion_rows().is_empty(), "moving turns them off")
+	_tap(Vector2i(0, 5))
+	_enemy_plays(Vector2i(1, 1), Vector2i(1, 2))
+	_check(_lit_promotion_rows() == [0], "they stay lit for a pawn that's still selected after the enemy moves")
+	_tap(Vector2i(5, 3))
+	_check(_lit_promotion_rows().is_empty(), "tapping an empty square turns them off")
+
+	# The same for berolinas
+	var b := _grid_helper.create_board_from_grid("""
+.......k
+........
+........
+........
+........
+........
+........
+K.......""")
+	b.piece_map.put_piece(Vector2i(2, 6), Piece.new(Piece.Type.BEROLINA, Team.PLAYER, Vector2i(2, 6)))
+	b.piece_map.put_piece(Vector2i(4, 1), Piece.new(Piece.Type.BEROLINA, Team.ENEMY_AI, Vector2i(4, 1)))
+	await _open_board(b)
+	_tap(Vector2i(2, 6))
+	_check(_lit_promotion_rows() == [0], "tapping a berolina lights the far row")
+	_tap(Vector2i(4, 1))
+	_check(_lit_promotion_rows() == [7], "tapping an enemy berolina lights the near row")
+
+func _test_promotion_markers() -> void:
+	for type: Piece.Type in [Piece.Type.PAWN, Piece.Type.BEROLINA]:
+		var b := _grid_helper.create_board_from_grid("""
+.......k
+........
+........
+........
+........
+........
+........
+K.......""")
+		b.piece_map.put_piece(Vector2i(2, 1), Piece.new(type, Team.PLAYER, Vector2i(2, 1)))
+		b.piece_map.put_piece(Vector2i(5, 3), Piece.new(type, Team.PLAYER, Vector2i(5, 3), Piece.MOVED))
+		# Pawns capture diagonally, and berolinas straight ahead
+		var capture := Vector2i(3, 0) if type == Piece.Type.PAWN else Vector2i(2, 0)
+		var step := Vector2i(2, 0) if type == Piece.Type.PAWN else Vector2i(1, 0)
+		b.piece_map.put_piece(capture, Piece.new(Piece.Type.KNIGHT, Team.ENEMY_AI, capture))
+		await _open_board(b)
+		var type_name := Piece.type_to_string(type)
+		_tap(Vector2i(2, 1))
+		await _wait(0.3)
+		_screenshot("promotion_markers_%s" % type_name)
+		var tile := _board().tile_nodes.get_tile_node(step)
+		_check(tile._special_marker.visible and not tile._move_marker.visible, "a promoting %s move is marked as special" % type_name)
+		tile = _board().tile_nodes.get_tile_node(capture)
+		_check(tile._special_target_marker.visible and tile._capture_marker.visible, "a promoting %s capture is marked as both" % type_name)
+		_tap(Vector2i(5, 3))
+		tile = _board().tile_nodes.get_tile_node(Vector2i(5, 2) if type == Piece.Type.PAWN else Vector2i(4, 2))
+		_check(tile._move_marker.visible and not tile._special_marker.visible, "a normal %s move isn't" % type_name)
+
+func _lit_promotion_rows() -> Array:
+	var rows := {}
+	for tile_node: TileNode in _board().tile_nodes.get_all_tile_nodes():
+		if tile_node.is_promotion_lit():
+			rows[tile_node.pos().y] = true
+	return rows.keys()
 
 func _test_castling() -> void:
 	await _open("""

@@ -3,9 +3,12 @@ class_name MoveDiagram extends Control
 const MOVE_OR_CAPTURE_TEXTURE := preload("res://frontend/ui/markers/move_or_capture.tres")
 const MOVE_TEXTURE := preload("res://frontend/ui/markers/move.tres")
 const SPECIAL_TEXTURE := preload("res://frontend/ui/markers/star.tres")
+const PROMOTION_TEXTURE := preload("res://assets/ui/markers/promotion.svg")
+const SQUARE_SIZE := 48.0
 const CAPTURE_MARKER := preload("res://frontend/ui/markers/capture_marker.tscn")
 ## Same proportions as on the board, where a tile is 16 wide and the markers are scaled by 0.065
-const CAPTURE_MARKER_SIZE := CaptureMarker.SIZE * 0.065 * 48.0 / 16.0
+const CAPTURE_MARKER_SIZE := CaptureMarker.SIZE * 0.065 * SQUARE_SIZE / TileNode.SIZE
+const MARKER_SIZE := Vector2(26.52, 26.52)
 const FIRST_MOVE_ALPHA := 0.4
 
 static var _patterns: Dictionary[Array, MovePattern] = {}
@@ -13,17 +16,45 @@ static var _patterns: Dictionary[Array, MovePattern] = {}
 var piece_type: Piece.Type = Piece.Type.UNSET
 var pattern: MovePattern
 var _reveal_tween: Tween
+var _tiles: Array[TileNode] = []
+var _markers: Dictionary[Vector2i, TextureRect] = {}
 
-@onready var _grid: GridContainer = $Grid
 @onready var _piece: TextureRect = %Piece
 @onready var _puppet: TextureRect = %Puppet
 @onready var _arrows: Node2D = $Arrows
 
 func _ready() -> void:
-	for i in _grid.get_child_count():
-		var square := _grid.get_child(i) as ColorRect
-		var is_light := (i % MovePattern.SIZE + i / MovePattern.SIZE) % 2 == 0
-		square.color = TileNode.LIGHT_COLOR if is_light else TileNode.DARK_COLOR
+	for y in MovePattern.SIZE:
+		for x in MovePattern.SIZE:
+			_add_tile(Vector2i(x, y))
+			_add_marker(Vector2i(x, y))
+
+func _add_tile(pos: Vector2i) -> void:
+	var tile: TileNode = TileNodes.tile_node_scene.instantiate()
+	$Board/Tiles.add_child(tile)
+	# BoardNode looks its own nodes up by group
+	tile.remove_from_group("tile_nodes")
+	tile.init(pos)
+	tile.hide_aura()
+	tile.position = _center_of(pos)
+	tile.scale = Vector2.ONE * SQUARE_SIZE / TileNode.SIZE
+	if pos.y == MovePattern.SIZE - 1:
+		tile.show_ledge()
+	_tiles.append(tile)
+
+func _add_marker(pos: Vector2i) -> void:
+	var marker := TextureRect.new()
+	marker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	marker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.size = MARKER_SIZE
+	marker.position = _center_of(pos) - MARKER_SIZE / 2.0
+	marker.pivot_offset = MARKER_SIZE / 2.0
+	$Board/Markers.add_child(marker)
+	_markers[pos] = marker
+
+func _center_of(pos: Vector2i) -> Vector2:
+	return (Vector2(pos) + Vector2.ONE * 0.5) * SQUARE_SIZE
 
 static func get_pattern(_piece_type: Piece.Type, team: Team = Team.PLAYER, rules: RuleSet = RuleSet.standard()) -> MovePattern:
 	var key := [_piece_type, team.is_player(), rules.relics]
@@ -56,15 +87,13 @@ func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool
 	if pattern.puppets:
 		_show_piece(_puppet, MovePattern.PUPPET_TYPE, not is_white)
 
-	for y in MovePattern.SIZE:
-		for x in MovePattern.SIZE:
-			var marker := _grid.get_child(y * MovePattern.SIZE + x).get_node_or_null("Marker") as TextureRect
-			if marker == null:
-				continue
-			var flags := _get_flags(Vector2i(x, y) - MovePattern.CENTER)
-			marker.visible = flags != 0
-			if flags != 0:
-				apply_marker(marker, flags, marker.size, CAPTURE_MARKER_SIZE)
+	for pos in _markers:
+		var flags := _get_flags(pos - MovePattern.CENTER)
+		_markers[pos].visible = flags != 0
+		if flags != 0:
+			apply_marker(_markers[pos], flags, MARKER_SIZE, CAPTURE_MARKER_SIZE)
+
+	_show_promotion_row(team)
 
 	for arrow: Node2D in _arrows.get_children():
 		arrow.visible = false
@@ -72,6 +101,16 @@ func set_piece(_piece_type: Piece.Type, team: Team = Team.PLAYER, is_white: bool
 		var arrow := _arrows.get_node_or_null("Arrow_%d_%d" % [dir.x, dir.y]) as Node2D
 		if arrow:
 			arrow.visible = true
+
+func _show_promotion_row(team: Team) -> void:
+	var promotion_y := 0 if team.is_player() else MovePattern.SIZE - 1
+	for tile in _tiles:
+		tile.set_promotion_lit(false)
+		tile.set_promotion_tile(pattern.promotes and tile.pos().y == promotion_y)
+
+func _light_promotion_row() -> void:
+	for tile in _tiles:
+		tile.set_promotion_lit(tile.is_shown_as_promotion_tile())
 
 func _get_flags(offset: Vector2i) -> int:
 	if pattern.puppets and offset == MovePattern.PUPPET_OFFSET:
@@ -93,10 +132,9 @@ func reveal_markers(delay: float) -> void:
 		_reveal_tween.kill()
 	_reveal_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	for offset: Vector2i in pattern.squares.keys() + pattern.puppet_squares:
-		var square := offset + MovePattern.CENTER
-		var marker := _grid.get_child(square.y * MovePattern.SIZE + square.x).get_node("Marker") as TextureRect
-		marker.pivot_offset_ratio = Vector2(0.5, 0.5)
+		var marker := _markers[offset + MovePattern.CENTER]
 		marker.scale = Vector2.ZERO
 		_reveal_tween.tween_property(marker, "scale", Vector2.ONE, 0.25).set_delay(delay + offset.length() * 0.05)
+	_reveal_tween.tween_callback(_light_promotion_row).set_delay(delay + 0.2)
 	_arrows.modulate.a = 0.0
 	_reveal_tween.tween_property(_arrows, "modulate:a", 1.0, 0.2).set_delay(delay + MovePattern.CENTER.x * 0.07)

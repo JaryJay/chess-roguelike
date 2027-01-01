@@ -17,7 +17,7 @@ func _ready() -> void:
 	Config.load_config()
 	PieceRules.load_pieces()
 	# Keeps the run from writing to the player's own settings file
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	Settings.inspected_pieces = ["berolina", "berserker", "jester"]
 	Settings.premoving_enabled = true
 	for arg in OS.get_cmdline_user_args():
@@ -34,6 +34,7 @@ func _ready() -> void:
 	await _test_closing()
 	await _test_king_fits()
 	await _test_jester()
+	await _test_tiles()
 
 	print("TestInspect: %d passed, %d failed" % [_passed, _failed])
 	if "--quit-after-tests" in OS.get_cmdline_user_args():
@@ -63,6 +64,8 @@ func _test_capture_target() -> void:
 	_press(Vector2i(3, 2))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.BEROLINA, "holding a capturable piece shows it")
+	await _wait(0.5)
+	_check(_promotion_rows() == [6], "an enemy berolina's diamonds are on the bottom row")
 	await _screenshot("enemy_berolina")
 	_release(Vector2i(3, 2))
 	await _close_screen()
@@ -75,11 +78,20 @@ func _test_capture_target() -> void:
 	await _wait(0.1)
 	_check(_board.b.piece_map.get_piece(Vector2i(3, 2)).type == Piece.Type.ROOK, "tapping a capturable piece captures it")
 
+func _promotion_rows() -> Array:
+	var rows := {}
+	for tile in _board.inspect_ui._diagram._tiles:
+		if tile.is_promotion_lit():
+			rows[tile.pos().y] = true
+	return rows.keys()
+
 func _test_own_piece() -> void:
 	await _open_board()
 	_press(Vector2i(5, 6))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.PAWN, "holding your own piece shows it")
+	await _wait(0.5)
+	_check(_promotion_rows() == [0], "your pawn's diamonds are on the top row")
 	await _screenshot("own_pawn")
 	_move(Vector2i(5, 4))
 	_release(Vector2i(5, 4))
@@ -113,6 +125,8 @@ func _test_premove_recapture() -> void:
 	_press(Vector2i(3, 6))
 	await _wait(HOLD_TIME)
 	_check(_shown_type() == Piece.Type.KNIGHT, "holding a defended piece shows it")
+	await _wait(0.5)
+	_check(_promotion_rows().is_empty(), "a knight has no diamonds")
 	_release(Vector2i(3, 6))
 	await _close_screen()
 	_check(_board.premove_action == null, "holding a defended piece doesn't premove")
@@ -172,6 +186,48 @@ func _test_jester() -> void:
 	await _wait(1.0)
 	_check(_board.inspect_ui._legend.get_child_count() == 2 and not _board.inspect_ui._notes_label.text.is_empty(), "the jester's special move is explained")
 	await _screenshot("jester")
+
+func _test_tiles() -> void:
+	await _open_board()
+	_board._select_piece_node(_node_at(Vector2i(5, 6)))
+	_press(Vector2i(5, 5))
+	await _wait(HOLD_TIME)
+	_check(_board.inspect_ui.is_open and _board.inspect_ui.is_showing_tile, "holding an empty tile shows it")
+	_check(_board.inspect_ui._name_label.text == "Tile", "an ordinary tile says so")
+	await _wait(0.5)
+	await _screenshot("plain_tile")
+	_release(Vector2i(5, 5))
+	await _wait(0.1)
+	_check(_board.b.piece_map.has_piece(Vector2i(5, 6)), "holding a tile you could move to doesn't move there")
+	_check(_board.selected_piece_node == _node_at(Vector2i(5, 6)), "inspecting a tile keeps the selection")
+	await _close_screen()
+
+	for entry: Array in [[Vector2i(0, 0), "Your"], [Vector2i(1, 7), "Enemy"]]:
+		_press(entry[0])
+		await _wait(HOLD_TIME)
+		_check(_board.inspect_ui._name_label.text == "Promotion tile" and _board.inspect_ui._notes_label.text.begins_with(entry[1]), "the promotion tile at %v says whose it is" % entry[0])
+		await _wait(0.5)
+		await _screenshot("promotion_tile_%s" % entry[1].to_lower())
+		_release(entry[0])
+		await _close_screen()
+
+	_press(Vector2i(5, 6))
+	await _wait(HOLD_TIME)
+	_check(_shown_type() == Piece.Type.PAWN and _board.inspect_ui._moves.visible and _board.inspect_ui._piece_sprite.visible, "a piece still shows its moves after a tile")
+	await _wait(0.5)
+	await _screenshot("pawn_after_tile")
+	_release(Vector2i(5, 6))
+	await _close_screen()
+
+	_press(Vector2i(5, 5))
+	_release(Vector2i(4, 4))
+	await _wait(0.1)
+	_check(_board.b.piece_map.has_piece(Vector2i(5, 6)), "sliding off a tile doesn't move there")
+	if _board.selected_piece_node == null:
+		_tap(Vector2i(5, 6))
+	_tap(Vector2i(5, 5))
+	await _wait(0.1)
+	_check(_board.b.piece_map.has_piece(Vector2i(5, 5)), "tapping a tile still moves there")
 
 func _open_board() -> void:
 	if _board:

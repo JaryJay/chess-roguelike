@@ -41,6 +41,7 @@ func _ready() -> void:
 	test_promotion_zone()
 	test_board_generation()
 	test_board_shapes()
+	test_can_promote_first_move()
 	test_pieces_not_boxed_in()
 	test_armies_never_overlap()
 	test_sides()
@@ -652,6 +653,7 @@ func test_board_generation() -> void:
 	var problems: Dictionary[String, int] = {}
 	var pawns := 0
 	var cramped := 0
+	var promotes_first_move := 0
 	for i in 300:
 		var is_boss := i % 3 == 0
 		var player_types := Config.factions[i % 4].piece_types.duplicate()
@@ -681,9 +683,13 @@ func test_board_generation() -> void:
 				pawns += 1
 				if b.tile_map.runway(piece.pos, piece.team) < PiecesGenerator.min_pawn_runway(b):
 					cramped += 1
+				if PiecesGenerator.can_promote_first_move(piece, b):
+					promotes_first_move += 1
 		if not _pawns_are_in_front(b):
 			problems["pawn behind a piece"] = problems.get("pawn behind a piece", 0) + 1
 	_check(problems.is_empty(), "boards: big enough, connected and populated", str(problems))
+	# Crowded small boards occasionally leave no better square
+	_check(promotes_first_move <= 2, "boards: pawns almost never start one move from promoting", "%d of %d" % [promotes_first_move, pawns])
 	_check(cramped < pawns * 0.03, "boards: pawns start with room", "%d of %d cramped" % [cramped, pawns])
 
 func test_board_shapes() -> void:
@@ -709,6 +715,32 @@ func test_board_shapes() -> void:
 	_check(row_counts.keys().max() <= Config.max_rows, "shapes: small armies don't get extra rows", str(row_counts))
 	_check(hourglasses > 45 and round_boards > 45, "shapes: both hourglass and round", "%d hourglass, %d round" % [hourglasses, round_boards])
 	_check(narrow == 0, "shapes: every row is at least 3 wide", "%d of 300" % narrow)
+
+func test_can_promote_first_move() -> void:
+	# Tiles in the last three rows only promote when there is nothing ahead of them
+	for entry: Array in [["P", Vector2i(2, 2), true], ["P", Vector2i(2, 3), false], ["B", Vector2i(2, 1), false]]:
+		var b := _board("""
+k....
+.....
+.....
+.....
+....K""")
+		var piece := Piece.new(Piece.Type.PAWN if entry[0] == "P" else Piece.Type.BISHOP, Team.PLAYER, entry[1])
+		_check(PiecesGenerator.can_promote_first_move(piece, b) == entry[2], "first move: %s at %v" % [entry[0], entry[1]])
+	var corner := _board("""
+k....
+.....
+.....
+.....
+....K""")
+	var tiles := corner.tile_map.get_all_tiles()
+	# The pawn has three tiles ahead of it, but could capture onto (1, 2), which is a dead end
+	tiles.erase(Vector2i(1, 1))
+	corner.tile_map = BoardTileMap.new()
+	corner.tile_map.set_tiles(tiles)
+	_check(PiecesGenerator.can_promote_first_move(Piece.new(Piece.Type.PAWN, Team.PLAYER, Vector2i(2, 3)), corner), "first move: capturing onto a promotion square counts")
+	_check(not PiecesGenerator.can_promote_first_move(Piece.new(Piece.Type.BEROLINA, Team.PLAYER, Vector2i(3, 3)), corner), "first move: a berolina two rows away is fine")
+	_check(PiecesGenerator.can_promote_first_move(Piece.new(Piece.Type.BEROLINA, Team.PLAYER, Vector2i(2, 2)), corner), "first move: a berolina's two-square diagonal counts")
 
 func test_pieces_not_boxed_in() -> void:
 	var b := _board("""

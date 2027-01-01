@@ -1,5 +1,7 @@
 class_name TileNode extends Node2D
 
+## In world units
+const SIZE := 16.0
 const LIGHT_COLOR := Color("c7c5c3")
 const DARK_COLOR := Color("2f3350")
 
@@ -8,13 +10,16 @@ const VARIANT_CHANCE := 0.5
 const LIGHT_TILE_COLOR := Color("faf4ed")
 const DARK_TILE_COLOR := Color("333c65")
 
+const LIGHT_PROMOTION_COLOR := Color("8d8782")
+const DARK_PROMOTION_COLOR := Color("7f88b5")
+const LIT_LIGHT_PROMOTION_COLOR := Color("c27a0e")
+const LIT_DARK_PROMOTION_COLOR := Color("ffcb4d")
+
 const LAST_MOVE_COLOR := Color("e8962e")
 
 @export var light_texture: Texture2D
-@export var light_promotion_texture: Texture2D
 @export var light_variants: Array[Texture2D]
 @export var dark_texture: Texture2D
-@export var dark_promotion_texture: Texture2D
 @export var dark_variants: Array[Texture2D]
 @export var light_ledge_texture: Texture2D
 @export var dark_ledge_texture: Texture2D
@@ -25,9 +30,14 @@ var _is_drag_hovered: bool = false
 var _is_premove_highlighted: bool = false
 var _is_last_move: bool = false
 var is_selected: bool = false
+var _pulse_tween: Tween = null
+var _promotion_color_tween: Tween = null
+var _is_promotion_lit: bool = false
 
 @onready var square: Sprite2D = $Square
 @onready var _ledge: Sprite2D = $Ledge
+@onready var _promotion_mark: Sprite2D = $PromotionMark
+@onready var _promotion_mark_scale := _promotion_mark.scale
 
 @onready var _move_marker: Sprite2D = $MoveMarker
 @onready var _capture_marker: CaptureMarker = $CaptureMarker
@@ -47,10 +57,58 @@ func init(new_pos: Vector2i) -> void:
 	_apply_square_color()
 	name = "Tile_%v" % _pos
 	$Label.text = "%s,%s" % [_pos.x, _pos.y]
-	position = (Vector2(_pos) - Vector2.ONE * Config.max_board_size * 0.5) * 16
+	position = (Vector2(_pos) - Vector2.ONE * Config.max_board_size * 0.5) * SIZE
 
 func show_as_promotion_tile() -> void:
-	square.texture = light_promotion_texture if _is_light() else dark_promotion_texture
+	set_promotion_tile(true)
+
+func set_promotion_tile(is_promotion: bool) -> void:
+	_promotion_mark.visible = is_promotion
+	if is_promotion:
+		square.texture = light_texture if _is_light() else dark_texture
+		_promotion_mark.modulate = _get_promotion_color()
+
+## The glow around the board
+func hide_aura() -> void:
+	$Aura.hide()
+
+func _get_promotion_color() -> Color:
+	if _is_promotion_lit or _pulse_tween:
+		return LIT_LIGHT_PROMOTION_COLOR if _is_light() else LIT_DARK_PROMOTION_COLOR
+	return LIGHT_PROMOTION_COLOR if _is_light() else DARK_PROMOTION_COLOR
+
+func _fade_promotion_color() -> void:
+	if _promotion_color_tween:
+		_promotion_color_tween.kill()
+	_promotion_color_tween = create_tween()
+	_promotion_color_tween.tween_property(_promotion_mark, "modulate", _get_promotion_color(), 0.15)
+
+func is_promotion_lit() -> bool:
+	return _is_promotion_lit
+
+## Turns the diamond gold
+func set_promotion_lit(is_lit: bool) -> void:
+	if is_lit == _is_promotion_lit:
+		return
+	_is_promotion_lit = is_lit
+	_fade_promotion_color()
+
+func is_shown_as_promotion_tile() -> bool:
+	return _promotion_mark.visible
+
+## Draws attention to the diamond, in gold, while a hint is talking about it
+func set_promotion_pulse(is_pulsing: bool) -> void:
+	if _pulse_tween:
+		_pulse_tween.kill()
+		_pulse_tween = null
+		_promotion_mark.scale = _promotion_mark_scale
+		_fade_promotion_color()
+	if not is_pulsing or not is_shown_as_promotion_tile():
+		return
+	_pulse_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_pulse_tween.tween_property(_promotion_mark, "scale", _promotion_mark_scale * 0.75, 0.6)
+	_pulse_tween.tween_property(_promotion_mark, "scale", _promotion_mark_scale, 0.6)
+	_fade_promotion_color()
 
 ## The front face of the tile, for when there is no tile below to cover it
 func show_ledge() -> void:

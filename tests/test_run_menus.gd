@@ -22,7 +22,7 @@ func _ready() -> void:
 		if arg.begins_with("--screenshots="):
 			_screenshot_dir = arg.trim_prefix("--screenshots=")
 	RunSave.path = "user://test_run_menus.save"
-	Settings.has_inspected = true
+	Settings.has_inspected_piece = true
 	Settings.asked_to_share_data = true
 	Settings.share_data = false
 	# Otherwise leaving a run would replace this scene with the title screen

@@ -47,8 +47,10 @@ var _drag_piece_node: PieceNode = null
 var _press_piece_node: PieceNode = null
 var _pending_premove_execute: bool = false
 var _held_piece: Piece = null
+## Only for tiles without a piece
+var _held_tile: TileNode = null
 var _threat_glows: Array[CheckGlow] = []
-## A tap that waits for the release, so that holding a piece can inspect it instead
+## A tap that waits for the release, so that holding can inspect instead
 var _tap_on_release: bool = false
 var is_boss_fight: bool = false
 ## Pieces can still be inspected, but not moved
@@ -176,7 +178,10 @@ func _on_pressed(screen_pos: Vector2) -> void:
 		if not _tap_only_selects(board_pos):
 			_tap_on_release = true
 			return
-	if is_replaying:
+	else:
+		_held_tile = tile_nodes.get_tile_node(board_pos)
+		_hold_timer.start()
+		_tap_on_release = not is_replaying
 		return
 	var pressed_piece := _get_player_piece_at_world_pos(_screen_to_world(screen_pos))
 	_on_square_tapped(board_pos)
@@ -202,26 +207,53 @@ func _tap_only_selects(board_pos: Vector2i) -> bool:
 		and selected_piece_node.piece().pos != board_pos and _can_premove_to(selected_piece_node, board_pos))
 
 func _on_hold_timer_timeout() -> void:
-	if not _pointer_down or not _held_piece or (b.is_match_over() and not is_replaying):
+	if not _pointer_down or not (_held_piece or _held_tile) or (b.is_match_over() and not is_replaying):
 		return
 	var piece := _held_piece
+	var tile := _held_tile
 	_abort_drag(true)
 	_reset_pointer()
 	# Letting go of the pointer may have played a premove that ended the match
 	if b.is_match_over() and not is_replaying:
 		return
-	inspect_ui.open(piece.type, piece.team, piece.team.is_white(), b.rules)
-	if not Settings.has_inspected:
-		Settings.save_has_inspected()
+	if tile:
+		inspect_ui.open_tile(tile, _get_promoting_team(tile.pos()))
+		Settings.save_has_inspected_tile()
+	else:
+		inspect_ui.open(piece.type, piece.team, piece.team.is_white(), b.rules)
+		if not Settings.has_inspected_piece:
+			Settings.save_has_inspected_piece()
 	_update_inspect_hint()
 
-## Teaches holding first, then comes back for pieces that players won't know from normal chess
+## The team whose pawns promote here, or null
+func _get_promoting_team(pos: Vector2i) -> Team:
+	for team: Team in [Team.PLAYER, Team.ENEMY_AI]:
+		if b.tile_map.is_promotion_tile(pos, team):
+			return team
+	return null
+
+## Teaches holding pieces first, then promotion squares, then holding tiles, then pieces that players won't know from normal chess
 func _update_inspect_hint() -> void:
 	_inspect_hint.hide()
+	_set_promotion_pulse(false)
 	if ai_vs_ai_mode:
 		return
-	if not Settings.has_inspected:
+	if not Settings.has_inspected_piece:
 		_inspect_hint.text = "Hold any piece to see how it moves"
+		_inspect_hint.show()
+		return
+	var promoting := b.piece_map.get_all_pieces().filter(func(p: Piece): return PieceRules.get_rule(p.type).can_promote)
+	if not Settings.knows_promotion and not promoting.is_empty():
+		var has_pawn := promoting.any(func(p: Piece): return p.type == Piece.Type.PAWN)
+		var has_berolina := promoting.any(func(p: Piece): return p.type == Piece.Type.BEROLINA)
+		var who := "Pawns and berolinas" if has_pawn and has_berolina else "Pawns" if has_pawn else "Berolinas"
+		# The first line is short because it can be next to the board
+		_inspect_hint.text = "%s promote\non gold diamonds. Hold one to learn more." % who
+		_inspect_hint.show()
+		_set_promotion_pulse(true)
+		return
+	if not Settings.has_inspected_tile:
+		_inspect_hint.text = "Hold any tile to see what it does"
 		_inspect_hint.show()
 		return
 	for piece in b.piece_map.get_all_pieces():
@@ -230,9 +262,14 @@ func _update_inspect_hint() -> void:
 			_inspect_hint.show()
 			return
 
+func _set_promotion_pulse(is_pulsing: bool) -> void:
+	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+		tile_node.set_promotion_pulse(is_pulsing)
+
 func _cancel_hold() -> void:
 	_hold_timer.stop()
 	_held_piece = null
+	_held_tile = null
 	_tap_on_release = false
 
 ## Puts back a held piece, for when a panel opens mid-drag
@@ -372,6 +409,8 @@ func _on_square_tapped(board_pos: Vector2i) -> void:
 				return
 
 	_select_piece_node(piece_node if piece_node and _can_select(piece_node) else null)
+	# Enemy pawns can't be selected, but tapping one still shows where it promotes
+	_light_promotion_tiles(piece_node)
 	if selected_piece_node and b.team_to_move == player_team:
 		_explain_blocked_piece(selected_piece_node)
 
@@ -430,6 +469,8 @@ func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:
 	assert(input_state == InputState.CHOOSING_PROMOTION)
 	assert(selected_piece_node)
 	assert(b.team_to_move == player_team)
+	Settings.save_knows_promotion()
+	_update_inspect_hint()
 	temp_move_action.promo_info = promotion_type
 	input_state = InputState.NONE
 	perform_move_action(temp_move_action)
@@ -437,7 +478,15 @@ func _on_promotion_ui_promotion_chosen(promotion_type: Piece.Type) -> void:
 	temp_move_action = null
 	end_player_turn()
 
+## Lights up the squares where this piece promotes, if it can. Null turns them all off.
+func _light_promotion_tiles(piece_node: PieceNode) -> void:
+	var piece := piece_node.piece() if piece_node else null
+	var promotes := piece != null and PieceRules.get_rule(piece.type).can_promote
+	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
+		tile_node.set_promotion_lit(promotes and b.tile_map.is_promotion_tile(tile_node.pos(), piece.team))
+
 func _select_piece_node(piece_node: PieceNode) -> void:
+	_light_promotion_tiles(piece_node)
 	_release_puppet()
 	if selected_piece_node:
 		selected_piece_node.set_selected(false)
@@ -936,6 +985,7 @@ func perform_move_action(move_action: MoveAction) -> void:
 				selected_piece_node = null
 			else: # Selected piece is still on the board
 				tile_nodes.show_moves(b.get_available_moves_from(selected_piece_node.piece().pos))
+		_light_promotion_tiles(selected_piece_node)
 	if input_state != InputState.CHOOSING_PROMOTION:
 		input_state = InputState.NONE
 	
@@ -1062,12 +1112,12 @@ func _reset_board_state() -> void:
 		check_glow.clear()
 
 func _create_board_ui() -> void:
-	_update_inspect_hint()
 	tile_nodes.create_tile_nodes(b.tile_map.get_all_tiles(), is_boss_fight)
 	for tile_node: TileNode in tile_nodes.get_all_tile_nodes():
 		var pos := tile_node.pos()
-		if b.tile_map.is_promotion_tile(pos, Team.PLAYER) or b.tile_map.is_promotion_tile(pos, Team.ENEMY_AI):
+		if _get_promoting_team(pos):
 			tile_node.show_as_promotion_tile()
+	_update_inspect_hint()
 	var pieces := b.piece_map.get_all_pieces()
 	for piece in pieces:
 		# The boss's army arrives in _play_boss_intro instead
