@@ -19,12 +19,9 @@ Hold any piece to see how it moves, or any tile to see what it does. There's als
 
 `achievements.json` lists the achievements, and `backend/achievements/achievement_library.gd` decides when they are earned. They are kept on the device, and also sent to Google Play Games or Game Center if the player is signed in there.
 
-**Google Play** uses [godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services) (MIT). It's left out of builds until it has a game ID:
+**Google Play** uses [godot-play-game-services](https://github.com/godot-sdk-integrations/godot-play-game-services) (MIT). It's left out of builds if `godot_play_game_services/game_id` in the Android export preset is empty. To add an achievement, create it in the Play Console under Play Games Services and copy its ID into `google_id` in `achievements.json`. Those with a `goal` are incremental, with that many steps. `store/google_play/achievements.zip` is what the first ones were imported from, including their icons.
 
-1. In the Play Console, set up Play Games Services, with credentials for the app's signing key.
-2. Create the achievements. Those with a `goal` are incremental, with that many steps. Copy each ID into `google_id` in `achievements.json`.
-3. Put the game ID in the Android export preset, under `godot_play_game_services/game_id`.
-4. Update the Data safety form, [since it has to cover what Play Games collects](https://developer.android.com/games/pgs/data-collection).
+Until Play Games Services is published in the Play Console, only its testers can sign in. The Data safety form [has to cover what Play Games collects](https://developer.android.com/games/pgs/data-collection) before a build with the game ID is released.
 
 **Game Center** uses [godot-ios-plugins](https://github.com/godot-sdk-integrations/godot-ios-plugins) (MIT), built by `tools/build_game_center.sh`. Run that again after moving to another Godot version. In App Store Connect, turn on Game Center for the app and create the achievements, using each `id` in `achievements.json` as the achievement ID.
 
