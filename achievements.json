@@ -133,13 +133,13 @@
 		"display_name": "Town Crier",
 		"description": "Share one of your fights.",
 		"icon": "achievements/megaphone",
-		"google_id": ""
+		"google_id": "CgkIka2tmLwcEAIQFA"
 	},
 	{
 		"id": "view_shared",
 		"display_name": "Armchair General",
 		"description": "Watch a fight that was shared with you.",
 		"icon": "achievements/spyglass",
-		"google_id": ""
+		"google_id": "CgkIka2tmLwcEAIQFQ"
 	}
 ]
