@@ -55,7 +55,7 @@ P.......
 	_play_enemy(Vector2i(3, 2), Vector2i(3, 3))
 	await _expect([&"move"], "the enemy's move")
 	_play(Vector2i(1, 2), Vector2i(1, 0))
-	await _expect([&"move", &"check"], "a check")
+	await _expect([&"check"], "a check")
 
 	await _open("""
 k..r....
@@ -86,7 +86,7 @@ P......k
 K.......""")
 	var node := _board().piece_nodes.get_piece_node_by_pos(Vector2i(0, 1))
 	_board().perform_move_action(MoveAction.new(node.id(), Vector2i(0, 0), 0, Piece.Type.QUEEN))
-	await _expect([&"move", &"promotion"], "a promotion")
+	await _expect([&"promotion"], "a promotion")
 
 func _test_game_over() -> void:
 	await _open("""
@@ -99,7 +99,7 @@ R.......
 ........
 K.......""")
 	_play(Vector2i(1, 2), Vector2i(1, 0))
-	await _expect([&"move", &"check", &"win"], "checkmate", 0.8)
+	await _expect([&"win"], "checkmate", 0.8)
 
 	await _open("""
 .......k
@@ -112,7 +112,7 @@ r.......
 .......K""")
 	_board().b.team_to_move = Team.ENEMY_AI
 	_play_enemy(Vector2i(1, 5), Vector2i(1, 7))
-	await _expect([&"move", &"check", &"loss"], "being checkmated", 0.8)
+	await _expect([&"loss"], "being checkmated", 0.8)
 
 func _test_button() -> void:
 	_heard.clear()
@@ -121,6 +121,7 @@ func _test_button() -> void:
 	button.pressed.emit()
 	await _expect([&"button"], "a button")
 	button.queue_free()
+	_check(_board().promotion_ui.get_node("Center/Panel/Choices/QueenButton").is_in_group(Sounds.SILENT_GROUP), "choosing a promotion only makes the piece's sound")
 
 func _test_files() -> void:
 	for sound: StringName in Sounds.VARIANTS:

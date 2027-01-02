@@ -23,9 +23,10 @@ const PITCH_VARIATION := 1.04
 const LANDING_TIME := 0.12
 ## A piece dropped this close to its square is already there
 const DROPPED_DISTANCE := 12.0
-## Lets the piece land before the sound that announces check
-const CHECK_GAP := 0.09
-const GAME_OVER_GAP := 0.45
+## When a beaten boss hits the board
+const BOSS_TOPPLE_TIME := 1.1
+## For buttons that move a piece, which makes its own sound
+const SILENT_GROUP := &"silent_buttons"
 
 signal played(sound: StringName)
 
@@ -55,15 +56,24 @@ func play(sound: StringName, delay: float = 0.0, pitch: float = 1.0) -> void:
 	_players[sound].play()
 	played.emit(sound)
 
-## `distance` is how far the piece still has to slide
-func play_move(distance: float, is_capture: bool, is_promotion: bool, is_check: bool) -> void:
-	var landing := 0.0 if distance < DROPPED_DISTANCE else LANDING_TIME
-	play(&"capture" if is_capture else &"move", landing)
-	if is_promotion:
-		play(&"promotion", landing)
-	if is_check:
-		play(&"check", landing + CHECK_GAP)
+## Plays one sound for a whole move, picked by the most important thing that it did.
+## `distance` is how far the piece still has to slide, and `board` is how things stand after it.
+func play_move(distance: float, is_capture: bool, is_promotion: bool, board: Board, is_boss_fight := false) -> void:
+	var sound := &"move"
+	var result := board.get_match_result()
+	# A beaten boss gets the winning sound later, as it topples
+	if result == Match.Result.WIN and not is_boss_fight:
+		sound = &"win"
+	elif result == Match.Result.LOSE:
+		sound = &"loss"
+	elif board.is_team_in_check(board.team_to_move):
+		sound = &"check"
+	elif is_promotion:
+		sound = &"promotion"
+	elif is_capture:
+		sound = &"capture"
+	play(sound, 0.0 if distance < DROPPED_DISTANCE else LANDING_TIME)
 
 func _on_node_added(node: Node) -> void:
-	if node is BaseButton:
+	if node is BaseButton and not node.is_in_group(SILENT_GROUP):
 		node.pressed.connect(play.bind(&"button"))

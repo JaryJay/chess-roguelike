@@ -540,11 +540,8 @@ func end_ai_turn() -> void:
 func _on_game_over(game_result: Match.Result) -> void:
 	inspect_ui.close()
 	game_over.emit(game_result)
-	if game_result == Match.Result.WIN:
-		# A beaten boss topples later
-		Sounds.play(&"win", 1.1 if is_boss_fight else Sounds.GAME_OVER_GAP)
-	elif game_result == Match.Result.LOSE:
-		Sounds.play(&"loss", Sounds.GAME_OVER_GAP)
+	if is_boss_fight and game_result == Match.Result.WIN:
+		Sounds.play(&"win", Sounds.BOSS_TOPPLE_TIME)
 	if game_result == Match.Result.WIN or game_result == Match.Result.LOSE:
 		# Not always the team to move, since a stalemate can count as a win for either side
 		var defeated_team: Team = Team.ENEMY_AI if game_result == Match.Result.WIN else Team.PLAYER
@@ -942,7 +939,7 @@ func perform_move_action(move_action: MoveAction) -> void:
 		GameCamera.get_instance().shake(0.2, 2.0)
 	
 	var slide := piece_node.position.distance_to(tile_nodes.get_tile_node(move_action.to).position)
-	Sounds.play_move(slide, captured_piece_node != null, move_action.is_promotion(), b.is_team_in_check(b.team_to_move))
+	Sounds.play_move(slide, captured_piece_node != null, move_action.is_promotion(), b, is_boss_fight)
 
 	# Handle promotions
 	if move_action.is_promotion():
@@ -1084,7 +1081,7 @@ func show_position(board: Board, last_move: Move) -> void:
 		piece_nodes.free_piece_node(node.id())
 	_update_check_glow()
 	if last_move and is_replaying:
-		Sounds.play_move(INF, last_move.is_capture(), last_move.is_promotion(), board.is_team_in_check(board.team_to_move))
+		Sounds.play_move(INF, last_move.is_capture(), last_move.is_promotion(), board)
 
 #endregion
 

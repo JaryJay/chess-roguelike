@@ -66,7 +66,7 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="FirstButton" type="Button" parent="Root/Panel/V/Steps"]
+[node name="FirstButton" type="Button" parent="Root/Panel/V/Steps" groups=["silent_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -77,7 +77,7 @@ focus_mode = 0
 custom_minimum_size = Vector2(0, 96)
 texture_filter = 4
 
-[node name="BackButton" type="Button" parent="Root/Panel/V/Steps"]
+[node name="BackButton" type="Button" parent="Root/Panel/V/Steps" groups=["silent_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -88,7 +88,7 @@ focus_mode = 0
 custom_minimum_size = Vector2(0, 96)
 texture_filter = 4
 
-[node name="ForwardButton" type="Button" parent="Root/Panel/V/Steps"]
+[node name="ForwardButton" type="Button" parent="Root/Panel/V/Steps" groups=["silent_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -99,7 +99,7 @@ focus_mode = 0
 custom_minimum_size = Vector2(0, 96)
 texture_filter = 4
 
-[node name="LastButton" type="Button" parent="Root/Panel/V/Steps"]
+[node name="LastButton" type="Button" parent="Root/Panel/V/Steps" groups=["silent_buttons"]]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

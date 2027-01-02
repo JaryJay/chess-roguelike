@@ -29,7 +29,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="QueenButton" type="Button" parent="Center/Panel/Choices"]
+[node name="QueenButton" type="Button" parent="Center/Panel/Choices" groups=["silent_buttons"]]
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
 
@@ -51,7 +51,7 @@ texture = ExtResource("2_5k18q")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RookButton" type="Button" parent="Center/Panel/Choices"]
+[node name="RookButton" type="Button" parent="Center/Panel/Choices" groups=["silent_buttons"]]
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
 
@@ -73,7 +73,7 @@ texture = ExtResource("3_g0g74")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BishopButton" type="Button" parent="Center/Panel/Choices"]
+[node name="BishopButton" type="Button" parent="Center/Panel/Choices" groups=["silent_buttons"]]
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
 
@@ -95,7 +95,7 @@ texture = ExtResource("4_bnyn0")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="KnightButton" type="Button" parent="Center/Panel/Choices"]
+[node name="KnightButton" type="Button" parent="Center/Panel/Choices" groups=["silent_buttons"]]
 custom_minimum_size = Vector2(176, 176)
 layout_mode = 2
 
