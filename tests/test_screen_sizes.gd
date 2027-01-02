@@ -47,6 +47,7 @@ func _ready() -> void:
 		await _test_title()
 		await _test_history()
 		await _test_achievements()
+		await _test_credits()
 		await _test_game_creation()
 		await _test_fight()
 		await _test_shared_replay()
@@ -139,6 +140,24 @@ func _test_achievements() -> void:
 	_check(not AchievementToast.visible, "the achievement goes away again")
 	screen.free()
 	Achievements._progress.clear()
+
+func _test_credits() -> void:
+	var screen: CreditsScreen = load("res://frontend/credits/credits_screen.tscn").instantiate()
+	add_child(screen)
+	await _wait(0.2)
+	await _screenshot("credits")
+	# The lists scroll, so only what's above them has to fit
+	await _check_screen("credits_header", screen.get_node("Root/Margin/V/Header"))
+	for entry in screen._entries:
+		screen._open(entry)
+		await _check_screen("credits_%s" % entry.name, screen.get_node("Root/Margin/V/Header"))
+		if not entry.children.is_empty():
+			screen._open(entry.children[0])
+			await _check_screen("credits_%s_part" % entry.name, screen.get_node("Root/Margin/V/Header"))
+			screen._on_back_button_pressed()
+		screen._on_back_button_pressed()
+		await _wait(0.1)
+	screen.free()
 
 func _test_game_creation() -> void:
 	var creation: Node2D = load("res://frontend/ui/game_creation.tscn").instantiate()

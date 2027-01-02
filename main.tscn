@@ -711,3 +711,4 @@ text = "Back"
 [connection signal="pressed" from="UI/Control/VBoxContainer/AchievementsButton" to="." method="_on_achievements_button_pressed"]
 [connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]
 [connection signal="privacy_policy_pressed" from="SettingsMenu" to="." method="_on_privacy_button_pressed"]
+[connection signal="credits_pressed" from="SettingsMenu" to="." method="_on_credits_button_pressed"]
