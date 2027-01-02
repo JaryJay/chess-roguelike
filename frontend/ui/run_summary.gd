@@ -8,10 +8,12 @@ signal closed
 @onready var _stats: GridContainer = %Stats
 @onready var _army_area: Control = %ArmyArea
 @onready var _army: ArmyBar = %Army
+@onready var _continue_button: Button = $Root/Center/Column/ContinueButton
 
-func open(stats: RunStats, setup: GameSetup, title: String, subtitle: String) -> void:
+func open(stats: RunStats, setup: GameSetup, title: String, subtitle: String, button_text: String = "Continue") -> void:
 	_title.text = title
 	_subtitle.text = subtitle
+	_continue_button.text = button_text
 	var seconds := stats.seconds()
 	var rows := {
 		"Games won" if setup.classic_mode else "Fights won": str(stats.fights_won),
