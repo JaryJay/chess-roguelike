@@ -25,6 +25,10 @@ Until Play Games Services is published in the Play Console, only its testers can
 
 **Game Center** uses [godot-ios-plugins](https://github.com/godot-sdk-integrations/godot-ios-plugins) (MIT), built by `tools/build_game_center.sh`. Run that again after moving to another Godot version. In App Store Connect, turn on Game Center for the app and create the achievements, using each `id` in `achievements.json` as the achievement ID.
 
+## Credits
+
+Settings links to a credits screen with the license notices for everything the game is built with. Godot's come from the engine. The rest are in `data/licenses.json`, which `tools/build_licenses.py` writes. When adding a plugin, font or library, add it to that script and run it again. Updating one only needs another run.
+
 ## Running
 
 You need [Godot 4.8](https://godotengine.org/). Open `project.godot` in the editor and press Play, or run this from the project folder:
@@ -48,6 +52,7 @@ godot --headless --path . res://tests/test_replay.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_telemetry.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_relics.tscn -- --quit-after-tests
 godot --headless --path . res://tests/test_achievements.tscn -- --quit-after-tests
+godot --headless --path . res://tests/test_credits.tscn -- --quit-after-tests
 godot --path . res://tests/test_inspect.tscn -- --quit-after-tests
 godot --path . res://tests/test_board_feedback.tscn -- --quit-after-tests
 godot --path . res://tests/test_moving.tscn -- --quit-after-tests
@@ -65,7 +70,7 @@ godot --path . res://tests/test_run_menus.tscn -- --quit-after-tests
 | `frontend/` | Scenes, UI and visual effects |
 | `assets/` | Art and other assets |
 | `tests/` | Test scenes, plus previews of the reward screen and relics |
-| `tools/` | Scripts that build the piece and relic sprite sheets and the UI frames, and the Game Center plugin |
+| `tools/` | Scripts that build the piece and relic sprite sheets and the UI frames, the license notices and the Game Center plugin |
 | `docs/` | Website and privacy policy |
 | `server/` | [Receives the anonymous data](server/README.md) that players agree to share |
 | `config.json` | Factions, difficulties, board generation and AI settings |

@@ -66,14 +66,27 @@ alignment = 1
 layout_mode = 2
 text = "Back"
 
-[node name="PrivacyButton" type="Button" parent="Modal/Rect/H"]
+[node name="Links" type="HBoxContainer" parent="Modal/Rect/H"]
 layout_mode = 2
+
+[node name="PrivacyButton" type="Button" parent="Modal/Rect/H/Links"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 28
 text = "Privacy Policy"
 flat = true
 
+[node name="CreditsButton" type="Button" parent="Modal/Rect/H/Links"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 28
+text = "Credits"
+flat = true
+
 [connection signal="toggled" from="Modal/Rect/H/PremovingCheckBox" to="." method="_on_premoving_checkbox_toggled"]
 [connection signal="toggled" from="Modal/Rect/H/ShareDataCheckBox" to="." method="_on_share_data_checkbox_toggled"]
-[connection signal="pressed" from="Modal/Rect/H/PrivacyButton" to="." method="_on_privacy_button_pressed"]
+[connection signal="pressed" from="Modal/Rect/H/Links/PrivacyButton" to="." method="_on_privacy_button_pressed"]
+[connection signal="pressed" from="Modal/Rect/H/Links/CreditsButton" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="Modal/Rect/H/BackButton" to="." method="_on_back_button_pressed"]
