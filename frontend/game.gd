@@ -60,6 +60,10 @@ func _update_hud() -> void:
 func init_with_game_setup(_game_setup: GameSetup) -> void:
 	self.game_setup = _game_setup
 	_init_settings_ui()
+	# Starting over replaces the saved run
+	var abandoned := RunSave.read()
+	if abandoned:
+		RunHistory.add_abandoned(abandoned)
 	_track("run_started")
 	_start_fight()
 
@@ -291,6 +295,7 @@ func _finish_run(result: String) -> void:
 		"seconds": stats.seconds(),
 	})
 	_run_over = true
+	RunHistory.add(RunHistory.Result[result.to_upper()], game_setup, fight_number, stats)
 	RunSave.delete()
 
 func _show_summary(title: String, subtitle: String) -> void:

@@ -514,8 +514,18 @@ text = "New Game"
 layout_mode = 2
 text = "Classic Chess"
 
-[node name="ReplaysButton" type="Button" parent="UI/Control/VBoxContainer" unique_id=81082935]
+[node name="PastGames" type="HBoxContainer" parent="UI/Control/VBoxContainer"]
 layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="HistoryButton" type="Button" parent="UI/Control/VBoxContainer/PastGames"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Run History"
+
+[node name="ReplaysButton" type="Button" parent="UI/Control/VBoxContainer/PastGames" unique_id=81082935]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Replays"
 
 [node name="AchievementsButton" type="Button" parent="UI/Control/VBoxContainer"]
@@ -696,7 +706,8 @@ text = "Back"
 [connection signal="pressed" from="UI/Control/VBoxContainer/ContinueButton" to="." method="_on_continue_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/NewGameButton" to="." method="_on_new_game_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/ClassicGameButton" to="." method="_on_classic_game_button_pressed"]
-[connection signal="pressed" from="UI/Control/VBoxContainer/ReplaysButton" to="." method="_on_replays_button_pressed"]
+[connection signal="pressed" from="UI/Control/VBoxContainer/PastGames/HistoryButton" to="." method="_on_history_button_pressed"]
+[connection signal="pressed" from="UI/Control/VBoxContainer/PastGames/ReplaysButton" to="." method="_on_replays_button_pressed"]
 [connection signal="pressed" from="UI/Control/VBoxContainer/AchievementsButton" to="." method="_on_achievements_button_pressed"]
 [connection signal="pressed" from="UI/Control/SettingsButton" to="SettingsMenu" method="open"]
 [connection signal="privacy_policy_pressed" from="SettingsMenu" to="." method="_on_privacy_button_pressed"]
