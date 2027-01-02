@@ -3,6 +3,7 @@ class_name Settings
 const SETTINGS_PATH := "user://settings.cfg"
 
 static var premoving_enabled: bool = true
+static var sound_enabled: bool = true
 ## Whether the player has held a piece to inspect it, so that hint can stop showing
 static var has_inspected_piece: bool = false
 ## The same for holding a tile
@@ -22,6 +23,7 @@ static func load_user_settings() -> void:
 	if config.load(SETTINGS_PATH) != OK:
 		return
 	premoving_enabled = config.get_value("settings", "premoving_enabled", true)
+	sound_enabled = config.get_value("settings", "sound_enabled", true)
 	has_inspected_piece = config.get_value("hints", "has_inspected_piece", false)
 	has_inspected_tile = config.get_value("hints", "has_inspected_tile", false)
 	inspected_pieces = config.get_value("hints", "inspected_pieces", [])
@@ -32,6 +34,10 @@ static func load_user_settings() -> void:
 static func save_premoving_enabled(enabled: bool) -> void:
 	premoving_enabled = enabled
 	_save_value("settings", "premoving_enabled", enabled)
+
+static func save_sound_enabled(enabled: bool) -> void:
+	sound_enabled = enabled
+	_save_value("settings", "sound_enabled", enabled)
 
 static func save_has_inspected_piece() -> void:
 	has_inspected_piece = true

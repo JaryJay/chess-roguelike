@@ -232,6 +232,12 @@ button_pressed = true
 text = "Premoving"
 alignment = 1
 
+[node name="SoundCheckBox" type="CheckButton" parent="PauseLayer/Modal/Rect/H"]
+layout_mode = 2
+button_pressed = true
+text = "Sound"
+alignment = 1
+
 [node name="ResumeButton" type="Button" parent="PauseLayer/Modal/Rect/H" unique_id=1831025985]
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
@@ -322,6 +328,7 @@ script = ExtResource("6_bossctrl")
 [connection signal="relic_pressed" from="UILayer/HUD/RelicBar" to="." method="_on_relic_bar_relic_pressed"]
 [connection signal="take_back_pressed" from="RelicPopup" to="." method="_on_relic_popup_take_back_pressed"]
 [connection signal="toggled" from="PauseLayer/Modal/Rect/H/PremovingCheckBox" to="." method="_on_premoving_checkbox_toggled"]
+[connection signal="toggled" from="PauseLayer/Modal/Rect/H/SoundCheckBox" to="." method="_on_sound_checkbox_toggled"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ResumeButton" to="." method="_on_resume_button_pressed"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ConcedeButton" to="." method="_on_concede_button_pressed"]
 [connection signal="pressed" from="PauseLayer/Modal/Rect/H/ExitButton" to="." method="_on_exit_button_pressed"]

@@ -540,6 +540,11 @@ func end_ai_turn() -> void:
 func _on_game_over(game_result: Match.Result) -> void:
 	inspect_ui.close()
 	game_over.emit(game_result)
+	if game_result == Match.Result.WIN:
+		# A beaten boss topples later
+		Sounds.play(&"win", 1.1 if is_boss_fight else Sounds.GAME_OVER_GAP)
+	elif game_result == Match.Result.LOSE:
+		Sounds.play(&"loss", Sounds.GAME_OVER_GAP)
 	if game_result == Match.Result.WIN or game_result == Match.Result.LOSE:
 		# Not always the team to move, since a stalemate can count as a win for either side
 		var defeated_team: Team = Team.ENEMY_AI if game_result == Match.Result.WIN else Team.PLAYER
@@ -936,6 +941,9 @@ func perform_move_action(move_action: MoveAction) -> void:
 	elif move_action.is_check():
 		GameCamera.get_instance().shake(0.2, 2.0)
 	
+	var slide := piece_node.position.distance_to(tile_nodes.get_tile_node(move_action.to).position)
+	Sounds.play_move(slide, captured_piece_node != null, move_action.is_promotion(), b.is_team_in_check(b.team_to_move))
+
 	# Handle promotions
 	if move_action.is_promotion():
 		# Get the new piece
@@ -1007,6 +1015,7 @@ func take_back(board: Board, last_move: Move) -> void:
 	promotion_ui.hide()
 	temp_move_action = null
 	show_position(board, last_move)
+	Sounds.play(&"move", Sounds.LANDING_TIME)
 	input_state = InputState.NONE
 
 #region replaying
@@ -1074,6 +1083,8 @@ func show_position(board: Board, last_move: Move) -> void:
 	for node in leaving:
 		piece_nodes.free_piece_node(node.id())
 	_update_check_glow()
+	if last_move and is_replaying:
+		Sounds.play_move(INF, last_move.is_capture(), last_move.is_promotion(), board.is_team_in_check(board.team_to_move))
 
 #endregion
 
@@ -1184,6 +1195,7 @@ func _on_boss_piece_landed(piece_node: PieceNode, weight: float) -> void:
 	add_child(dust)
 	dust.position = piece_node.position + Vector2(0, 8)
 	GameCamera.get_instance().shake(0.12 * weight, 0.7 * weight * weight)
+	Sounds.play(&"move", 0.0, 1.0 if weight <= 1.0 else 0.7)
 	var landed_on := piece_node.piece().pos
 	tile_nodes.get_tile_node(landed_on).animate_flash(1.3)
 	if weight > 1.0:

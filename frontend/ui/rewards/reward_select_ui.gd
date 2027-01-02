@@ -112,6 +112,7 @@ func _on_card_chosen(card: RewardCard) -> void:
 	if _busy:
 		return
 	_busy = true
+	Sounds.play(&"reward")
 	for c in _card_nodes:
 		c.set_interactive(false)
 

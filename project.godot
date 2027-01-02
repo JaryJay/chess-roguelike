@@ -26,6 +26,7 @@ config/quit_on_go_back=false
 [autoload]
 
 Telemetry="*res://frontend/telemetry.gd"
+Sounds="*res://frontend/audio/sounds.gd"
 BackButton="*res://frontend/back_button.gd"
 Achievements="*res://frontend/achievements/achievements.gd"
 AchievementToast="*res://frontend/achievements/achievement_toast.tscn"

@@ -8,6 +8,7 @@ class_name Game extends Node2D
 @onready var fight_label: Label = $PauseLayer/Modal/Rect/H/FightLabel
 @onready var fight_banner: Control = $UILayer/HUD/FightBanner
 @onready var premoving_checkbox: CheckButton = $PauseLayer/Modal/Rect/H/PremovingCheckBox
+@onready var sound_checkbox: CheckButton = $PauseLayer/Modal/Rect/H/SoundCheckBox
 @onready var reward_select_ui: RewardSelectUI = $RewardSelectUI
 @onready var run_summary: RunSummary = $RunSummary
 @onready var data_consent: DataConsent = $DataConsent
@@ -82,6 +83,7 @@ func init_with_save(save: RunSave) -> void:
 
 func _init_settings_ui() -> void:
 	premoving_checkbox.button_pressed = Settings.premoving_enabled
+	sound_checkbox.button_pressed = Settings.sound_enabled
 
 # Note: initial board's game_over signal is connected via the scene file
 func _start_fight(saved_board: Board = null, saved_record: GameRecord = null) -> void:
@@ -470,3 +472,6 @@ func _on_premoving_checkbox_toggled(enabled: bool) -> void:
 	Settings.save_premoving_enabled(enabled)
 	if not enabled:
 		board.clear_premoves()
+
+func _on_sound_checkbox_toggled(enabled: bool) -> void:
+	Settings.save_sound_enabled(enabled)
